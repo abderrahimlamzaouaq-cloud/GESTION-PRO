@@ -26,17 +26,21 @@
       "output": "dist"
     },
     "win": {
-  "icon": "gestion-pro.ico",
-  "target": [
-    {
-      "target": "nsis",
-      "arch": ["x64"]
+      "icon": "gestion-pro.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
     }
-  ]
-},
-"nsis": {
-  "oneClick": false,
-  "allowToChangeInstallationDirectory": true,
-  "createDesktopShortcut": true,
-  "createStartMenuShortcut": true
+  }
 }
