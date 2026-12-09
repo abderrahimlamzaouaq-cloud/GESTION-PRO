@@ -1,38 +1,7 @@
 
-const { app, BrowserWindow, Menu, ipcMain } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, dialog } = require('electron');
 const path = require('path');
-const crypto = require('crypto');
-const os = require('os');
-const { execFileSync } = require('child_process');
-
-function getMachineCode() {
-  let machineId = '';
-
-  try {
-    const result = execFileSync('reg', [
-      'query',
-      'HKLM\\SOFTWARE\\Microsoft\\Cryptography',
-      '/v',
-      'MachineGuid'
-    ], { encoding: 'utf8' });
-
-    const match = result.match(/MachineGuid\s+REG_SZ\s+(.+)/i);
-    if (match) machineId = match[1].trim();
-  } catch (error) {
-    machineId = os.hostname() + os.platform() + os.arch();
-  }
-
-  return crypto
-    .createHash('sha256')
-    .update(machineId)
-    .digest('hex')
-    .substring(0, 20)
-    .toUpperCase();
-}
-
-ipcMain.handle('license:get-machine-code', () => {
-  return getMachineCode();
-});
+const fs = require('fs/promises');
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -53,6 +22,58 @@ function createWindow() {
 
   win.loadFile(path.join(__dirname, 'index.html'));
 }
+
+// Choisir le chemin du dossier
+ipcMain.handle('dossier:choose-path', async () => {
+  const result = await dialog.showOpenDialog({
+    title: 'Choisir l’emplacement du dossier',
+    properties: ['openDirectory', 'createDirectory']
+  });
+
+  if (result.canceled || !result.filePaths.length) return null;
+  return result.filePaths[0];
+});
+
+// Créer le dossier réellement dans Windows
+ipcMain.handle('dossier:create-folder', async (event, data) => {
+  try {
+    const parentPath = data.parentPath;
+    const folderName = String(data.folderName || '').trim();
+    const year = String(data.year || '').trim();
+
+    if (!parentPath || !folderName || !/^\d{4}$/.test(year)) {
+      throw new Error('Informations du dossier invalides.');
+    }
+
+    const safeName = folderName.replace(/[<>:"/\\|?*]/g, '_');
+    const folderPath = path.join(parentPath, `${safeName} ${year}`);
+
+    await fs.mkdir(folderPath, { recursive: false });
+
+    return { success: true, folderPath };
+  } catch (error) {
+    return { success: false, message: error.message };
+  }
+});
+
+// Lire les données du dossier
+ipcMain.handle('dossier:read-data', async (event, folderPath) => {
+  try {
+    const filePath = path.join(folderPath, 'gestion-pro-data.json');
+    const content = await fs.readFile(filePath, 'utf8');
+    return JSON.parse(content);
+  } catch (error) {
+    if (error.code === 'ENOENT') return null;
+    throw error;
+  }
+});
+
+// Enregistrer les données du dossier
+ipcMain.handle('dossier:save-data', async (event, data) => {
+  const filePath = path.join(data.folderPath, 'gestion-pro-data.json');
+  await fs.writeFile(filePath, JSON.stringify(data.database, null, 2), 'utf8');
+  return { success: true };
+});
 
 app.whenReady().then(() => {
   Menu.setApplicationMenu(null);
