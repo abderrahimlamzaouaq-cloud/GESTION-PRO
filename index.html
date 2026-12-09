@@ -5,23 +5,60 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GESTION PRO</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#c6d0da;color:#172536;font:13px Arial}
-body:before{content:"GESTION PRO";position:fixed;top:48%;left:50%;transform:translate(-50%,-50%) rotate(-25deg);font-size:clamp(55px,12vw,150px);font-weight:bold;color:rgba(35,75,110,.075);white-space:nowrap;pointer-events:none;z-index:0}
-header{background:linear-gradient(#3975a8,#183d65);color:white;padding:13px 18px;font-size:25px;font-weight:bold;letter-spacing:2px}
+body:before{
+ content:"GESTION PRO";position:fixed;top:48%;left:50%;
+ transform:translate(-50%,-50%) rotate(-25deg);
+ font-size:clamp(55px,12vw,150px);font-weight:bold;
+ color:rgba(35,75,110,.075);white-space:nowrap;
+ pointer-events:none;z-index:0
+}
+header{
+ background:linear-gradient(#3975a8,#183d65);
+ color:white;padding:13px 18px;font-size:25px;
+ font-weight:bold;letter-spacing:2px
+}
 .subhead{background:#dce6ef;padding:7px 15px;border-bottom:1px solid #8499ad}
-nav{display:flex;background:#e7edf3;border-bottom:2px solid #7892aa;padding:4px;gap:3px;flex-wrap:wrap;position:relative;z-index:20}
-nav button,.menu button{border:1px solid #9aaaba;background:linear-gradient(white,#d5e0e9);padding:8px 15px;cursor:pointer}
+nav{
+ display:flex;background:#e7edf3;border-bottom:2px solid #7892aa;
+ padding:4px;gap:3px;flex-wrap:wrap;position:relative;z-index:20
+}
+nav button,.menu button{
+ border:1px solid #9aaaba;background:linear-gradient(white,#d5e0e9);
+ padding:8px 15px;cursor:pointer
+}
 nav button:hover,.menu button:hover,.action:hover{background:#c2d9ee}
-.menu{display:none;position:absolute;z-index:1000;background:#edf2f7;border:1px solid #71869a;box-shadow:2px 3px 8px #777;min-width:190px}
-.menu button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #ccd5de}
+.menu{
+ display:none;position:absolute;z-index:1000;background:#edf2f7;
+ border:1px solid #71869a;box-shadow:2px 3px 8px #777;min-width:210px
+}
+.menu button{
+ display:block;width:100%;text-align:left;border:0;
+ border-bottom:1px solid #ccd5de
+}
 #workspace{padding:22px;position:relative;z-index:1}
-.window{position:absolute;top:155px;left:65px;width:850px;height:440px;min-width:520px;min-height:300px;background:rgba(237,242,247,.97);border:2px solid #55728d;box-shadow:3px 4px 12px #687989;resize:both;overflow:hidden;display:flex;flex-direction:column;z-index:10}
-.titlebar{background:linear-gradient(#3975a8,#19466f);color:white;padding:9px;font-weight:bold;cursor:move;display:flex;justify-content:space-between}
+.window{
+ position:absolute;top:155px;left:65px;width:850px;height:440px;
+ min-width:520px;min-height:300px;background:rgba(237,242,247,.97);
+ border:2px solid #55728d;box-shadow:3px 4px 12px #687989;
+ resize:both;overflow:hidden;display:flex;flex-direction:column;z-index:10
+}
+.titlebar{
+ background:linear-gradient(#3975a8,#19466f);color:white;padding:9px;
+ font-weight:bold;cursor:move;display:flex;justify-content:space-between
+}
 .titlebar button{background:#dce8f1;border:1px solid #7894ac;cursor:pointer}
-.toolbar{padding:8px;background:#dce5ed;border-bottom:1px solid #a8b6c3;display:flex;gap:5px;flex-wrap:wrap}
-.action{border:1px solid #8c9eae;background:linear-gradient(white,#d4dfe8);padding:6px 10px;color:#172536;cursor:pointer}
+.toolbar{
+ padding:8px;background:#dce5ed;border-bottom:1px solid #a8b6c3;
+ display:flex;gap:5px;flex-wrap:wrap
+}
+.action{
+ border:1px solid #8c9eae;background:linear-gradient(white,#d4dfe8);
+ padding:6px 10px;color:#172536;cursor:pointer
+}
 .searchbar{padding:9px;background:#f4f6f8;border-bottom:1px solid #c3cbd2}
 .searchbar input{padding:7px;width:260px;border:1px solid #91a2b2}
 .tablearea{flex:1;overflow:auto;background:white;margin:8px;border:1px solid #9caebb}
@@ -31,75 +68,58 @@ td,th{border:1px solid #c1ccd5;padding:8px;text-align:left}
 tr.selected{background:#c8e1f6}
 tr:hover{background:#e9f3fa}
 .status{background:#dce5ed;padding:6px;border-top:1px solid #aab8c4}
-.modal{display:none;position:fixed;inset:0;background:#0007;z-index:3000;align-items:center;justify-content:center}
-.dialog{background:#edf2f7;width:440px;max-height:85vh;overflow:auto;border:2px solid #476783;box-shadow:0 4px 18px #333}
+.modal{
+ display:none;position:fixed;inset:0;background:#0007;z-index:3000;
+ align-items:center;justify-content:center
+}
+.dialog{
+ background:#edf2f7;width:440px;max-height:85vh;overflow:auto;
+ border:2px solid #476783;box-shadow:0 4px 18px #333
+}
 .dialoghead{background:#245780;color:white;padding:12px;font-weight:bold}
 .formbody{padding:15px}
 .formbody label{display:block;margin:10px 0 4px}
-.formbody input,.formbody select{width:100%;padding:8px;border:1px solid #9aaaba}
+.formbody input,.formbody select{
+ width:100%;padding:8px;border:1px solid #9aaaba
+}
 .dialogfoot{padding:12px;text-align:right;background:#dce5ed}
-footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px solid #879bad;padding:6px;z-index:100}
-
-/* FENETRE CONNEXION SIMPLE */
+footer{
+ position:fixed;bottom:0;left:0;right:0;background:#dce5ed;
+ border-top:1px solid #879bad;padding:6px;z-index:100
+}
 #loginScreen{
- position:fixed;
- inset:0;
- z-index:5000;
- background:#e9eef3;
- display:flex;
- align-items:center;
- justify-content:center;
+ position:fixed;inset:0;z-index:5000;background:#e9eef3;
+ display:flex;align-items:center;justify-content:center
 }
 .loginBox{
- width:290px;
- max-width:calc(100% - 30px);
- background:white;
- border:1px solid #b8c6d3;
- border-radius:6px;
- box-shadow:0 3px 12px #0002;
- text-align:center;
+ width:290px;max-width:calc(100% - 30px);background:white;
+ border:1px solid #b8c6d3;border-radius:6px;
+ box-shadow:0 3px 12px #0002;text-align:center
 }
 .loginHead{
- background:#245780;
- color:white;
- padding:12px;
- font-size:18px;
- font-weight:bold;
- letter-spacing:1px;
+ background:#245780;color:white;padding:12px;font-size:18px;
+ font-weight:bold;letter-spacing:1px
 }
 .loginBody{padding:14px 18px 16px}
 .loginBody h3{margin:2px 0 10px;font-size:16px}
 .loginBody p,.loginBody small{display:none}
 .loginBody label{
- display:block;
- text-align:left;
- margin:9px 0 4px;
- font-size:12px;
+ display:block;text-align:left;margin:9px 0 4px;font-size:12px
 }
 .loginBody input,.loginBody select{
- width:100%;
- padding:8px;
- border:1px solid #b7c4d0;
- border-radius:4px;
- font-size:13px;
- background:white;
+ width:100%;padding:8px;border:1px solid #b7c4d0;
+ border-radius:4px;font-size:13px;background:white
 }
 .loginBtn{
- width:100%;
- margin-top:13px;
- padding:8px;
- background:#245780;
- color:white;
- border:0;
- border-radius:4px;
- font-weight:bold;
- cursor:pointer;
+ width:100%;margin-top:13px;padding:8px;background:#245780;
+ color:white;border:0;border-radius:4px;font-weight:bold;cursor:pointer
 }
 .loginError{color:#b3261e;min-height:15px;margin-top:7px}
 .userInfo{margin-left:auto;padding:8px;color:#244f76}
 .hidden{display:none!important}
 </style>
 </head>
+
 <body>
 
 <div id="loginScreen">
@@ -119,7 +139,10 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
 
 <div id="application" class="hidden">
  <header>GESTION PRO</header>
- <div class="subhead">Logiciel de Gestion Commerciale</div>
+ <div class="subhead">
+  Logiciel de Gestion Commerciale |
+  <strong id="currentDossierLabel">DOSSIER PRINCIPAL</strong>
+ </div>
 
  <nav>
   <button onclick="toggleMenu('dossierMenu')">Dossier ▾</button>
@@ -133,6 +156,11 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
  </nav>
 
  <div class="menu" id="dossierMenu" style="left:5px;top:105px">
+  <button onclick="showNewDossier()">Nouveau dossier</button>
+  <button onclick="openDossier()">Ouvrir dossier</button>
+  <button onclick="closeDossier()">Fermer dossier</button>
+  <button onclick="deleteDossier()">Supprimer dossier</button>
+  <button onclick="showDossierList()">Liste des dossiers</button>
   <button onclick="alert('GESTION PRO - Version de développement')">À propos</button>
   <button onclick="logout()">Déconnexion</button>
  </div>
@@ -164,6 +192,34 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
  <footer>GESTION PRO | Gestion commerciale</footer>
 </div>
 
+<!-- FENETRE CREATION DOSSIER -->
+<div class="modal" id="dossierModal">
+ <div class="dialog">
+  <div class="dialoghead">CRÉATION D'UN NOUVEAU DOSSIER</div>
+  <div class="formbody">
+   <label>Nom de la société *</label>
+   <input id="dossierName" placeholder="Nom de la société">
+
+   <label>Activité</label>
+   <input id="dossierActivity" placeholder="Activité de la société">
+
+   <label>Adresse</label>
+   <input id="dossierAddress" placeholder="Adresse">
+
+   <label>Téléphone</label>
+   <input id="dossierPhone" placeholder="Téléphone">
+
+   <label>ICE</label>
+   <input id="dossierICE" placeholder="ICE">
+  </div>
+  <div class="dialogfoot">
+   <button class="action" onclick="closeDossierModal()">Annuler</button>
+   <button class="action" onclick="createDossier()">Créer</button>
+  </div>
+ </div>
+</div>
+
+<!-- FENETRE CRUD -->
 <div class="modal" id="modal">
  <div class="dialog">
   <div class="dialoghead" id="modalTitle">Ajouter</div>
@@ -177,6 +233,8 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
 
 <script>
 const STORAGE_KEY='GESTION_PRO_DATABASE_V3';
+const DOSSIERS_KEY='GESTION_PRO_DOSSIERS_V1';
+const ACTIVE_DOSSIER_KEY='GESTION_PRO_ACTIVE_DOSSIER';
 
 const modulesPermissions=[
  'Société','Utilisateurs','Droits d’accès','Clients',
@@ -200,69 +258,404 @@ const definitions={
 function defaultDatabase(){
  const d={};
  Object.keys(definitions).forEach(m=>d[m]=[]);
- d.Clients.push({'Code client':'C001','Nom client':'AU COMPTANT','Adresse':'','Ville':'Casablanca','Téléphone':'','Email':'','ICE':'','Plafond crédit':'0','Solde initial':'0'});
- d.Utilisateurs.push({'Code utilisateur':'U001','Nom complet':'Administrateur','Login':'ADMIN','Mot de passe':'1234','Fonction':'Administrateur','Actif':'Oui'});
+
+ d.Clients.push({
+  'Code client':'C001',
+  'Nom client':'AU COMPTANT',
+  'Adresse':'',
+  'Ville':'Casablanca',
+  'Téléphone':'',
+  'Email':'',
+  'ICE':'',
+  'Plafond crédit':'0',
+  'Solde initial':'0'
+ });
+
+ d.Utilisateurs.push({
+  'Code utilisateur':'U001',
+  'Nom complet':'Administrateur',
+  'Login':'ADMIN',
+  'Mot de passe':'1234',
+  'Fonction':'Administrateur',
+  'Actif':'Oui'
+ });
+
  return d;
 }
 
-function loadDatabase(){
+function dossierStorageKey(id){
+ return 'GESTION_PRO_DOSSIER_'+id;
+}
+
+/* INITIALISATION DES DOSSIERS ET CONSERVATION DES ANCIENNES DONNEES */
+function initDossiers(){
+ let list=[];
+
  try{
-  const saved=localStorage.getItem(STORAGE_KEY);
-  if(!saved)return defaultDatabase();
-  const parsed=JSON.parse(saved);
-  Object.keys(definitions).forEach(m=>{
-   if(!Array.isArray(parsed[m]))parsed[m]=[];
+  list=JSON.parse(localStorage.getItem(DOSSIERS_KEY)||'[]');
+ }catch(e){list=[]}
+
+ if(!Array.isArray(list))list=[];
+
+ if(list.length===0){
+  let oldData=null;
+
+  try{
+   const old=localStorage.getItem(STORAGE_KEY);
+   if(old)oldData=JSON.parse(old);
+  }catch(e){}
+
+  const initialData=oldData||defaultDatabase();
+
+  const id='principal';
+
+  localStorage.setItem(
+   dossierStorageKey(id),
+   JSON.stringify(initialData)
+  );
+
+  list=[{
+   id:id,
+   name:'DOSSIER PRINCIPAL',
+   activity:'',
+   address:'',
+   phone:'',
+   ice:''
+  }];
+
+  localStorage.setItem(DOSSIERS_KEY,JSON.stringify(list));
+ }
+
+ let active=localStorage.getItem(ACTIVE_DOSSIER_KEY);
+
+ if(!list.some(d=>d.id===active)){
+  active=list[0].id;
+  localStorage.setItem(ACTIVE_DOSSIER_KEY,active);
+ }
+
+ return {list:list,active:active};
+}
+
+const dossierInit=initDossiers();
+let dossiers=dossierInit.list;
+let activeDossierId=dossierInit.active;
+
+function loadDatabase(){
+ let parsed;
+
+ try{
+  const saved=localStorage.getItem(dossierStorageKey(activeDossierId));
+  parsed=saved?JSON.parse(saved):defaultDatabase();
+ }catch(e){
+  parsed=defaultDatabase();
+ }
+
+ Object.keys(definitions).forEach(m=>{
+  if(!Array.isArray(parsed[m]))parsed[m]=[];
+ });
+
+ let admin=parsed.Utilisateurs.find(
+  u=>String(u.Login||'').toUpperCase()==='ADMIN'
+ );
+
+ if(!admin){
+  parsed.Utilisateurs.push({
+   'Code utilisateur':'U001',
+   'Nom complet':'Administrateur',
+   'Login':'ADMIN',
+   'Mot de passe':'1234',
+   'Fonction':'Administrateur',
+   'Actif':'Oui'
   });
-  let admin=parsed.Utilisateurs.find(u=>String(u.Login||'').toUpperCase()==='ADMIN');
-  if(!admin){
-   parsed.Utilisateurs.push({'Code utilisateur':'U001','Nom complet':'Administrateur','Login':'ADMIN','Mot de passe':'1234','Fonction':'Administrateur','Actif':'Oui'});
-  }else{
-   admin.Actif='Oui';
-  }
-  return parsed;
- }catch(e){return defaultDatabase()}
+ }else{
+  admin.Actif='Oui';
+ }
+
+ return parsed;
 }
 
 let database=loadDatabase();
 let activeModule=null,editIndex=-1,selected={},zCounter=10,currentUser=null;
 
 function persist(){
- try{localStorage.setItem(STORAGE_KEY,JSON.stringify(database))}
- catch(e){alert('Impossible de sauvegarder les données dans ce navigateur.')}
+ try{
+  localStorage.setItem(
+   dossierStorageKey(activeDossierId),
+   JSON.stringify(database)
+  );
+ }catch(e){
+  alert('Impossible de sauvegarder les données dans ce navigateur.');
+ }
 }
 
 function escapeHTML(s){
- return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ return String(s??'').replace(/[&<>"']/g,c=>({
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
+ }[c]));
 }
+
+/* GESTION DES DOSSIERS */
+
+function saveDossiers(){
+ localStorage.setItem(DOSSIERS_KEY,JSON.stringify(dossiers));
+}
+
+function updateDossierLabel(){
+ const d=dossiers.find(x=>x.id===activeDossierId);
+ document.getElementById('currentDossierLabel').textContent=
+  d?d.name:'AUCUN DOSSIER';
+}
+
+function showNewDossier(){
+ document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
+
+ document.getElementById('dossierName').value='';
+ document.getElementById('dossierActivity').value='';
+ document.getElementById('dossierAddress').value='';
+ document.getElementById('dossierPhone').value='';
+ document.getElementById('dossierICE').value='';
+
+ document.getElementById('dossierModal').style.display='flex';
+}
+
+function closeDossierModal(){
+ document.getElementById('dossierModal').style.display='none';
+}
+
+function createDossier(){
+ const name=document.getElementById('dossierName').value.trim();
+
+ if(!name){
+  alert('Veuillez saisir le nom de la société.');
+  return;
+ }
+
+ if(dossiers.some(d=>d.name.toLowerCase()===name.toLowerCase())){
+  alert('Ce dossier existe déjà.');
+  return;
+ }
+
+ const id='societe_'+Date.now();
+
+ const company={
+  id:id,
+  name:name,
+  activity:document.getElementById('dossierActivity').value.trim(),
+  address:document.getElementById('dossierAddress').value.trim(),
+  phone:document.getElementById('dossierPhone').value.trim(),
+  ice:document.getElementById('dossierICE').value.trim()
+ };
+
+ const newDB=defaultDatabase();
+
+ newDB.Société.push({
+  'Code':'S001',
+  'Raison sociale':company.name,
+  'Adresse':company.address,
+  'Ville':'',
+  'Téléphone':company.phone,
+  'Email':'',
+  'Identifiant fiscal':'',
+  'ICE':company.ice
+ });
+
+ try{
+  localStorage.setItem(dossierStorageKey(id),JSON.stringify(newDB));
+  dossiers.push(company);
+  saveDossiers();
+ }catch(e){
+  alert('Erreur pendant la création du dossier.');
+  return;
+ }
+
+ closeDossierModal();
+
+ alert('Dossier créé avec succès : '+company.name);
+
+ if(confirm('Voulez-vous ouvrir ce dossier maintenant ?')){
+  switchDossier(id);
+ }
+}
+
+function showDossierList(){
+ document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
+
+ if(!dossiers.length){
+  alert('Aucun dossier disponible.');
+  return;
+ }
+
+ const list=dossiers.map((d,i)=>
+  (i+1)+'. '+d.name+(d.id===activeDossierId?' (ACTIF)':'')
+ ).join('\n');
+
+ alert('LISTE DES DOSSIERS\n\n'+list);
+}
+
+function openDossier(){
+ document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
+
+ const list=dossiers.map((d,i)=>
+  (i+1)+'. '+d.name+(d.id===activeDossierId?' (ACTIF)':'')
+ ).join('\n');
+
+ const answer=prompt(
+  'CHOISIR UN DOSSIER :\n\n'+list+'\n\nSaisir le numéro :'
+ );
+
+ if(answer===null)return;
+
+ const index=parseInt(answer,10)-1;
+
+ if(!Number.isInteger(index)||!dossiers[index]){
+  alert('Numéro invalide.');
+  return;
+ }
+
+ if(dossiers[index].id===activeDossierId){
+  alert('Ce dossier est déjà ouvert.');
+  return;
+ }
+
+ if(!confirm('Ouvrir le dossier '+dossiers[index].name+' ?')){
+  return;
+ }
+
+ switchDossier(dossiers[index].id);
+}
+
+function switchDossier(id){
+ const dossier=dossiers.find(d=>d.id===id);
+ if(!dossier)return;
+
+ activeDossierId=id;
+ localStorage.setItem(ACTIVE_DOSSIER_KEY,id);
+
+ database=loadDatabase();
+
+ currentUser=null;
+ selected={};
+
+ document.getElementById('application').classList.add('hidden');
+ document.getElementById('loginScreen').classList.remove('hidden');
+ document.getElementById('password').value='';
+ document.getElementById('loginError').textContent='';
+ document.getElementById('windows').innerHTML='';
+
+ refreshLoginUsers();
+ updateDossierLabel();
+
+ alert('Dossier actif : '+dossier.name+'. Veuillez vous connecter.');
+}
+
+function closeDossier(){
+ document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
+
+ if(!confirm('Fermer le dossier actuel ?'))return;
+
+ currentUser=null;
+ selected={};
+
+ document.getElementById('application').classList.add('hidden');
+ document.getElementById('loginScreen').classList.remove('hidden');
+ document.getElementById('password').value='';
+ document.getElementById('windows').innerHTML='';
+
+ refreshLoginUsers();
+}
+
+function deleteDossier(){
+ document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
+
+ if(dossiers.length<=1){
+  alert('Impossible de supprimer le dernier dossier.');
+  return;
+ }
+
+ const list=dossiers.map((d,i)=>(i+1)+'. '+d.name).join('\n');
+
+ const answer=prompt(
+  'SUPPRIMER QUEL DOSSIER ?\n\n'+list+'\n\nSaisir le numéro :'
+ );
+
+ if(answer===null)return;
+
+ const index=parseInt(answer,10)-1;
+
+ if(!Number.isInteger(index)||!dossiers[index]){
+  alert('Numéro invalide.');
+  return;
+ }
+
+ const dossier=dossiers[index];
+
+ if(!confirm(
+  'ATTENTION ! Supprimer définitivement le dossier '+dossier.name+
+  ' et toutes ses données ?'
+ ))return;
+
+ localStorage.removeItem(dossierStorageKey(dossier.id));
+
+ dossiers.splice(index,1);
+ saveDossiers();
+
+ if(dossier.id===activeDossierId){
+  switchDossier(dossiers[0].id);
+ }else{
+  alert('Dossier supprimé.');
+ }
+}
+
+/* CONNEXION */
 
 function refreshLoginUsers(){
  const select=document.getElementById('login');
  const previous=select.value;
+
  select.innerHTML='<option value="">-- Choisir un utilisateur --</option>';
 
- database.Utilisateurs.filter(u=>String(u.Actif||'').trim().toLowerCase()==='oui').forEach(u=>{
+ database.Utilisateurs.filter(u=>
+  String(u.Actif||'').trim().toLowerCase()==='oui'
+ ).forEach(u=>{
   const op=document.createElement('option');
   op.value=u.Login;
   op.textContent=(u['Nom complet']||u.Login)+' ('+u.Login+')';
   select.appendChild(op);
  });
 
- if(database.Utilisateurs.some(u=>u.Login===previous&&String(u.Actif||'').trim().toLowerCase()==='oui'))select.value=previous;
- else if(database.Utilisateurs.some(u=>String(u.Login||'').toUpperCase()==='ADMIN'))select.value=database.Utilisateurs.find(u=>String(u.Login||'').toUpperCase()==='ADMIN').Login;
- else if(select.options.length>1)select.selectedIndex=1;
+ if(database.Utilisateurs.some(u=>
+  u.Login===previous&&String(u.Actif||'').trim().toLowerCase()==='oui'
+ )){
+  select.value=previous;
+ }else if(database.Utilisateurs.some(u=>
+  String(u.Login||'').toUpperCase()==='ADMIN'
+ )){
+  select.value=database.Utilisateurs.find(u=>
+   String(u.Login||'').toUpperCase()==='ADMIN'
+  ).Login;
+ }else if(select.options.length>1){
+  select.selectedIndex=1;
+ }
 }
+
 refreshLoginUsers();
+updateDossierLabel();
 
 function isAdmin(){
- return currentUser && String(currentUser.Login).toUpperCase()==='ADMIN';
+ return currentUser&&String(currentUser.Login).toUpperCase()==='ADMIN';
 }
 
 function canAccess(module){
  if(isAdmin())return true;
  if(!currentUser)return false;
+
  return database['Droits d’accès'].some(r=>
-  r.Utilisateur===currentUser.Login &&
-  r.Module===module &&
+  r.Utilisateur===currentUser.Login&&
+  r.Module===module&&
   r.Consulter==='Oui'
  );
 }
@@ -270,10 +663,11 @@ function canAccess(module){
 function canAction(module,action){
  if(isAdmin())return true;
  if(!canAccess(module))return false;
+
  return database['Droits d’accès'].some(r=>
-  r.Utilisateur===currentUser.Login &&
-  r.Module===module &&
-  r.Consulter==='Oui' &&
+  r.Utilisateur===currentUser.Login&&
+  r.Module===module&&
+  r.Consulter==='Oui'&&
   r[action]==='Oui'
  );
 }
@@ -289,22 +683,36 @@ function connect(){
  const pass=document.getElementById('password').value;
 
  const found=database.Utilisateurs.find(u=>
-  String(u.Login||'').toLowerCase()===user.toLowerCase() &&
-  u['Mot de passe']===pass &&
+  String(u.Login||'').toLowerCase()===user.toLowerCase()&&
+  u['Mot de passe']===pass&&
   String(u.Actif||'').trim().toLowerCase()==='oui'
  );
 
  if(!found){
-  document.getElementById('loginError').textContent='Login, mot de passe incorrect ou utilisateur inactif.';
+  document.getElementById('loginError').textContent=
+   'Login, mot de passe incorrect ou utilisateur inactif.';
   return;
  }
 
  currentUser=found;
- document.getElementById('currentUser').textContent='Utilisateur : '+found['Nom complet'];
+
+ document.getElementById('currentUser').textContent=
+  'Utilisateur : '+found['Nom complet'];
+
  document.getElementById('loginScreen').classList.add('hidden');
  document.getElementById('application').classList.remove('hidden');
  document.getElementById('loginError').textContent='';
- document.getElementById('workspace').innerHTML='<h2>Bienvenue dans GESTION PRO</h2><p>Bonjour '+escapeHTML(found['Nom complet'])+', choisissez un module pour commencer.</p>';
+
+ const d=dossiers.find(x=>x.id===activeDossierId);
+
+ document.getElementById('workspace').innerHTML=
+  '<h2>Bienvenue dans GESTION PRO</h2>'+
+  '<p>Bonjour '+escapeHTML(found['Nom complet'])+
+  ', choisissez un module pour commencer.</p>'+
+  '<p>Dossier actif : <strong>'+
+  escapeHTML(d?d.name:'')+'</strong></p>';
+
+ updateDossierLabel();
  refreshInterface();
 }
 
@@ -314,29 +722,43 @@ document.getElementById('password').addEventListener('keydown',e=>{
 
 function logout(){
  if(!confirm('Voulez-vous quitter votre session ?'))return;
+
  currentUser=null;
+
  document.getElementById('application').classList.add('hidden');
  document.getElementById('loginScreen').classList.remove('hidden');
  document.getElementById('password').value='';
+
  refreshLoginUsers();
+
  document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
  document.getElementById('windows').innerHTML='';
  selected={};
 }
 
 function toggleMenu(id){
- document.querySelectorAll('.menu').forEach(m=>{if(m.id!==id)m.style.display='none'});
+ document.querySelectorAll('.menu').forEach(m=>{
+  if(m.id!==id)m.style.display='none';
+ });
+
  const el=document.getElementById(id);
+
  if(id==='paramMenu')refreshInterface();
+
  el.style.display=el.style.display==='block'?'none':'block';
 }
 
 document.addEventListener('click',e=>{
- if(!e.target.closest('nav')&&!e.target.closest('.menu'))
- document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
+ if(!e.target.closest('nav')&&!e.target.closest('.menu')){
+  document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
+ }
 });
 
-function key(s){return s.replace(/[^a-zA-Z0-9]/g,'_')}
+function key(s){
+ return s.replace(/[^a-zA-Z0-9]/g,'_');
+}
+
+/* FENETRES DES MODULES */
 
 function openModule(name){
  document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
@@ -352,42 +774,73 @@ function openModule(name){
  }
 
  const id='win_'+key(name);
+
  if(document.getElementById(id)){
   const w=document.getElementById(id);
-  w.style.display='flex';w.style.zIndex=++zCounter;return;
+  w.style.display='flex';
+  w.style.zIndex=++zCounter;
+  return;
  }
+
  createWindow(name,id);
 }
 
 function createWindow(name,id){
  const win=document.createElement('div');
- win.className='window';win.id=id;
+
+ win.className='window';
+ win.id=id;
  win.style.left=(35+(Object.keys(selected).length%5)*28)+'px';
  win.style.top=(145+(Object.keys(selected).length%5)*24)+'px';
  win.style.zIndex=++zCounter;
 
  let buttons='';
- if(canAction(name,'Ajouter'))buttons+=`<button class="action" onclick="addRecord('${name}')">＋ Ajouter</button>`;
- if(canAction(name,'Modifier'))buttons+=`<button class="action" onclick="editRecord('${name}')">✎ Modifier</button>`;
- if(canAction(name,'Supprimer'))buttons+=`<button class="action" onclick="deleteRecord('${name}')">✖ Supprimer</button>`;
+
+ if(canAction(name,'Ajouter'))
+  buttons+=`<button class="action" onclick="addRecord('${name}')">＋ Ajouter</button>`;
+
+ if(canAction(name,'Modifier'))
+  buttons+=`<button class="action" onclick="editRecord('${name}')">✎ Modifier</button>`;
+
+ if(canAction(name,'Supprimer'))
+  buttons+=`<button class="action" onclick="deleteRecord('${name}')">✖ Supprimer</button>`;
+
  buttons+=`<button class="action" onclick="showAll('${name}')">Tout afficher</button>`;
  buttons+=`<button class="action" onclick="exportCSV('${name}')">Exporter Excel/CSV</button>`;
 
  win.innerHTML=`
- <div class="titlebar"><span>${escapeHTML(name.toUpperCase())}</span><button onclick="closeWindow('${id}')">✕</button></div>
+ <div class="titlebar">
+  <span>${escapeHTML(name.toUpperCase())}</span>
+  <button onclick="closeWindow('${id}')">✕</button>
+ </div>
  <div class="toolbar">${buttons}</div>
- <div class="searchbar">Recherche : <input id="search_${key(name)}" placeholder="Code, désignation, nom..." oninput="render('${name}')"></div>
- <div class="tablearea"><table><thead><tr>${definitions[name].map(f=>'<th>'+escapeHTML(f[0])+'</th>').join('')}</tr></thead><tbody id="body_${key(name)}"></tbody></table></div>
+ <div class="searchbar">
+  Recherche :
+  <input id="search_${key(name)}" placeholder="Code, désignation, nom..." oninput="render('${name}')">
+ </div>
+ <div class="tablearea">
+  <table>
+   <thead>
+    <tr>${definitions[name].map(f=>'<th>'+escapeHTML(f[0])+'</th>').join('')}</tr>
+   </thead>
+   <tbody id="body_${key(name)}"></tbody>
+  </table>
+ </div>
  <div class="status" id="status_${key(name)}">0 enregistrement</div>`;
 
  document.getElementById('windows').appendChild(win);
+
  makeDraggable(win);
  win.addEventListener('mousedown',()=>win.style.zIndex=++zCounter);
+
  selected[name]=-1;
  render(name);
 }
 
-function closeWindow(id){document.getElementById(id).remove()}
+function closeWindow(id){
+ const win=document.getElementById(id);
+ if(win)win.remove();
+}
 
 function makeDraggable(win){
  const bar=win.querySelector('.titlebar');
@@ -395,11 +848,15 @@ function makeDraggable(win){
 
  bar.addEventListener('mousedown',e=>{
   if(e.target.tagName==='BUTTON')return;
-  moving=true;dx=e.clientX-win.offsetLeft;dy=e.clientY-win.offsetTop;
+
+  moving=true;
+  dx=e.clientX-win.offsetLeft;
+  dy=e.clientY-win.offsetTop;
  });
 
  document.addEventListener('mousemove',e=>{
   if(!moving)return;
+
   win.style.left=(e.clientX-dx)+'px';
   win.style.top=(e.clientY-dy)+'px';
  });
@@ -407,11 +864,15 @@ function makeDraggable(win){
  document.addEventListener('mouseup',()=>moving=false);
 }
 
+/* AFFICHAGE DES DONNEES */
+
 function render(name){
  const body=document.getElementById('body_'+key(name));
  if(!body)return;
 
- const q=document.getElementById('search_'+key(name)).value.toLowerCase();
+ const search=document.getElementById('search_'+key(name));
+ const q=search?search.value.toLowerCase():'';
+
  body.innerHTML='';
  let count=0;
 
@@ -424,7 +885,9 @@ function render(name){
   if(q&&!values.join(' ').toLowerCase().includes(q))return;
 
   count++;
+
   const tr=document.createElement('tr');
+
   if(selected[name]===i)tr.className='selected';
 
   values.forEach(v=>{
@@ -433,11 +896,16 @@ function render(name){
    tr.appendChild(td);
   });
 
-  tr.onclick=()=>{selected[name]=i;render(name)};
+  tr.onclick=()=>{
+   selected[name]=i;
+   render(name);
+  };
+
   body.appendChild(tr);
  });
 
- document.getElementById('status_'+key(name)).textContent=count+' enregistrement(s) | Total : '+database[name].length;
+ document.getElementById('status_'+key(name)).textContent=
+  count+' enregistrement(s) | Total : '+database[name].length;
 }
 
 function showAll(name){
@@ -446,20 +914,41 @@ function showAll(name){
  render(name);
 }
 
+/* AJOUT ET MODIFICATION */
+
 function addRecord(name){
- if(!canAction(name,'Ajouter')){alert('Vous ne possédez pas la permission Ajouter.');return}
- activeModule=name;editIndex=-1;showForm(name,{});
+ if(!canAction(name,'Ajouter')){
+  alert('Vous ne possédez pas la permission Ajouter.');
+  return;
+ }
+
+ activeModule=name;
+ editIndex=-1;
+ showForm(name,{});
 }
 
 function editRecord(name){
- if(!canAction(name,'Modifier')){alert('Vous ne possédez pas la permission Modifier.');return}
+ if(!canAction(name,'Modifier')){
+  alert('Vous ne possédez pas la permission Modifier.');
+  return;
+ }
+
  const i=selected[name];
- if(i===undefined||i<0){alert('Sélectionnez une ligne à modifier.');return}
- activeModule=name;editIndex=i;showForm(name,database[name][i]);
+
+ if(i===undefined||i<0){
+  alert('Sélectionnez une ligne à modifier.');
+  return;
+ }
+
+ activeModule=name;
+ editIndex=i;
+ showForm(name,database[name][i]);
 }
 
 function showForm(name,record){
- document.getElementById('modalTitle').textContent=(editIndex<0?'Ajouter : ':'Modifier : ')+name;
+ document.getElementById('modalTitle').textContent=
+  (editIndex<0?'Ajouter : ':'Modifier : ')+name;
+
  const area=document.getElementById('formFields');
  area.innerHTML='';
 
@@ -469,8 +958,10 @@ function showForm(name,record){
   area.appendChild(label);
 
   let input;
+
   if(field[1]==='select'){
    input=document.createElement('select');
+
    let choices=field[2]||[];
 
    if(name==='Droits d’accès'&&field[0]==='Utilisateur'){
@@ -479,7 +970,8 @@ function showForm(name,record){
 
    choices.forEach(v=>{
     const op=document.createElement('option');
-    op.value=v;op.textContent=v;
+    op.value=v;
+    op.textContent=v;
     input.appendChild(op);
    });
   }else{
@@ -489,13 +981,16 @@ function showForm(name,record){
 
   input.id='field_'+i;
   input.value=record[field[0]]??'';
+
   area.appendChild(input);
  });
 
  document.getElementById('modal').style.display='flex';
 }
 
-function closeModal(){document.getElementById('modal').style.display='none'}
+function closeModal(){
+ document.getElementById('modal').style.display='none';
+}
 
 function saveRecord(){
  const name=activeModule;
@@ -507,6 +1002,7 @@ function saveRecord(){
  }
 
  const record={};
+
  definitions[name].forEach((f,i)=>{
   record[f[0]]=document.getElementById('field_'+i).value.trim();
  });
@@ -519,23 +1015,44 @@ function saveRecord(){
  );
 
  const missing=required.find(f=>!record[f[0]]);
- if(missing){alert('Veuillez remplir le champ : '+missing[0]);return}
+
+ if(missing){
+  alert('Veuillez remplir le champ : '+missing[0]);
+  return;
+ }
 
  if(name==='Utilisateurs'){
   const duplicate=database.Utilisateurs.some((u,i)=>
-   i!==editIndex&&String(u.Login).toLowerCase()===record.Login.toLowerCase()
+   i!==editIndex&&
+   String(u.Login).toLowerCase()===record.Login.toLowerCase()
   );
-  if(duplicate){alert('Ce Login existe déjà.');return}
-  if(!record['Mot de passe']){alert('Veuillez saisir un mot de passe.');return}
-  if(editIndex>=0&&String(database.Utilisateurs[editIndex].Login).toUpperCase()==='ADMIN'&&record.Login.toUpperCase()!=='ADMIN'){
-   alert('Le Login ADMIN ne peut pas être renommé.');return;
+
+  if(duplicate){
+   alert('Ce Login existe déjà.');
+   return;
+  }
+
+  if(!record['Mot de passe']){
+   alert('Veuillez saisir un mot de passe.');
+   return;
+  }
+
+  if(editIndex>=0&&
+   String(database.Utilisateurs[editIndex].Login).toUpperCase()==='ADMIN'&&
+   record.Login.toUpperCase()!=='ADMIN'
+  ){
+   alert('Le Login ADMIN ne peut pas être renommé.');
+   return;
   }
  }
 
  if(name==='Droits d’accès'){
   const duplicate=database['Droits d’accès'].some((r,i)=>
-   i!==editIndex&&r.Utilisateur===record.Utilisateur&&r.Module===record.Module
+   i!==editIndex&&
+   r.Utilisateur===record.Utilisateur&&
+   r.Module===record.Module
   );
+
   if(duplicate){
    alert('Une autorisation existe déjà pour cet utilisateur et ce module. Modifiez la ligne existante.');
    return;
@@ -560,6 +1077,8 @@ function saveRecord(){
  if(name==='Droits d’accès')refreshInterface();
 }
 
+/* SUPPRESSION */
+
 function deleteRecord(name){
  if(!canAction(name,'Supprimer')){
   alert('Vous ne possédez pas la permission Supprimer.');
@@ -567,9 +1086,15 @@ function deleteRecord(name){
  }
 
  const i=selected[name];
- if(i===undefined||i<0){alert('Sélectionnez une ligne à supprimer.');return}
 
- if(name==='Utilisateurs'&&String(database[name][i].Login).toUpperCase()==='ADMIN'){
+ if(i===undefined||i<0){
+  alert('Sélectionnez une ligne à supprimer.');
+  return;
+ }
+
+ if(name==='Utilisateurs'&&
+  String(database[name][i].Login).toUpperCase()==='ADMIN'
+ ){
   alert('Le compte ADMIN principal ne peut pas être supprimé.');
   return;
  }
@@ -587,6 +1112,8 @@ function deleteRecord(name){
  if(name==='Droits d’accès')refreshInterface();
 }
 
+/* EXPORT CSV */
+
 function exportCSV(name){
  if(!canAccess(name)){
   alert('Accès refusé.');
@@ -595,9 +1122,12 @@ function exportCSV(name){
 
  const rows=[
   definitions[name].map(f=>f[0]),
-  ...database[name].map(r=>definitions[name].map(f=>
-   name==='Utilisateurs'&&f[0]==='Mot de passe'?'********':r[f[0]]||''
-  ))
+  ...database[name].map(r=>
+   definitions[name].map(f=>
+    name==='Utilisateurs'&&f[0]==='Mot de passe'
+    ?'********':r[f[0]]||''
+   )
+  )
  ];
 
  const csv='\uFEFF'+rows.map(row=>
@@ -606,18 +1136,22 @@ function exportCSV(name){
 
  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
  const url=URL.createObjectURL(blob);
+
  const a=document.createElement('a');
  a.href=url;
  a.download=name.replaceAll(' ','_')+'.csv';
  a.click();
+
  URL.revokeObjectURL(url);
 }
 </script>
 
 <script>
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded',()=>{
  const btn=document.createElement('button');
+
  btn.textContent='CODE MACHINE';
+
  btn.style.cssText=`
   position:fixed;
   bottom:35px;
@@ -630,6 +1164,7 @@ document.addEventListener('DOMContentLoaded', () => {
   border-radius:6px;
   cursor:pointer;
  `;
+
  btn.onclick=async()=>{
   try{
    const code=await window.gestionPro.getMachineCode();
@@ -638,6 +1173,7 @@ document.addEventListener('DOMContentLoaded', () => {
    alert('Erreur: impossible de lire le Code Machine.');
   }
  };
+
  document.body.appendChild(btn);
 });
 </script>
