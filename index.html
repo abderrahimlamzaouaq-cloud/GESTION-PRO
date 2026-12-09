@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -38,14 +39,63 @@ tr:hover{background:#e9f3fa}
 .formbody input,.formbody select{width:100%;padding:8px;border:1px solid #9aaaba}
 .dialogfoot{padding:12px;text-align:right;background:#dce5ed}
 footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px solid #879bad;padding:6px;z-index:100}
-#loginScreen{position:fixed;inset:0;z-index:5000;background:linear-gradient(135deg,#dce6ef,#aebdca);display:flex;align-items:center;justify-content:center}
-.loginBox{width:360px;background:#edf2f7;border:2px solid #55728d;box-shadow:0 8px 25px #718090;text-align:center}
-.loginHead{background:linear-gradient(#3975a8,#183d65);color:white;padding:24px;font-size:25px;font-weight:bold;letter-spacing:2px}
-.loginBody{padding:25px}
-.loginBody label{display:block;text-align:left;margin:12px 0 5px}
-.loginBody input,.loginBody select{width:100%;padding:11px;border:1px solid #91a2b2;font-size:15px;background:white}
-.loginBtn{width:100%;margin-top:20px;padding:11px;background:linear-gradient(#3975a8,#19466f);color:white;border:0;font-weight:bold;cursor:pointer}
-.loginError{color:#b3261e;min-height:18px;margin-top:10px}
+
+/* FENETRE CONNEXION SIMPLE */
+#loginScreen{
+ position:fixed;
+ inset:0;
+ z-index:5000;
+ background:#e9eef3;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+}
+.loginBox{
+ width:290px;
+ max-width:calc(100% - 30px);
+ background:white;
+ border:1px solid #b8c6d3;
+ border-radius:6px;
+ box-shadow:0 3px 12px #0002;
+ text-align:center;
+}
+.loginHead{
+ background:#245780;
+ color:white;
+ padding:12px;
+ font-size:18px;
+ font-weight:bold;
+ letter-spacing:1px;
+}
+.loginBody{padding:14px 18px 16px}
+.loginBody h3{margin:2px 0 10px;font-size:16px}
+.loginBody p,.loginBody small{display:none}
+.loginBody label{
+ display:block;
+ text-align:left;
+ margin:9px 0 4px;
+ font-size:12px;
+}
+.loginBody input,.loginBody select{
+ width:100%;
+ padding:8px;
+ border:1px solid #b7c4d0;
+ border-radius:4px;
+ font-size:13px;
+ background:white;
+}
+.loginBtn{
+ width:100%;
+ margin-top:13px;
+ padding:8px;
+ background:#245780;
+ color:white;
+ border:0;
+ border-radius:4px;
+ font-weight:bold;
+ cursor:pointer;
+}
+.loginError{color:#b3261e;min-height:15px;margin-top:7px}
 .userInfo{margin-left:auto;padding:8px;color:#244f76}
 .hidden{display:none!important}
 </style>
@@ -57,14 +107,12 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
   <div class="loginHead">GESTION PRO</div>
   <div class="loginBody">
    <h3>Connexion</h3>
-   <p>Gestion Commerciale</p>
    <label>Nom d'utilisateur</label>
    <select id="login" onchange="document.getElementById('password').focus()"></select>
    <label>Mot de passe</label>
    <input id="password" type="password" placeholder="Mot de passe">
    <button class="loginBtn" onclick="connect()">CONNEXION</button>
    <div class="loginError" id="loginError"></div>
-   <small>Version de développement</small>
   </div>
  </div>
 </div>
@@ -126,6 +174,7 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
   </div>
  </div>
 </div>
+
 <script>
 const STORAGE_KEY='GESTION_PRO_DATABASE_V3';
 
@@ -164,8 +213,11 @@ function loadDatabase(){
   Object.keys(definitions).forEach(m=>{
    if(!Array.isArray(parsed[m]))parsed[m]=[];
   });
-  if(!parsed.Utilisateurs.some(u=>u.Login==='ADMIN')){
+  let admin=parsed.Utilisateurs.find(u=>String(u.Login||'').toUpperCase()==='ADMIN');
+  if(!admin){
    parsed.Utilisateurs.push({'Code utilisateur':'U001','Nom complet':'Administrateur','Login':'ADMIN','Mot de passe':'1234','Fonction':'Administrateur','Actif':'Oui'});
+  }else{
+   admin.Actif='Oui';
   }
   return parsed;
  }catch(e){return defaultDatabase()}
@@ -183,31 +235,28 @@ function escapeHTML(s){
  return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
-// لائحة المستخدمين في Connexion
 function refreshLoginUsers(){
  const select=document.getElementById('login');
  const previous=select.value;
  select.innerHTML='<option value="">-- Choisir un utilisateur --</option>';
 
- database.Utilisateurs.filter(u=>u.Actif==='Oui').forEach(u=>{
+ database.Utilisateurs.filter(u=>String(u.Actif||'').trim().toLowerCase()==='oui').forEach(u=>{
   const op=document.createElement('option');
   op.value=u.Login;
   op.textContent=(u['Nom complet']||u.Login)+' ('+u.Login+')';
   select.appendChild(op);
  });
 
- if(database.Utilisateurs.some(u=>u.Login===previous&&u.Actif==='Oui'))select.value=previous;
- else if(database.Utilisateurs.some(u=>u.Login==='ADMIN'&&u.Actif==='Oui'))select.value='ADMIN';
+ if(database.Utilisateurs.some(u=>u.Login===previous&&String(u.Actif||'').trim().toLowerCase()==='oui'))select.value=previous;
+ else if(database.Utilisateurs.some(u=>String(u.Login||'').toUpperCase()==='ADMIN'))select.value=database.Utilisateurs.find(u=>String(u.Login||'').toUpperCase()==='ADMIN').Login;
  else if(select.options.length>1)select.selectedIndex=1;
 }
 refreshLoginUsers();
 
-// ADMIN عندو جميع الصلاحيات
 function isAdmin(){
- return currentUser && currentUser.Login==='ADMIN';
+ return currentUser && String(currentUser.Login).toUpperCase()==='ADMIN';
 }
 
-// التحقق من صلاحية المستخدم
 function canAccess(module){
  if(isAdmin())return true;
  if(!currentUser)return false;
@@ -229,7 +278,6 @@ function canAction(module,action){
  );
 }
 
-// تحديث القوائم حسب الصلاحيات
 function refreshInterface(){
  document.querySelectorAll('[data-module]').forEach(el=>{
   el.style.display=canAccess(el.dataset.module)?'':'none';
@@ -241,9 +289,9 @@ function connect(){
  const pass=document.getElementById('password').value;
 
  const found=database.Utilisateurs.find(u=>
-  String(u.Login).toLowerCase()===user.toLowerCase() &&
+  String(u.Login||'').toLowerCase()===user.toLowerCase() &&
   u['Mot de passe']===pass &&
-  u.Actif==='Oui'
+  String(u.Actif||'').trim().toLowerCase()==='oui'
  );
 
  if(!found){
@@ -310,7 +358,7 @@ function openModule(name){
  }
  createWindow(name,id);
 }
- <script>
+
 function createWindow(name,id){
  const win=document.createElement('div');
  win.className='window';win.id=id;
@@ -423,7 +471,6 @@ function showForm(name,record){
   let input;
   if(field[1]==='select'){
    input=document.createElement('select');
-
    let choices=field[2]||[];
 
    if(name==='Droits d’accès'&&field[0]==='Utilisateur'){
@@ -480,7 +527,7 @@ function saveRecord(){
   );
   if(duplicate){alert('Ce Login existe déjà.');return}
   if(!record['Mot de passe']){alert('Veuillez saisir un mot de passe.');return}
-  if(editIndex>=0&&database.Utilisateurs[editIndex].Login==='ADMIN'&&record.Login!=='ADMIN'){
+  if(editIndex>=0&&String(database.Utilisateurs[editIndex].Login).toUpperCase()==='ADMIN'&&record.Login.toUpperCase()!=='ADMIN'){
    alert('Le Login ADMIN ne peut pas être renommé.');return;
   }
  }
@@ -510,9 +557,7 @@ function saveRecord(){
  closeModal();
  render(name);
 
- if(name==='Droits d’accès'){
-  refreshInterface();
- }
+ if(name==='Droits d’accès')refreshInterface();
 }
 
 function deleteRecord(name){
@@ -524,7 +569,7 @@ function deleteRecord(name){
  const i=selected[name];
  if(i===undefined||i<0){alert('Sélectionnez une ligne à supprimer.');return}
 
- if(name==='Utilisateurs'&&database[name][i].Login==='ADMIN'){
+ if(name==='Utilisateurs'&&String(database[name][i].Login).toUpperCase()==='ADMIN'){
   alert('Le compte ADMIN principal ne peut pas être supprimé.');
   return;
  }
@@ -571,30 +616,31 @@ function exportCSV(name){
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-  const btn = document.createElement('button');
-  btn.textContent = 'CODE MACHINE';
-  btn.style.cssText = `
-    position:fixed;
-    bottom:35px;
-    right:12px;
-    z-index:99999;
-    padding:10px 16px;
-    background:#172536;
-    color:white;
-    border:0;
-    border-radius:6px;
-    cursor:pointer;
-  `;
-  btn.onclick = async () => {
-    try {
-      const code = await window.gestionPro.getMachineCode();
-      alert('GESTION PRO - CODE MACHINE\n\n' + code);
-    } catch (error) {
-      alert('Erreur: impossible de lire le Code Machine.');
-    }
-  };
-  document.body.appendChild(btn);
+ const btn=document.createElement('button');
+ btn.textContent='CODE MACHINE';
+ btn.style.cssText=`
+  position:fixed;
+  bottom:35px;
+  right:12px;
+  z-index:99999;
+  padding:10px 16px;
+  background:#172536;
+  color:white;
+  border:0;
+  border-radius:6px;
+  cursor:pointer;
+ `;
+ btn.onclick=async()=>{
+  try{
+   const code=await window.gestionPro.getMachineCode();
+   alert('GESTION PRO - CODE MACHINE\n\n'+code);
+  }catch(error){
+   alert('Erreur: impossible de lire le Code Machine.');
+  }
+ };
+ document.body.appendChild(btn);
 });
 </script>
+
 </body>
 </html>
