@@ -2,7 +2,15 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('gestionPro', {
-  getMachineCode: () => ipcRenderer.invoke('license:get-machine-code'),
-  getLicenseStatus: () => ipcRenderer.invoke('license:get-status'),
-  importLicense: () => ipcRenderer.invoke('license:import')
+  chooseDossierPath: () =>
+    ipcRenderer.invoke('dossier:choose-path'),
+
+  createDossierFolder: (data) =>
+    ipcRenderer.invoke('dossier:create-folder', data),
+
+  readDossierData: (folderPath) =>
+    ipcRenderer.invoke('dossier:read-data', folderPath),
+
+  saveDossierData: (data) =>
+    ipcRenderer.invoke('dossier:save-data', data)
 });
