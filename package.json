@@ -25,9 +25,8 @@
       "output": "dist"
     },
     "win": {
-      "target": [
-        "portable"
-      ]
-    }
-  }
+      "icon": "gestion-pro.ico",
+  "target": [
+    "portable"
+  ]
 }
