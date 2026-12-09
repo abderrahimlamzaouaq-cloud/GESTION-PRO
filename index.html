@@ -50,6 +50,8 @@ th,td{border:1px solid #c3ccd5;padding:8px;text-align:left}
 th{background:#e4ebf1;color:#29455e}
 tr:nth-child(even){background:#f7f9fb}
 .empty{text-align:center;color:#8795a2;padding:25px}
+.window table tbody tr.selected-row,
+.window table tbody tr.selected-row td{background:#ff9800!important;color:#172536!important}
 .modal{position:fixed;inset:0;background:#17253688;display:none;align-items:center;justify-content:center;z-index:2000;pointer-events:auto}
 .dialog{position:relative;z-index:2001;width:min(650px,94%);max-height:90vh;overflow:auto;background:white;border:1px solid #71869a;box-shadow:0 5px 20px #0004;pointer-events:auto}
 .dialoghead{background:#315f83;color:white;padding:12px;font-weight:bold}
@@ -1078,7 +1080,7 @@ function renderTable(module,filter='',winId=activeWindowId){
   filtered.forEach(({r,i})=>{
    const isSelected=!!state.selected[i];
 
-   html+='<tr data-index="'+i+'" style="cursor:pointer;background:'+(isSelected?'#d9eaf7':'')+'">';
+   html+='<tr data-index="'+i+'" class="'+(isSelected?'selected-row':'')+'" style="cursor:pointer">';
    html+='<td><input type="radio" name="rowSelect_'+winId+'" '+(isSelected?'checked':'')+'></td>';
 
    fields.forEach(f=>html+='<td>'+escapeHTML(r[f]??'')+'</td>');
@@ -1093,6 +1095,12 @@ function renderTable(module,filter='',winId=activeWindowId){
  wrap.querySelectorAll('tbody tr[data-index]').forEach(row=>{
   row.addEventListener('click',()=>{
    selectRow(Number(row.dataset.index),winId);
+  });
+
+  row.addEventListener('dblclick',()=>{
+   const index=Number(row.dataset.index);
+   selectRow(index,winId);
+   openForm(index,winId);
   });
  });
 }
