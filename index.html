@@ -48,12 +48,16 @@ th,td{border:1px solid #c3ccd5;padding:8px;text-align:left}
 th{background:#e4ebf1;color:#29455e}
 tr:nth-child(even){background:#f7f9fb}
 .empty{text-align:center;color:#8795a2;padding:25px}
-.modal{position:fixed;inset:0;background:#17253688;display:none;align-items:center;justify-content:center;z-index:100}
-.dialog{width:min(650px,94%);max-height:90vh;overflow:auto;background:white;border:1px solid #71869a;box-shadow:0 5px 20px #0004}
+
+/* نافذة dossiers */
+.modal{position:fixed;inset:0;background:#17253688;display:none;align-items:center;justify-content:center;z-index:2000;pointer-events:auto}
+.dialog{position:relative;z-index:2001;width:min(650px,94%);max-height:90vh;overflow:auto;background:white;border:1px solid #71869a;box-shadow:0 5px 20px #0004;pointer-events:auto}
 .dialoghead{background:#315f83;color:white;padding:12px;font-weight:bold}
 .formbody{padding:15px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .field label{display:block;margin-bottom:5px;color:#40576c}
 .field input,.field select{width:100%;padding:8px;border:1px solid #afbdc9}
+#dossierModal input,#dossierModal select{position:relative;z-index:2002;pointer-events:auto;user-select:text;color:#172536;background:#fff}
+#dossierName{display:block;width:100%;min-height:35px;cursor:text}
 .dialogfoot{padding:12px;border-top:1px solid #d2dae1;display:flex;justify-content:flex-end;gap:8px}
 .dossier-list{display:grid;gap:8px}
 .dossier-item{border:1px solid #c4cdd5;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -269,8 +273,6 @@ function isAdmin(){
  return !!currentUser && currentUser.Login==='ADMIN';
 }
 
-/* ENTREPRISES PARTAGEES */
-
 function companyKey(s){
  const code=String(s.Code||'').trim().toLowerCase();
  if(code)return 'code:'+code;
@@ -362,8 +364,6 @@ function persist(){
  refreshDossierCompanies();
 }
 
-/* CONNEXION */
-
 function refreshLoginUsers(){
  const select=document.getElementById('loginUser');
  const users=(database.Utilisateurs||[]).filter(u=>u.Actif!=='Non');
@@ -428,8 +428,6 @@ function logout(){
  refreshLoginUsers();
 }
 
-/* MENUS ET DROITS */
-
 function toggleMenu(id){
  if(id!=='menuDossier' && !dossierIsOpen){
   alert('Veuillez ouvrir un dossier.');
@@ -484,8 +482,6 @@ function setModulesEnabled(enabled){
 function refreshInterface(){
  setModulesEnabled(dossierIsOpen);
 }
-
-/* DOSSIERS */
 
 function getActiveDossier(){
  return dossiers.find(d=>d.id===activeDossierId)||null;
@@ -558,8 +554,8 @@ function showCreateDossier(){
 
  document.getElementById('dossierContent').innerHTML=`
   <div class="field" style="margin-bottom:12px">
-   <label>Nom du dossier *</label>
-   <input id="dossierName" placeholder="Nom du dossier">
+   <label for="dossierName">Nom du dossier *</label>
+   <input id="dossierName" type="text" autocomplete="off" placeholder="Nom du dossier">
   </div>
   <div class="field" style="margin-bottom:12px">
    <label>Société</label>
@@ -573,32 +569,44 @@ function showCreateDossier(){
   </div>
   <div class="field" style="margin-bottom:12px">
    <label>Activité</label>
-   <input id="dossierActivity" placeholder="Activité">
+   <input id="dossierActivity" type="text" placeholder="Activité">
   </div>
   <div class="field" style="margin-bottom:12px">
    <label>Adresse</label>
-   <input id="dossierAddress">
+   <input id="dossierAddress" type="text">
   </div>
   <div class="field" style="margin-bottom:12px">
    <label>Téléphone</label>
-   <input id="dossierPhone">
+   <input id="dossierPhone" type="text">
   </div>
   <div class="field" style="margin-bottom:12px">
    <label>ICE</label>
-   <input id="dossierICE">
+   <input id="dossierICE" type="text">
   </div>
   <button class="primary" onclick="createDossier()">Créer le dossier</button>`;
 
  refreshDossierCompanies();
 
- document.getElementById('dossierModal').style.display='flex';
+ const modal=document.getElementById('dossierModal');
+ modal.style.display='flex';
+
+ const nameInput=document.getElementById('dossierName');
+ nameInput.disabled=false;
+ nameInput.readOnly=false;
+ nameInput.style.pointerEvents='auto';
+
+ setTimeout(function(){
+  nameInput.focus();
+ },100);
 }
 
 function createDossier(){
- const name=document.getElementById('dossierName').value.trim();
+ const nameInput=document.getElementById('dossierName');
+ const name=nameInput.value.trim();
 
  if(!name){
   alert('Veuillez saisir le nom du dossier.');
+  nameInput.focus();
   return;
  }
 
@@ -686,7 +694,6 @@ function closeDossier(){
 
  if(!confirm('Voulez-vous fermer le dossier actuel ?'))return;
 
- // Sauvegarder les données du dossier
  persist();
 
  dossierIsOpen=false;
@@ -694,18 +701,12 @@ function closeDossier(){
  activeModule='';
 
  document.getElementById('windows').innerHTML='';
-
- // Garder le programme ouvert sans retourner à Connexion
  document.getElementById('loginScreen').classList.add('hidden');
  document.getElementById('application').classList.remove('hidden');
-
  document.getElementById('currentDossier').textContent='Aucun dossier ouvert';
 
- // Désactiver tous les modules sauf Dossier
  setModulesEnabled(false);
  refreshInterface();
-
- // Afficher directement la liste des dossiers
  showDossierList();
 }
 
@@ -738,7 +739,6 @@ function deleteDossier(id){
  }
 
  dossiers=dossiers.filter(x=>x.id!==id);
-
  localStorage.removeItem(dossierStorageKey(id));
 
  if(id===activeDossierId){
@@ -750,8 +750,6 @@ function deleteDossier(id){
  syncGlobalCompaniesFromDossiers();
  showDossierList();
 }
-
-/* FENETRES DES MODULES */
 
 function openModule(module){
  document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
@@ -768,7 +766,6 @@ function openModule(module){
 
  activeModule=module;
  selected={};
-
  renderModule(module);
 }
 
@@ -908,8 +905,6 @@ function getSelectedIndex(){
  const keys=Object.keys(selected);
  return keys.length?Number(keys[0]):-1;
 }
-
-/* FORMULAIRES ET CRUD */
 
 function openForm(index){
  if(index<0 && !can(activeModule,'Ajouter'))return;
@@ -1076,7 +1071,6 @@ function deleteSelected(){
  if(!confirm('Confirmer la suppression ?'))return;
 
  database[activeModule].splice(index,1);
-
  persist();
 
  if(activeModule==='Utilisateurs'){
@@ -1086,8 +1080,6 @@ function deleteSelected(){
  selected={};
  renderModule(activeModule);
 }
-
-/* EXPORT CSV */
 
 function exportModule(module){
  const fields=definitions[module]||[];
@@ -1134,8 +1126,6 @@ function escapeHTML(value){
   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
  });
 }
-
-/* INITIALISATION */
 
 if(activeDossierId && dossiers.some(d=>d.id===activeDossierId)){
  const stored=safeJSON(localStorage.getItem(dossierStorageKey(activeDossierId)),null);
