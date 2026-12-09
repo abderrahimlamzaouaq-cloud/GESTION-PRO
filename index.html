@@ -23,12 +23,12 @@ button{cursor:pointer}
 .brand{font-size:19px;font-weight:bold;letter-spacing:1px}
 .userbar{display:flex;align-items:center;gap:12px}
 .topbar button{background:#37698f;color:white;border:1px solid #7696b1;padding:6px 12px}
-.nav{background:#e8edf2;border-bottom:1px solid #9eacba;display:flex;gap:2px;padding:4px;flex-wrap:wrap}
+.nav{background:#e8edf2;border-bottom:1px solid #9eacba;display:flex;gap:2px;padding:4px;flex-wrap:wrap;position:relative;z-index:100}
 .nav button{border:1px solid #aebbc7;background:#f7f9fb;padding:8px 15px;color:#263c50}
 .nav button:hover,.nav button.active{background:#d0e0ee}
 .nav button:disabled{opacity:.40;cursor:not-allowed;background:#cbd5df;color:#788795}
 .nav button.dossier-active{opacity:1;cursor:pointer;background:#d0e0ee;color:#263c50}
-.menu{display:none;position:absolute;z-index:30;background:white;border:1px solid #8799aa;min-width:180px;box-shadow:0 4px 12px #0002}
+.menu{display:none;position:fixed;z-index:1500;background:white;border:1px solid #8799aa;min-width:190px;max-height:75vh;overflow-y:auto;box-shadow:0 4px 12px #0002}
 .menu button{display:block;width:100%;text-align:left;padding:9px 12px;border:0;background:white}
 .menu button:hover{background:#e6eff7}
 .workspace{padding:18px;min-height:calc(100vh - 85px)}
@@ -36,12 +36,14 @@ button{cursor:pointer}
 .welcome h2{color:#244d70}
 .module-disabled{opacity:.45;cursor:not-allowed}
 .window{position:absolute;top:135px;left:10%;width:min(900px,80%);height:480px;background:white;border:1px solid #74899c;box-shadow:0 5px 20px #0003;z-index:10;display:flex;flex-direction:column}
-.window-head{background:#315f83;color:white;padding:10px;display:flex;justify-content:space-between;cursor:move}
+.window.active-window{border:2px solid #24577f;box-shadow:0 8px 25px #0005}
+.window-head{background:#315f83;color:white;padding:10px;display:flex;justify-content:space-between;cursor:move;user-select:none}
 .window-head button{background:#527c9c;color:white;border:0;padding:3px 9px}
 .window-body{padding:12px;overflow:auto;flex:1}
 .toolbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .action{background:#e8edf2;border:1px solid #a8b5c1;padding:7px 13px;color:#20384e}
 .action:hover{background:#d6e3ed}
+.action:disabled{opacity:.45;cursor:not-allowed}
 .search{padding:7px;border:1px solid #aebbc7;min-width:180px}
 table{border-collapse:collapse;width:100%;background:white}
 th,td{border:1px solid #c3ccd5;padding:8px;text-align:left}
@@ -259,6 +261,12 @@ let activeModule='';
 let editingIndex=-1;
 let selected={};
 
+let moduleWindowCounter=0;
+let windowZIndex=20;
+let windowStates={};
+let activeWindowId='';
+let modalWindowId='';
+
 function dossierStorageKey(id){
  return 'GESTION_PRO_DOSSIER_'+id;
 }
@@ -401,24 +409,31 @@ function login(){
  document.getElementById('loginPassword').value='';
  document.getElementById('loginScreen').classList.add('hidden');
  document.getElementById('application').classList.remove('hidden');
+
  document.getElementById('connectedUser').textContent='Utilisateur : '+user.Login;
 
  dossierIsOpen=false;
  setModulesEnabled(false);
-
  document.getElementById('currentDossier').textContent='Aucun dossier ouvert';
 
  refreshInterface();
  showDossierList();
 }
 
+function clearModuleWindows(){
+ document.getElementById('windows').innerHTML='';
+ windowStates={};
+ activeWindowId='';
+ activeModule='';
+ selected={};
+ moduleWindowCounter=0;
+}
+
 function logout(){
  currentUser=null;
  dossierIsOpen=false;
- selected={};
- activeModule='';
+ clearModuleWindows();
 
- document.getElementById('windows').innerHTML='';
  document.getElementById('application').classList.add('hidden');
  document.getElementById('loginScreen').classList.remove('hidden');
 
@@ -437,7 +452,38 @@ function toggleMenu(id){
  });
 
  const menu=document.getElementById(id);
- menu.style.display=menu.style.display==='block'?'none':'block';
+
+ if(menu.style.display==='block'){
+  menu.style.display='none';
+  return;
+ }
+
+ menu.style.display='block';
+
+ const buttons=Array.from(document.querySelectorAll('.nav button'));
+ const navButton=buttons.find(button=>
+  button.getAttribute('onclick')==="toggleMenu('"+id+"')"
+ );
+
+ if(navButton){
+  const rect=navButton.getBoundingClientRect();
+  const menuWidth=menu.offsetWidth;
+  const menuHeight=menu.offsetHeight;
+
+  let left=rect.left;
+  let top=rect.bottom+3;
+
+  if(left+menuWidth>window.innerWidth-5){
+   left=window.innerWidth-menuWidth-5;
+  }
+
+  if(top+menuHeight>window.innerHeight-5){
+   top=Math.max(5,rect.top-menuHeight-3);
+  }
+
+  menu.style.left=Math.max(5,left)+'px';
+  menu.style.top=top+'px';
+ }
 }
 
 document.addEventListener('click',function(e){
@@ -494,7 +540,6 @@ function closeDossierModal(){
  document.getElementById('dossierModal').style.display='none';
 }
 
-/* تحديد الشركة التابعة لكل dossier */
 function getDossierCompanyKey(d){
  if(d.companyKey)return d.companyKey;
 
@@ -507,7 +552,6 @@ function getDossierCompanyKey(d){
  return '';
 }
 
-/* عرض الشركات */
 function showDossierList(){
  document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
 
@@ -554,7 +598,6 @@ function showDossierList(){
  document.getElementById('dossierModal').style.display='flex';
 }
 
-/* عرض dossiers ديال شركة واحدة */
 function renderDossierItems(companyIdKey){
  const content=document.getElementById('dossierContent');
  const company=getGlobalCompanies().find(s=>companyKey(s)===companyIdKey);
@@ -573,7 +616,6 @@ function renderDossierItems(companyIdKey){
   <div id="dossierList" class="dossier-list"></div>`;
 
  const list=document.getElementById('dossierList');
-
  const companyDossiers=dossiers.filter(d=>getDossierCompanyKey(d)===companyIdKey);
 
  if(!companyDossiers.length){
@@ -750,10 +792,8 @@ function openDossier(id){
  localStorage.setItem(STORAGE_KEY,JSON.stringify(database));
 
  dossierIsOpen=true;
- selected={};
- activeModule='';
+ clearModuleWindows();
 
- document.getElementById('windows').innerHTML='';
  document.getElementById('currentDossier').textContent='Dossier : '+d.name;
 
  closeDossierModal();
@@ -779,10 +819,8 @@ function closeDossier(){
  persist();
 
  dossierIsOpen=false;
- selected={};
- activeModule='';
+ clearModuleWindows();
 
- document.getElementById('windows').innerHTML='';
  document.getElementById('loginScreen').classList.add('hidden');
  document.getElementById('application').classList.remove('hidden');
  document.getElementById('currentDossier').textContent='Aucun dossier ouvert';
@@ -797,10 +835,8 @@ function switchDossier(){
 
  dossierIsOpen=false;
  currentUser=null;
- selected={};
- activeModule='';
+ clearModuleWindows();
 
- document.getElementById('windows').innerHTML='';
  document.getElementById('application').classList.add('hidden');
  document.getElementById('loginScreen').classList.remove('hidden');
 
@@ -820,6 +856,8 @@ function deleteDossier(id){
   return;
  }
 
+ const companyKeyForList=getDossierCompanyKey(d);
+
  dossiers=dossiers.filter(x=>x.id!==id);
  localStorage.removeItem(dossierStorageKey(id));
 
@@ -831,12 +869,33 @@ function deleteDossier(id){
  saveDossiers();
  syncGlobalCompaniesFromDossiers();
 
- const companyKeyForList=getDossierCompanyKey(d);
-
  if(companyKeyForList){
   renderDossierItems(companyKeyForList);
  }else{
   showDossierList();
+ }
+}
+
+/* نظام النوافذ المتعددة */
+
+function activateWindow(winId){
+ const win=document.getElementById(winId);
+ if(!win)return;
+
+ document.querySelectorAll('.window').forEach(w=>{
+  w.classList.remove('active-window');
+ });
+
+ win.classList.add('active-window');
+ win.style.zIndex=++windowZIndex;
+
+ activeWindowId=winId;
+
+ const state=windowStates[winId];
+
+ if(state){
+  activeModule=state.module;
+  selected=state.selected;
  }
 }
 
@@ -853,18 +912,28 @@ function openModule(module){
   return;
  }
 
- activeModule=module;
- selected={};
  renderModule(module);
 }
 
 function renderModule(module){
  const windows=document.getElementById('windows');
- windows.innerHTML='';
+ const winId='moduleWindow_'+(++moduleWindowCounter);
 
  const win=document.createElement('div');
  win.className='window';
- win.id='moduleWindow';
+ win.id=winId;
+
+ const offset=(moduleWindowCounter-1)%8;
+ win.style.left=(40+offset*25)+'px';
+ win.style.top=(110+offset*25)+'px';
+
+ const state={
+  module:module,
+  selected:{},
+  filter:''
+ };
+
+ windowStates[winId]=state;
 
  const head=document.createElement('div');
  head.className='window-head';
@@ -874,7 +943,26 @@ function renderModule(module){
 
  const close=document.createElement('button');
  close.textContent='✕';
- close.onclick=()=>win.remove();
+
+ close.onclick=(e)=>{
+  e.stopPropagation();
+
+  win.remove();
+  delete windowStates[winId];
+
+  if(activeWindowId===winId){
+   activeWindowId='';
+
+   const remaining=windows.querySelectorAll('.window');
+
+   if(remaining.length){
+    activateWindow(remaining[remaining.length-1].id);
+   }else{
+    activeModule='';
+    selected={};
+   }
+  }
+ };
 
  head.append(title,close);
 
@@ -888,19 +976,28 @@ function renderModule(module){
  add.className='action';
  add.textContent='+ Ajouter';
  add.disabled=!can(module,'Ajouter');
- add.onclick=()=>openForm(-1);
+ add.onclick=()=>{
+  activateWindow(winId);
+  openForm(-1,winId);
+ };
 
  const edit=document.createElement('button');
  edit.className='action';
  edit.textContent='Modifier';
  edit.disabled=!can(module,'Modifier');
- edit.onclick=()=>editSelected();
+ edit.onclick=()=>{
+  activateWindow(winId);
+  editSelected(winId);
+ };
 
  const del=document.createElement('button');
  del.className='action';
  del.textContent='Supprimer';
  del.disabled=!can(module,'Supprimer');
- del.onclick=()=>deleteSelected();
+ del.onclick=()=>{
+  activateWindow(winId);
+  deleteSelected(winId);
+ };
 
  const exportBtn=document.createElement('button');
  exportBtn.className='action';
@@ -910,19 +1007,26 @@ function renderModule(module){
  const search=document.createElement('input');
  search.className='search';
  search.placeholder='Recherche...';
- search.oninput=()=>filterTable(search.value);
+
+ search.oninput=()=>{
+  state.filter=search.value;
+  renderTable(module,state.filter,winId);
+ };
 
  toolbar.append(add,edit,del,exportBtn,search);
 
  const tableWrap=document.createElement('div');
- tableWrap.id='tableWrap';
+ tableWrap.id='tableWrap_'+winId;
 
  body.append(toolbar,tableWrap);
  win.append(head,body);
  windows.appendChild(win);
 
+ win.addEventListener('mousedown',()=>activateWindow(winId));
+
  makeDraggable(win,head);
- renderTable(module);
+ activateWindow(winId);
+ renderTable(module,'',winId);
 }
 
 function makeDraggable(element,handle){
@@ -930,6 +1034,8 @@ function makeDraggable(element,handle){
 
  handle.addEventListener('mousedown',e=>{
   if(e.target.tagName==='BUTTON')return;
+
+  activateWindow(element.id);
 
   down=true;
   x=e.clientX-element.offsetLeft;
@@ -946,10 +1052,13 @@ function makeDraggable(element,handle){
  document.addEventListener('mouseup',()=>down=false);
 }
 
-function renderTable(module,filter=''){
+function renderTable(module,filter='',winId=activeWindowId){
+ const state=windowStates[winId];
+ if(!state)return;
+
  const fields=definitions[module]||[];
  const rows=database[module]||[];
- const wrap=document.getElementById('tableWrap');
+ const wrap=document.getElementById('tableWrap_'+winId);
 
  if(!wrap)return;
 
@@ -967,8 +1076,10 @@ function renderTable(module,filter=''){
   html+='<tr><td colspan="'+(fields.length+1)+'" class="empty">Aucune donnée</td></tr>';
  }else{
   filtered.forEach(({r,i})=>{
-   html+='<tr onclick="selectRow('+i+')" style="cursor:pointer;background:'+(selected[i]?'#d9eaf7':'')+'">';
-   html+='<td><input type="radio" name="rowSelect" '+(selected[i]?'checked':'')+'></td>';
+   const isSelected=!!state.selected[i];
+
+   html+='<tr data-index="'+i+'" style="cursor:pointer;background:'+(isSelected?'#d9eaf7':'')+'">';
+   html+='<td><input type="radio" name="rowSelect_'+winId+'" '+(isSelected?'checked':'')+'></td>';
 
    fields.forEach(f=>html+='<td>'+escapeHTML(r[f]??'')+'</td>');
 
@@ -978,24 +1089,50 @@ function renderTable(module,filter=''){
 
  html+='</tbody></table>';
  wrap.innerHTML=html;
+
+ wrap.querySelectorAll('tbody tr[data-index]').forEach(row=>{
+  row.addEventListener('click',()=>{
+   selectRow(Number(row.dataset.index),winId);
+  });
+ });
 }
 
-function filterTable(value){
- renderTable(activeModule,value);
+function filterTable(value,winId=activeWindowId){
+ const state=windowStates[winId];
+ if(!state)return;
+
+ state.filter=value;
+ renderTable(state.module,value,winId);
 }
 
-function selectRow(index){
- selected={};
- selected[index]=true;
- renderTable(activeModule);
+function selectRow(index,winId=activeWindowId){
+ const state=windowStates[winId];
+ if(!state)return;
+
+ state.selected={};
+ state.selected[index]=true;
+
+ activateWindow(winId);
+ renderTable(state.module,state.filter,winId);
 }
 
-function getSelectedIndex(){
- const keys=Object.keys(selected);
+function getSelectedIndex(winId=activeWindowId){
+ const state=windowStates[winId];
+ if(!state)return -1;
+
+ const keys=Object.keys(state.selected);
  return keys.length?Number(keys[0]):-1;
 }
 
-function openForm(index){
+function openForm(index,winId=activeWindowId){
+ if(!windowStates[winId])return;
+
+ activateWindow(winId);
+ modalWindowId=winId;
+
+ activeModule=windowStates[winId].module;
+ selected=windowStates[winId].selected;
+
  if(index<0 && !can(activeModule,'Ajouter'))return;
  if(index>=0 && !can(activeModule,'Modifier'))return;
 
@@ -1049,10 +1186,18 @@ function openForm(index){
 
 function closeModal(){
  document.getElementById('modal').style.display='none';
+ modalWindowId='';
 }
 
 function saveRecord(){
- const fields=definitions[activeModule]||[];
+ const winId=modalWindowId;
+ if(!windowStates[winId])return;
+
+ activateWindow(winId);
+ activeModule=windowStates[winId].module;
+
+ const module=activeModule;
+ const fields=definitions[module]||[];
  const record={};
 
  fields.forEach(f=>{
@@ -1060,7 +1205,7 @@ function saveRecord(){
   record[f]=input?input.value.trim():'';
  });
 
- if(activeModule==='Utilisateurs'){
+ if(module==='Utilisateurs'){
   if(!record.Login){
    alert('Le login est obligatoire.');
    return;
@@ -1086,7 +1231,7 @@ function saveRecord(){
   }
  }
 
- if(activeModule==='Droits d’accès'){
+ if(module==='Droits d’accès'){
   if(!record.Utilisateur || !record.Module){
    alert('Utilisateur et module obligatoires.');
    return;
@@ -1102,72 +1247,82 @@ function saveRecord(){
   }
  }
 
- if(['Société','Clients','Fournisseurs','Articles'].includes(activeModule) && !record.Code){
+ if(['Société','Clients','Fournisseurs','Articles'].includes(module) && !record.Code){
   alert('Le code est obligatoire.');
   return;
  }
 
- if(!database[activeModule])database[activeModule]=[];
+ if(!database[module])database[module]=[];
 
  if(editingIndex>=0){
-  database[activeModule][editingIndex]=record;
+  database[module][editingIndex]=record;
  }else{
-  database[activeModule].push(record);
+  database[module].push(record);
  }
 
  persist();
 
- if(activeModule==='Utilisateurs'){
+ if(module==='Utilisateurs'){
   refreshLoginUsers();
  }
 
+ const state=windowStates[winId];
+ state.selected={};
+
  closeModal();
- selected={};
- renderModule(activeModule);
+
+ activeModule=module;
+ selected=state.selected;
+
+ renderTable(module,state.filter,winId);
 }
 
-function editSelected(){
- const index=getSelectedIndex();
+function editSelected(winId=activeWindowId){
+ const index=getSelectedIndex(winId);
 
  if(index<0){
   alert('Sélectionnez une ligne.');
   return;
  }
 
- openForm(index);
+ openForm(index,winId);
 }
 
-function deleteSelected(){
- const index=getSelectedIndex();
+function deleteSelected(winId=activeWindowId){
+ const state=windowStates[winId];
+ if(!state)return;
+
+ const module=state.module;
+ const index=getSelectedIndex(winId);
 
  if(index<0){
   alert('Sélectionnez une ligne.');
   return;
  }
 
- if(!can(activeModule,'Supprimer')){
+ if(!can(module,'Supprimer')){
   alert('Droit insuffisant.');
   return;
  }
 
- const record=database[activeModule][index];
+ const record=database[module][index];
 
- if(activeModule==='Utilisateurs' && record.Login==='ADMIN'){
+ if(module==='Utilisateurs' && record.Login==='ADMIN'){
   alert('Impossible de supprimer ADMIN.');
   return;
  }
 
  if(!confirm('Confirmer la suppression ?'))return;
 
- database[activeModule].splice(index,1);
+ database[module].splice(index,1);
  persist();
 
- if(activeModule==='Utilisateurs'){
+ if(module==='Utilisateurs'){
   refreshLoginUsers();
  }
 
- selected={};
- renderModule(activeModule);
+ state.selected={};
+ renderTable(module,state.filter,winId);
 }
 
 function exportModule(module){
