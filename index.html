@@ -453,6 +453,7 @@ function refreshLoginUsers(){
  else if(database.Utilisateurs.some(u=>String(u.Login||'').toUpperCase()==='ADMIN'))select.value=database.Utilisateurs.find(u=>String(u.Login||'').toUpperCase()==='ADMIN').Login;
  else if(select.options.length>1)select.selectedIndex=1;
 }
+
 function isAdmin(){return currentUser&&String(currentUser.Login).toUpperCase()==='ADMIN'}
 function canAccess(module){
  if(isAdmin())return true;
@@ -467,6 +468,7 @@ function canAction(module,action){
 function refreshInterface(){
  document.querySelectorAll('[data-module]').forEach(el=>el.style.display=canAccess(el.dataset.module)?'':'none');
 }
+
 function connect(){
  const user=document.getElementById('login').value.trim();
  const pass=document.getElementById('password').value;
@@ -494,15 +496,18 @@ function logout(){
  document.getElementById('windows').innerHTML='';
  selected={};
 }
+
 function toggleMenu(id){
  document.querySelectorAll('.menu').forEach(m=>{if(m.id!==id)m.style.display='none'});
  const el=document.getElementById(id);
  if(id==='paramMenu')refreshInterface();
  el.style.display=el.style.display==='block'?'none':'block';
 }
+
 document.addEventListener('click',e=>{
  if(!e.target.closest('nav')&&!e.target.closest('.menu'))document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
 });
+
 function key(s){return s.replace(/[^a-zA-Z0-9]/g,'_')}
 
 function openModule(name){
@@ -513,6 +518,7 @@ function openModule(name){
  if(document.getElementById(id)){const w=document.getElementById(id);w.style.display='flex';w.style.zIndex=++zCounter;return}
  createWindow(name,id);
 }
+
 function createWindow(name,id){
  const win=document.createElement('div');
  win.className='window';win.id=id;
@@ -530,13 +536,16 @@ function createWindow(name,id){
  makeDraggable(win);win.addEventListener('mousedown',()=>win.style.zIndex=++zCounter);
  selected[name]=-1;render(name);
 }
+
 function closeWindow(id){const win=document.getElementById(id);if(win)win.remove()}
+
 function makeDraggable(win){
  const bar=win.querySelector('.titlebar');let moving=false,dx=0,dy=0;
  bar.addEventListener('mousedown',e=>{if(e.target.tagName==='BUTTON')return;moving=true;dx=e.clientX-win.offsetLeft;dy=e.clientY-win.offsetTop});
  document.addEventListener('mousemove',e=>{if(moving){win.style.left=(e.clientX-dx)+'px';win.style.top=(e.clientY-dy)+'px'}});
  document.addEventListener('mouseup',()=>moving=false);
 }
+
 function render(name){
  const body=document.getElementById('body_'+key(name));if(!body)return;
  const search=document.getElementById('search_'+key(name)),q=search?search.value.toLowerCase():'';
@@ -552,17 +561,21 @@ function render(name){
  });
  document.getElementById('status_'+key(name)).textContent=count+' enregistrement(s) | Total : '+database[name].length;
 }
+
 function showAll(name){document.getElementById('search_'+key(name)).value='';selected[name]=-1;render(name)}
+
 function addRecord(name){
  if(!canAction(name,'Ajouter')){alert('Vous ne possédez pas la permission Ajouter.');return}
  activeModule=name;editIndex=-1;showForm(name,{});
 }
+
 function editRecord(name){
  if(!canAction(name,'Modifier')){alert('Vous ne possédez pas la permission Modifier.');return}
  const i=selected[name];
  if(i===undefined||i<0){alert('Sélectionnez une ligne à modifier.');return}
  activeModule=name;editIndex=i;showForm(name,database[name][i]);
 }
+
 function showForm(name,record){
  document.getElementById('modalTitle').textContent=(editIndex<0?'Ajouter : ':'Modifier : ')+name;
  const area=document.getElementById('formFields');area.innerHTML='';
@@ -578,7 +591,9 @@ function showForm(name,record){
  });
  document.getElementById('modal').style.display='flex';
 }
+
 function closeModal(){document.getElementById('modal').style.display='none'}
+
 function saveRecord(){
  const name=activeModule,action=editIndex<0?'Ajouter':'Modifier';
  if(!canAction(name,action)){alert('Vous ne possédez pas la permission '+action+'.');return}
@@ -604,6 +619,7 @@ function saveRecord(){
  closeModal();render(name);
  if(name==='Droits d’accès')refreshInterface();
 }
+
 function deleteRecord(name){
  if(!canAction(name,'Supprimer')){alert('Vous ne possédez pas la permission Supprimer.');return}
  const i=selected[name];
@@ -615,6 +631,7 @@ function deleteRecord(name){
  render(name);
  if(name==='Droits d’accès')refreshInterface();
 }
+
 function exportCSV(name){
  if(!canAccess(name)){alert('Accès refusé.');return}
  const rows=[definitions[name].map(f=>f[0]),...database[name].map(r=>definitions[name].map(f=>name==='Utilisateurs'&&f[0]==='Mot de passe'?'********':r[f[0]]||''))];
@@ -624,7 +641,6 @@ function exportCSV(name){
  a.href=url;a.download=name.replaceAll(' ','_')+'.csv';a.click();URL.revokeObjectURL(url);
 }
 
-let activeModule=null,editIndex=-1,selected={},zCounter=10,currentUser=null,selectedDossierId=null;
 refreshLoginUsers();
 updateDossierLabel();
 </script>
