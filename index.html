@@ -14,6 +14,7 @@ header{background:linear-gradient(#3975a8,#183d65);color:white;padding:13px 18px
 nav{display:flex;background:#e7edf3;border-bottom:2px solid #7892aa;padding:4px;gap:3px;flex-wrap:wrap;position:relative;z-index:20}
 nav button,.menu button{border:1px solid #9aaaba;background:linear-gradient(white,#d5e0e9);padding:8px 15px;cursor:pointer}
 nav button:hover,.menu button:hover,.action:hover{background:#c2d9ee}
+nav button:disabled{background:#bfc5cb!important;color:#777!important;border-color:#aaa!important;cursor:not-allowed!important;opacity:.65}
 .menu{display:none;position:absolute;z-index:1000;background:#edf2f7;border:1px solid #71869a;box-shadow:2px 3px 8px #777;min-width:210px}
 .menu button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #ccd5de}
 #workspace{padding:22px;position:relative;z-index:1}
@@ -54,6 +55,7 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
 .dossierChoice{display:block;width:100%;text-align:left;padding:12px;margin:7px 0;border:1px solid #9aaaba;background:white;cursor:pointer}
 .dossierChoice.selected{background:#c8e1f6;border:2px solid #245780}
 .smallmuted{color:#607386;font-size:11px;margin-top:4px}
+.module-disabled{background:#bfc5cb!important;color:#777!important;border-color:#aaa!important;cursor:not-allowed!important;opacity:.65}
 </style>
 </head>
 <body>
@@ -131,18 +133,27 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
   <div class="formbody">
    <label>Nom du dossier *</label>
    <input id="dossierFolderName" placeholder="Exemple : GESTION PRO">
+
    <label>Société *</label>
-   <input id="dossierName" placeholder="Nom de la société">
+   <select id="dossierName" onchange="fillDossierCompany()">
+    <option value="">-- Choisir une société --</option>
+   </select>
+
    <label>Année *</label>
    <input id="dossierYear" type="number" value="2026" min="2000" max="2100">
+
    <label>Activité</label>
    <input id="dossierActivity" placeholder="Activité de la société">
+
    <label>Adresse</label>
    <input id="dossierAddress" placeholder="Adresse">
+
    <label>Téléphone</label>
    <input id="dossierPhone" placeholder="Téléphone">
+
    <label>ICE</label>
    <input id="dossierICE" placeholder="ICE">
+
    <label>Chemin du dossier *</label>
    <div style="display:flex;gap:5px">
     <input id="dossierPath" readonly placeholder="Choisir l'emplacement...">
@@ -161,7 +172,7 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
  <div class="dialog">
   <div class="dialoghead" id="openDossierTitle">OUVRIR UN DOSSIER</div>
   <div class="formbody">
-   <p>Sélectionnez le dossier à ouvrir :</p>
+   <p>Sélectionnez le dossier :</p>
    <div id="dossierChoices"></div>
   </div>
   <div class="dialogfoot">
@@ -247,23 +258,43 @@ function loadDatabase(){
   const saved=localStorage.getItem(dossierStorageKey(activeDossierId));
   parsed=saved?JSON.parse(saved):defaultDatabase();
  }catch(e){parsed=defaultDatabase()}
- Object.keys(definitions).forEach(m=>{if(!Array.isArray(parsed[m]))parsed[m]=[]});
+
+ if(!parsed||typeof parsed!=='object')parsed=defaultDatabase();
+
+ Object.keys(definitions).forEach(m=>{
+  if(!Array.isArray(parsed[m]))parsed[m]=[];
+ });
+
  let admin=parsed.Utilisateurs.find(u=>String(u.Login||'').toUpperCase()==='ADMIN');
+
  if(!admin){
   parsed.Utilisateurs.push({'Code utilisateur':'U001','Nom complet':'Administrateur','Login':'ADMIN','Mot de passe':'1234','Fonction':'Administrateur','Actif':'Oui'});
- }else{admin.Actif='Oui'}
+ }else{
+  admin.Actif='Oui';
+ }
+
  return parsed;
 }
 
 let database=loadDatabase();
 let activeModule=null,editIndex=-1,selected={},zCounter=10,currentUser=null,selectedDossierId=null;
+let dossierIsOpen=true;
 
 function persist(){
- try{localStorage.setItem(dossierStorageKey(activeDossierId),JSON.stringify(database))}
- catch(e){alert('Impossible de sauvegarder les données.')}
+ try{
+  localStorage.setItem(dossierStorageKey(activeDossierId),JSON.stringify(database));
+ }catch(e){
+  alert('Impossible de sauvegarder les données.');
+ }
+
  const d=dossiers.find(x=>x.id===activeDossierId);
+
  if(d&&d.path&&window.gestionPro?.saveDossierData){
   window.gestionPro.saveDossierData({folderPath:d.path,database}).catch(err=>console.error(err));
+ }
+
+ if(activeModule==='Société'){
+  refreshDossierCompanies();
  }
 }
 
@@ -271,148 +302,290 @@ function escapeHTML(s){
  return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 }
 
-function saveDossiers(){localStorage.setItem(DOSSIERS_KEY,JSON.stringify(dossiers))}
+function saveDossiers(){
+ localStorage.setItem(DOSSIERS_KEY,JSON.stringify(dossiers));
+}
+
 function updateDossierLabel(){
  const d=dossiers.find(x=>x.id===activeDossierId);
  document.getElementById('currentDossierLabel').textContent=d?d.name:'AUCUN DOSSIER';
 }
 
+/* LIEN SOCIETE / CREATION DOSSIER */
+function refreshDossierCompanies(){
+ const select=document.getElementById('dossierName');
+ const previous=select.value;
+
+ select.innerHTML='<option value="">-- Choisir une société --</option>';
+
+ database.Société.forEach((s,i)=>{
+  const op=document.createElement('option');
+  op.value=String(i);
+  op.textContent=(s['Raison sociale']||'Société sans nom')+(s.Code?' ('+s.Code+')':'');
+  select.appendChild(op);
+ });
+
+ if(previous!==''&&database.Société[Number(previous)]){
+  select.value=previous;
+ }
+}
+
+function fillDossierCompany(){
+ const select=document.getElementById('dossierName');
+ const company=database.Société[Number(select.value)];
+
+ if(!company)return;
+
+ document.getElementById('dossierAddress').value=company.Adresse||'';
+ document.getElementById('dossierPhone').value=company.Téléphone||'';
+ document.getElementById('dossierICE').value=company.ICE||'';
+}
+
+/* CREATION DOSSIER */
 function showNewDossier(){
  document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
- ['dossierFolderName','dossierName','dossierActivity','dossierAddress','dossierPhone','dossierICE','dossierPath'].forEach(id=>document.getElementById(id).value='');
+
+ refreshDossierCompanies();
+
+ ['dossierFolderName','dossierActivity','dossierAddress','dossierPhone','dossierICE','dossierPath'].forEach(id=>{
+  document.getElementById(id).value='';
+ });
+
+ document.getElementById('dossierName').value='';
  document.getElementById('dossierYear').value=new Date().getFullYear();
  document.getElementById('dossierModal').style.display='flex';
 }
-function closeDossierModal(){document.getElementById('dossierModal').style.display='none'}
+
+function closeDossierModal(){
+ document.getElementById('dossierModal').style.display='none';
+}
 
 async function chooseDossierPath(){
  if(!window.gestionPro?.chooseDossierPath){
   alert('Cette fonction est disponible dans la version Windows installée, pas sur GitHub Pages.');
   return;
  }
+
  try{
   const p=await window.gestionPro.chooseDossierPath();
   if(p)document.getElementById('dossierPath').value=p;
- }catch(e){alert('Impossible de choisir le chemin : '+e.message)}
+ }catch(e){
+  alert('Impossible de choisir le chemin : '+e.message);
+ }
 }
 
 async function createDossier(){
  const folderName=document.getElementById('dossierFolderName').value.trim();
- const name=document.getElementById('dossierName').value.trim();
+ const companyIndex=document.getElementById('dossierName').value;
  const year=String(document.getElementById('dossierYear').value).trim();
  const parentPath=document.getElementById('dossierPath').value;
- if(!folderName||!name||!year||!parentPath){
-  alert('Veuillez remplir le nom du dossier, la société, l’année et le chemin.');
+ const companyRecord=companyIndex!==''?database.Société[Number(companyIndex)]:null;
+
+ if(!folderName||!companyRecord||!year||!parentPath){
+  alert('Veuillez remplir le nom du dossier, choisir une société, l’année et le chemin.');
   return;
  }
- if(!/^\d{4}$/.test(year)){alert('Veuillez saisir une année valide.');return}
+
+ if(!/^\d{4}$/.test(year)){
+  alert('Veuillez saisir une année valide.');
+  return;
+ }
+
  if(!window.gestionPro?.createDossierFolder){
   alert('La création de dossier Windows nécessite la version Windows installée.');
   return;
  }
+
+ const name=companyRecord['Raison sociale'];
  const id='societe_'+Date.now();
  const fullName=folderName+' '+year;
+
  try{
   const result=await window.gestionPro.createDossierFolder({parentPath,folderName,year});
-  if(!result?.success){alert(result?.message||'Erreur de création du dossier.');return}
+
+  if(!result?.success){
+   alert(result?.message||'Erreur de création du dossier.');
+   return;
+  }
+
   const company={
-   id:id,name:fullName,companyName:name,folderName:folderName,year:year,
+   id:id,
+   name:fullName,
+   companyName:name,
+   folderName:folderName,
+   year:year,
    activity:document.getElementById('dossierActivity').value.trim(),
-   address:document.getElementById('dossierAddress').value.trim(),
-   phone:document.getElementById('dossierPhone').value.trim(),
-   ice:document.getElementById('dossierICE').value.trim(),
+   address:companyRecord.Adresse||'',
+   phone:companyRecord.Téléphone||'',
+   ice:companyRecord.ICE||'',
    path:result.folderPath
   };
+
   const newDB=defaultDatabase();
-  newDB.Société.push({'Code':'S001','Raison sociale':name,'Adresse':company.address,'Ville':'','Téléphone':company.phone,'Email':'','Identifiant fiscal':'','ICE':company.ice});
+  newDB.Société=[{...companyRecord}];
+
   if(window.gestionPro.saveDossierData){
-   const saved=await window.gestionPro.saveDossierData({folderPath:company.path,database:newDB});
-   if(saved?.success===false)throw new Error(saved.message||'Erreur sauvegarde');
+   const saved=await window.gestionPro.saveDossierData({
+    folderPath:company.path,
+    database:newDB
+   });
+
+   if(saved?.success===false){
+    throw new Error(saved.message||'Erreur sauvegarde');
+   }
   }
+
   localStorage.setItem(dossierStorageKey(id),JSON.stringify(newDB));
-  dossiers.push(company);saveDossiers();closeDossierModal();
+  dossiers.push(company);
+  saveDossiers();
+  closeDossierModal();
+
   alert('Dossier créé avec succès : '+fullName);
-  if(confirm('Voulez-vous ouvrir ce dossier maintenant ?'))await switchDossier(id);
- }catch(e){alert('Erreur pendant la création : '+e.message)}
+
+  if(confirm('Voulez-vous ouvrir ce dossier maintenant ?')){
+   await switchDossier(id);
+  }
+
+ }catch(e){
+  alert('Erreur pendant la création : '+e.message);
+ }
 }
 
+/* LISTE DES DOSSIERS */
 function renderDossierChoices(){
  const area=document.getElementById('dossierChoices');
  area.innerHTML='';
  selectedDossierId=null;
+
  dossiers.forEach(d=>{
   const b=document.createElement('button');
-  b.type='button';b.className='dossierChoice';b.dataset.id=d.id;
+  b.type='button';
+  b.className='dossierChoice';
+  b.dataset.id=d.id;
+
   b.innerHTML='<strong>'+escapeHTML(d.name)+'</strong>'+
    (d.companyName?'<div class="smallmuted">Société : '+escapeHTML(d.companyName)+'</div>':'')+
    (d.path?'<div class="smallmuted">Chemin : '+escapeHTML(d.path)+'</div>':'<div class="smallmuted">Dossier local existant</div>')+
    (d.id===activeDossierId?'<div class="smallmuted">DOSSIER ACTUEL</div>':'');
+
   b.onclick=()=>{
    document.querySelectorAll('.dossierChoice').forEach(x=>x.classList.remove('selected'));
-   b.classList.add('selected');selectedDossierId=d.id;
+   b.classList.add('selected');
+   selectedDossierId=d.id;
   };
+
   area.appendChild(b);
  });
 }
 
 function openDossier(){
  document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
- if(!dossiers.length){alert('Aucun dossier disponible.');return}
+
+ if(!dossiers.length){
+  alert('Aucun dossier disponible.');
+  return;
+ }
+
  document.getElementById('openDossierTitle').textContent='OUVRIR UN DOSSIER';
  document.getElementById('openDossierButton').textContent='Ouvrir';
  document.getElementById('openDossierButton').onclick=confirmOpenDossier;
  document.getElementById('openDossierButton').style.display='';
+
  renderDossierChoices();
  document.getElementById('openDossierModal').style.display='flex';
 }
-function closeOpenDossier(){document.getElementById('openDossierModal').style.display='none'}
+
+function closeOpenDossier(){
+ document.getElementById('openDossierModal').style.display='none';
+}
 
 async function confirmOpenDossier(){
- if(!selectedDossierId){alert('Veuillez sélectionner un dossier.');return}
+ if(!selectedDossierId){
+  alert('Veuillez sélectionner un dossier.');
+  return;
+ }
+
  const id=selectedDossierId;
- closeOpenDossier();
- if(id===activeDossierId){alert('Ce dossier est déjà ouvert.');return}
+
+ if(id===activeDossierId&&dossierIsOpen){
+  alert('Ce dossier est déjà ouvert.');
+  return;
+ }
+
  await switchDossier(id);
 }
 
 async function switchDossier(id){
  const dossier=dossiers.find(d=>d.id===id);
  if(!dossier)return;
+
  try{
   let diskData=null;
+
   if(dossier.path&&window.gestionPro?.readDossierData){
    diskData=await window.gestionPro.readDossierData(dossier.path);
   }
-  if(diskData)localStorage.setItem(dossierStorageKey(id),JSON.stringify(diskData));
+
+  if(diskData){
+   localStorage.setItem(dossierStorageKey(id),JSON.stringify(diskData));
+  }
+
   activeDossierId=id;
   localStorage.setItem(ACTIVE_DOSSIER_KEY,id);
+
   database=loadDatabase();
-  currentUser=null;selected={};
+  dossierIsOpen=true;
+  selected={};
+  currentUser=null;
+
+  document.getElementById('windows').innerHTML='';
+  closeOpenDossier();
+  updateDossierLabel();
+
   document.getElementById('application').classList.add('hidden');
   document.getElementById('loginScreen').classList.remove('hidden');
   document.getElementById('password').value='';
   document.getElementById('loginError').textContent='';
-  document.getElementById('windows').innerHTML='';
-  refreshLoginUsers();updateDossierLabel();
-  alert('Dossier actif : '+dossier.name+'. Veuillez vous connecter.');
- }catch(e){alert('Impossible d’ouvrir ce dossier : '+e.message)}
+
+  refreshLoginUsers();
+
+  alert('Dossier ouvert : '+dossier.name+'. Veuillez vous connecter.');
+
+ }catch(e){
+  alert('Impossible d’ouvrir ce dossier : '+e.message);
+ }
 }
 
+/* FERMER DOSSIER */
 function closeDossier(){
  document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
- if(!confirm('Fermer le dossier actuel ?'))return;
- currentUser=null;selected={};
- document.getElementById('application').classList.add('hidden');
- document.getElementById('loginScreen').classList.remove('hidden');
- document.getElementById('password').value='';
+
+ if(!dossierIsOpen){
+  showDossierList();
+  return;
+ }
+
+ if(!confirm('Voulez-vous fermer le dossier actuel ?'))return;
+
+ dossierIsOpen=false;
+ selected={};
+
  document.getElementById('windows').innerHTML='';
- refreshLoginUsers();
+ refreshInterface();
+ showDossierList();
 }
 
+/* SUPPRIMER DOSSIER */
 function deleteDossier(){
  document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
- if(dossiers.length<=1){alert('Impossible de supprimer le dernier dossier.');return}
+
+ if(dossiers.length<=1){
+  alert('Impossible de supprimer le dernier dossier.');
+  return;
+ }
+
  renderDossierChoices();
+
  document.getElementById('openDossierTitle').textContent='SUPPRIMER UN DOSSIER';
  document.getElementById('openDossierButton').textContent='Supprimer';
  document.getElementById('openDossierButton').onclick=confirmDeleteDossier;
@@ -421,226 +594,567 @@ function deleteDossier(){
 }
 
 function confirmDeleteDossier(){
- if(!selectedDossierId){alert('Sélectionnez un dossier.');return}
+ if(!selectedDossierId){
+  alert('Sélectionnez un dossier.');
+  return;
+ }
+
  const d=dossiers.find(x=>x.id===selectedDossierId);
  if(!d)return;
- if(d.id===activeDossierId){alert('Fermez ou ouvrez un autre dossier avant de supprimer celui-ci.');return}
+
+ if(d.id===activeDossierId){
+  alert('Fermez ou ouvrez un autre dossier avant de supprimer celui-ci.');
+  return;
+ }
+
  if(!confirm('Retirer de la liste le dossier '+d.name+' ? Les fichiers Windows ne seront pas effacés.'))return;
+
  localStorage.removeItem(dossierStorageKey(d.id));
  dossiers=dossiers.filter(x=>x.id!==d.id);
- saveDossiers();closeOpenDossier();
+ saveDossiers();
+ closeOpenDossier();
+
  alert('Dossier retiré de la liste. Le dossier Windows est conservé.');
 }
 
+/* AFFICHER LISTE DES DOSSIERS */
 function showDossierList(){
  document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
+
  renderDossierChoices();
+
  document.getElementById('openDossierTitle').textContent='LISTE DES DOSSIERS';
- document.getElementById('openDossierButton').style.display='none';
+ document.getElementById('openDossierButton').textContent='Ouvrir';
+ document.getElementById('openDossierButton').onclick=confirmOpenDossier;
+ document.getElementById('openDossierButton').style.display='';
+
  document.getElementById('openDossierModal').style.display='flex';
 }
 
+/* CONNEXION */
 function refreshLoginUsers(){
  const select=document.getElementById('login');
  const previous=select.value;
+
  select.innerHTML='<option value="">-- Choisir un utilisateur --</option>';
+
  database.Utilisateurs.filter(u=>String(u.Actif||'').trim().toLowerCase()==='oui').forEach(u=>{
   const op=document.createElement('option');
-  op.value=u.Login;op.textContent=(u['Nom complet']||u.Login)+' ('+u.Login+')';
+  op.value=u.Login;
+  op.textContent=(u['Nom complet']||u.Login)+' ('+u.Login+')';
   select.appendChild(op);
  });
- if(database.Utilisateurs.some(u=>u.Login===previous&&String(u.Actif||'').trim().toLowerCase()==='oui'))select.value=previous;
- else if(database.Utilisateurs.some(u=>String(u.Login||'').toUpperCase()==='ADMIN'))select.value=database.Utilisateurs.find(u=>String(u.Login||'').toUpperCase()==='ADMIN').Login;
- else if(select.options.length>1)select.selectedIndex=1;
+
+ if(database.Utilisateurs.some(u=>u.Login===previous&&String(u.Actif||'').trim().toLowerCase()==='oui')){
+  select.value=previous;
+ }else if(database.Utilisateurs.some(u=>String(u.Login||'').toUpperCase()==='ADMIN')){
+  select.value=database.Utilisateurs.find(u=>String(u.Login||'').toUpperCase()==='ADMIN').Login;
+ }else if(select.options.length>1){
+  select.selectedIndex=1;
+ }
 }
 
-function isAdmin(){return currentUser&&String(currentUser.Login).toUpperCase()==='ADMIN'}
-function canAccess(module){
- if(isAdmin())return true;
- if(!currentUser)return false;
- return database['Droits d’accès'].some(r=>r.Utilisateur===currentUser.Login&&r.Module===module&&r.Consulter==='Oui');
+function isAdmin(){
+ return currentUser&&String(currentUser.Login).toUpperCase()==='ADMIN';
 }
+
+function canAccess(module){
+ if(!dossierIsOpen||!currentUser)return false;
+ if(isAdmin())return true;
+
+ return database['Droits d’accès'].some(r=>
+  r.Utilisateur===currentUser.Login&&
+  r.Module===module&&
+  r.Consulter==='Oui'
+ );
+}
+
 function canAction(module,action){
+ if(!dossierIsOpen||!currentUser)return false;
  if(isAdmin())return true;
  if(!canAccess(module))return false;
- return database['Droits d’accès'].some(r=>r.Utilisateur===currentUser.Login&&r.Module===module&&r.Consulter==='Oui'&&r[action]==='Oui');
+
+ return database['Droits d’accès'].some(r=>
+  r.Utilisateur===currentUser.Login&&
+  r.Module===module&&
+  r.Consulter==='Oui'&&
+  r[action]==='Oui'
+ );
 }
+
 function refreshInterface(){
- document.querySelectorAll('[data-module]').forEach(el=>el.style.display=canAccess(el.dataset.module)?'':'none');
+ document.querySelectorAll('[data-module]').forEach(el=>{
+  const allowed=isAdmin()||(
+   currentUser&&
+   database['Droits d’accès'].some(r=>
+    r.Utilisateur===currentUser.Login&&
+    r.Module===el.dataset.module&&
+    r.Consulter==='Oui'
+   )
+  );
+
+  el.style.display=allowed?'':'none';
+  el.disabled=!dossierIsOpen;
+  el.classList.toggle('module-disabled',!dossierIsOpen);
+ });
 }
 
 function connect(){
+ if(!dossierIsOpen){
+  alert('Veuillez d’abord ouvrir un dossier.');
+  showDossierList();
+  return;
+ }
+
  const user=document.getElementById('login').value.trim();
  const pass=document.getElementById('password').value;
- const found=database.Utilisateurs.find(u=>String(u.Login||'').toLowerCase()===user.toLowerCase()&&u['Mot de passe']===pass&&String(u.Actif||'').trim().toLowerCase()==='oui');
- if(!found){document.getElementById('loginError').textContent='Login, mot de passe incorrect ou utilisateur inactif.';return}
+
+ const found=database.Utilisateurs.find(u=>
+  String(u.Login||'').toLowerCase()===user.toLowerCase()&&
+  u['Mot de passe']===pass&&
+  String(u.Actif||'').trim().toLowerCase()==='oui'
+ );
+
+ if(!found){
+  document.getElementById('loginError').textContent='Login, mot de passe incorrect ou utilisateur inactif.';
+  return;
+ }
+
  currentUser=found;
+
  document.getElementById('currentUser').textContent='Utilisateur : '+found['Nom complet'];
  document.getElementById('loginScreen').classList.add('hidden');
  document.getElementById('application').classList.remove('hidden');
  document.getElementById('loginError').textContent='';
- const d=dossiers.find(x=>x.id===activeDossierId);
- document.getElementById('workspace').innerHTML='<h2>Bienvenue dans GESTION PRO</h2><p>Bonjour '+escapeHTML(found['Nom complet'])+', choisissez un module pour commencer.</p><p>Dossier actif : <strong>'+escapeHTML(d?d.name:'')+'</strong></p>';
- updateDossierLabel();refreshInterface();
-}
-document.getElementById('password').addEventListener('keydown',e=>{if(e.key==='Enter')connect()});
 
+ const d=dossiers.find(x=>x.id===activeDossierId);
+
+ document.getElementById('workspace').innerHTML=
+  '<h2>Bienvenue dans GESTION PRO</h2>'+
+  '<p>Bonjour '+escapeHTML(found['Nom complet'])+', choisissez un module pour commencer.</p>'+
+  '<p>Dossier actif : <strong>'+escapeHTML(d?d.name:'')+'</strong></p>';
+
+ updateDossierLabel();
+ refreshInterface();
+}
+
+document.getElementById('password').addEventListener('keydown',e=>{
+ if(e.key==='Enter')connect();
+});
+
+/* DECONNEXION */
 function logout(){
  if(!confirm('Voulez-vous quitter votre session ?'))return;
+
  currentUser=null;
+
  document.getElementById('application').classList.add('hidden');
  document.getElementById('loginScreen').classList.remove('hidden');
  document.getElementById('password').value='';
+
  refreshLoginUsers();
+
  document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
  document.getElementById('windows').innerHTML='';
  selected={};
 }
 
+/* MENUS */
 function toggleMenu(id){
- document.querySelectorAll('.menu').forEach(m=>{if(m.id!==id)m.style.display='none'});
+ document.querySelectorAll('.menu').forEach(m=>{
+  if(m.id!==id)m.style.display='none';
+ });
+
  const el=document.getElementById(id);
+
  if(id==='paramMenu')refreshInterface();
+
  el.style.display=el.style.display==='block'?'none':'block';
 }
 
 document.addEventListener('click',e=>{
- if(!e.target.closest('nav')&&!e.target.closest('.menu'))document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
+ if(!e.target.closest('nav')&&!e.target.closest('.menu')){
+  document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
+ }
 });
 
-function key(s){return s.replace(/[^a-zA-Z0-9]/g,'_')}
+function key(s){
+ return s.replace(/[^a-zA-Z0-9]/g,'_');
+}
 
+/* MODULES */
 function openModule(name){
  document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
- if(!definitions[name]){alert('Module '+name+' : en préparation.');return}
- if(!canAccess(name)){alert('Accès refusé : vous ne possédez pas la permission Consulter pour '+name+'.');return}
+
+ if(!dossierIsOpen){
+  alert('Veuillez ouvrir un dossier avant d’utiliser les modules.');
+  showDossierList();
+  return;
+ }
+
+ if(!definitions[name]){
+  alert('Module '+name+' : en préparation.');
+  return;
+ }
+
+ if(!canAccess(name)){
+  alert('Accès refusé : vous ne possédez pas la permission Consulter pour '+name+'.');
+  return;
+ }
+
  const id='win_'+key(name);
- if(document.getElementById(id)){const w=document.getElementById(id);w.style.display='flex';w.style.zIndex=++zCounter;return}
+
+ if(document.getElementById(id)){
+  const w=document.getElementById(id);
+  w.style.display='flex';
+  w.style.zIndex=++zCounter;
+  return;
+ }
+
  createWindow(name,id);
 }
 
 function createWindow(name,id){
  const win=document.createElement('div');
- win.className='window';win.id=id;
+
+ win.className='window';
+ win.id=id;
  win.style.left=(35+(Object.keys(selected).length%5)*28)+'px';
  win.style.top=(145+(Object.keys(selected).length%5)*24)+'px';
  win.style.zIndex=++zCounter;
+
  let buttons='';
+
  if(canAction(name,'Ajouter'))buttons+=`<button class="action" onclick="addRecord('${name}')">＋ Ajouter</button>`;
  if(canAction(name,'Modifier'))buttons+=`<button class="action" onclick="editRecord('${name}')">✎ Modifier</button>`;
  if(canAction(name,'Supprimer'))buttons+=`<button class="action" onclick="deleteRecord('${name}')">✖ Supprimer</button>`;
+
  buttons+=`<button class="action" onclick="showAll('${name}')">Tout afficher</button>`;
  buttons+=`<button class="action" onclick="exportCSV('${name}')">Exporter Excel/CSV</button>`;
- win.innerHTML=`<div class="titlebar"><span>${escapeHTML(name.toUpperCase())}</span><button onclick="closeWindow('${id}')">✕</button></div><div class="toolbar">${buttons}</div><div class="searchbar">Recherche : <input id="search_${key(name)}" placeholder="Code, désignation, nom..." oninput="render('${name}')"></div><div class="tablearea"><table><thead><tr>${definitions[name].map(f=>'<th>'+escapeHTML(f[0])+'</th>').join('')}</tr></thead><tbody id="body_${key(name)}"></tbody></table></div><div class="status" id="status_${key(name)}">0 enregistrement</div>`;
+
+ win.innerHTML=`
+ <div class="titlebar">
+  <span>${escapeHTML(name.toUpperCase())}</span>
+  <button onclick="closeWindow('${id}')">✕</button>
+ </div>
+ <div class="toolbar">${buttons}</div>
+ <div class="searchbar">
+  Recherche :
+  <input id="search_${key(name)}" placeholder="Code, désignation, nom..." oninput="render('${name}')">
+ </div>
+ <div class="tablearea">
+  <table>
+   <thead>
+    <tr>${definitions[name].map(f=>'<th>'+escapeHTML(f[0])+'</th>').join('')}</tr>
+   </thead>
+   <tbody id="body_${key(name)}"></tbody>
+  </table>
+ </div>
+ <div class="status" id="status_${key(name)}">0 enregistrement</div>`;
+
  document.getElementById('windows').appendChild(win);
- makeDraggable(win);win.addEventListener('mousedown',()=>win.style.zIndex=++zCounter);
- selected[name]=-1;render(name);
+
+ makeDraggable(win);
+ win.addEventListener('mousedown',()=>win.style.zIndex=++zCounter);
+
+ selected[name]=-1;
+ render(name);
 }
 
-function closeWindow(id){const win=document.getElementById(id);if(win)win.remove()}
+function closeWindow(id){
+ const win=document.getElementById(id);
+ if(win)win.remove();
+}
 
 function makeDraggable(win){
- const bar=win.querySelector('.titlebar');let moving=false,dx=0,dy=0;
- bar.addEventListener('mousedown',e=>{if(e.target.tagName==='BUTTON')return;moving=true;dx=e.clientX-win.offsetLeft;dy=e.clientY-win.offsetTop});
- document.addEventListener('mousemove',e=>{if(moving){win.style.left=(e.clientX-dx)+'px';win.style.top=(e.clientY-dy)+'px'}});
+ const bar=win.querySelector('.titlebar');
+ let moving=false,dx=0,dy=0;
+
+ bar.addEventListener('mousedown',e=>{
+  if(e.target.tagName==='BUTTON')return;
+  moving=true;
+  dx=e.clientX-win.offsetLeft;
+  dy=e.clientY-win.offsetTop;
+ });
+
+ document.addEventListener('mousemove',e=>{
+  if(moving){
+   win.style.left=(e.clientX-dx)+'px';
+   win.style.top=(e.clientY-dy)+'px';
+  }
+ });
+
  document.addEventListener('mouseup',()=>moving=false);
 }
 
+/* AFFICHAGE TABLE */
 function render(name){
- const body=document.getElementById('body_'+key(name));if(!body)return;
- const search=document.getElementById('search_'+key(name)),q=search?search.value.toLowerCase():'';
- body.innerHTML='';let count=0;
+ const body=document.getElementById('body_'+key(name));
+ if(!body)return;
+
+ const search=document.getElementById('search_'+key(name));
+ const q=search?search.value.toLowerCase():'';
+
+ body.innerHTML='';
+ let count=0;
+
  database[name].forEach((record,i)=>{
-  const values=definitions[name].map(f=>name==='Utilisateurs'&&f[0]==='Mot de passe'?'********':record[f[0]]||'');
+  const values=definitions[name].map(f=>
+   name==='Utilisateurs'&&f[0]==='Mot de passe'?'********':record[f[0]]||''
+  );
+
   if(q&&!values.join(' ').toLowerCase().includes(q))return;
-  count++;const tr=document.createElement('tr');
+
+  count++;
+
+  const tr=document.createElement('tr');
+
   if(selected[name]===i)tr.className='selected';
-  values.forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});
-  tr.onclick=()=>{selected[name]=i;render(name)};
+
+  values.forEach(v=>{
+   const td=document.createElement('td');
+   td.textContent=v;
+   tr.appendChild(td);
+  });
+
+  tr.onclick=()=>{
+   selected[name]=i;
+   render(name);
+  };
+
   body.appendChild(tr);
  });
- document.getElementById('status_'+key(name)).textContent=count+' enregistrement(s) | Total : '+database[name].length;
+
+ document.getElementById('status_'+key(name)).textContent=
+  count+' enregistrement(s) | Total : '+database[name].length;
 }
 
-function showAll(name){document.getElementById('search_'+key(name)).value='';selected[name]=-1;render(name)}
+function showAll(name){
+ document.getElementById('search_'+key(name)).value='';
+ selected[name]=-1;
+ render(name);
+}
 
+/* AJOUT / MODIFICATION */
 function addRecord(name){
- if(!canAction(name,'Ajouter')){alert('Vous ne possédez pas la permission Ajouter.');return}
- activeModule=name;editIndex=-1;showForm(name,{});
+ if(!canAction(name,'Ajouter')){
+  alert('Vous ne possédez pas la permission Ajouter.');
+  return;
+ }
+
+ activeModule=name;
+ editIndex=-1;
+ showForm(name,{});
 }
 
 function editRecord(name){
- if(!canAction(name,'Modifier')){alert('Vous ne possédez pas la permission Modifier.');return}
+ if(!canAction(name,'Modifier')){
+  alert('Vous ne possédez pas la permission Modifier.');
+  return;
+ }
+
  const i=selected[name];
- if(i===undefined||i<0){alert('Sélectionnez une ligne à modifier.');return}
- activeModule=name;editIndex=i;showForm(name,database[name][i]);
+
+ if(i===undefined||i<0){
+  alert('Sélectionnez une ligne à modifier.');
+  return;
+ }
+
+ activeModule=name;
+ editIndex=i;
+ showForm(name,database[name][i]);
 }
 
 function showForm(name,record){
- document.getElementById('modalTitle').textContent=(editIndex<0?'Ajouter : ':'Modifier : ')+name;
- const area=document.getElementById('formFields');area.innerHTML='';
+ document.getElementById('modalTitle').textContent=
+  (editIndex<0?'Ajouter : ':'Modifier : ')+name;
+
+ const area=document.getElementById('formFields');
+ area.innerHTML='';
+
  definitions[name].forEach((field,i)=>{
-  const label=document.createElement('label');label.textContent=field[0];area.appendChild(label);
+  const label=document.createElement('label');
+  label.textContent=field[0];
+  area.appendChild(label);
+
   let input;
+
   if(field[1]==='select'){
-   input=document.createElement('select');let choices=field[2]||[];
-   if(name==='Droits d’accès'&&field[0]==='Utilisateur')choices=database.Utilisateurs.map(u=>u.Login);
-   choices.forEach(v=>{const op=document.createElement('option');op.value=v;op.textContent=v;input.appendChild(op)});
-  }else{input=document.createElement('input');input.type=field[1]}
-  input.id='field_'+i;input.value=record[field[0]]??'';area.appendChild(input);
+   input=document.createElement('select');
+   let choices=field[2]||[];
+
+   if(name==='Droits d’accès'&&field[0]==='Utilisateur'){
+    choices=database.Utilisateurs.map(u=>u.Login);
+   }
+
+   choices.forEach(v=>{
+    const op=document.createElement('option');
+    op.value=v;
+    op.textContent=v;
+    input.appendChild(op);
+   });
+  }else{
+   input=document.createElement('input');
+   input.type=field[1];
+  }
+
+  input.id='field_'+i;
+  input.value=record[field[0]]??'';
+  area.appendChild(input);
  });
+
  document.getElementById('modal').style.display='flex';
 }
 
-function closeModal(){document.getElementById('modal').style.display='none'}
+function closeModal(){
+ document.getElementById('modal').style.display='none';
+}
 
 function saveRecord(){
- const name=activeModule,action=editIndex<0?'Ajouter':'Modifier';
- if(!canAction(name,action)){alert('Vous ne possédez pas la permission '+action+'.');return}
+ const name=activeModule;
+ const action=editIndex<0?'Ajouter':'Modifier';
+
+ if(!canAction(name,action)){
+  alert('Vous ne possédez pas la permission '+action+'.');
+  return;
+ }
+
  const record={};
- definitions[name].forEach((f,i)=>record[f[0]]=document.getElementById('field_'+i).value.trim());
- const required=definitions[name].filter(f=>f[0].toLowerCase().includes('code')||f[0].toLowerCase().includes('nom')||f[0].toLowerCase().includes('désignation')||f[0]==='Login');
+
+ definitions[name].forEach((f,i)=>{
+  record[f[0]]=document.getElementById('field_'+i).value.trim();
+ });
+
+ const required=definitions[name].filter(f=>
+  f[0].toLowerCase().includes('code')||
+  f[0].toLowerCase().includes('nom')||
+  f[0].toLowerCase().includes('désignation')||
+  f[0]==='Login'
+ );
+
  const missing=required.find(f=>!record[f[0]]);
- if(missing){alert('Veuillez remplir le champ : '+missing[0]);return}
+
+ if(missing){
+  alert('Veuillez remplir le champ : '+missing[0]);
+  return;
+ }
+
  if(name==='Utilisateurs'){
-  const duplicate=database.Utilisateurs.some((u,i)=>i!==editIndex&&String(u.Login).toLowerCase()===record.Login.toLowerCase());
-  if(duplicate){alert('Ce Login existe déjà.');return}
-  if(!record['Mot de passe']){alert('Veuillez saisir un mot de passe.');return}
-  if(editIndex>=0&&String(database.Utilisateurs[editIndex].Login).toUpperCase()==='ADMIN'&&record.Login.toUpperCase()!=='ADMIN'){alert('Le Login ADMIN ne peut pas être renommé.');return}
+  const duplicate=database.Utilisateurs.some((u,i)=>
+   i!==editIndex&&String(u.Login).toLowerCase()===record.Login.toLowerCase()
+  );
+
+  if(duplicate){
+   alert('Ce Login existe déjà.');
+   return;
+  }
+
+  if(!record['Mot de passe']){
+   alert('Veuillez saisir un mot de passe.');
+   return;
+  }
+
+  if(editIndex>=0&&String(database.Utilisateurs[editIndex].Login).toUpperCase()==='ADMIN'&&record.Login.toUpperCase()!=='ADMIN'){
+   alert('Le Login ADMIN ne peut pas être renommé.');
+   return;
+  }
  }
+
  if(name==='Droits d’accès'){
-  const duplicate=database['Droits d’accès'].some((r,i)=>i!==editIndex&&r.Utilisateur===record.Utilisateur&&r.Module===record.Module);
-  if(duplicate){alert('Une autorisation existe déjà pour cet utilisateur et ce module. Modifiez la ligne existante.');return}
+  const duplicate=database['Droits d’accès'].some((r,i)=>
+   i!==editIndex&&r.Utilisateur===record.Utilisateur&&r.Module===record.Module
+  );
+
+  if(duplicate){
+   alert('Une autorisation existe déjà pour cet utilisateur et ce module. Modifiez la ligne existante.');
+   return;
+  }
  }
- if(editIndex<0){database[name].push(record);selected[name]=database[name].length-1}
- else{database[name][editIndex]=record;selected[name]=editIndex}
+
+ if(editIndex<0){
+  database[name].push(record);
+  selected[name]=database[name].length-1;
+ }else{
+  database[name][editIndex]=record;
+  selected[name]=editIndex;
+ }
+
  persist();
- if(name==='Utilisateurs')refreshLoginUsers();
- closeModal();render(name);
- if(name==='Droits d’accès')refreshInterface();
-}
 
-function deleteRecord(name){
- if(!canAction(name,'Supprimer')){alert('Vous ne possédez pas la permission Supprimer.');return}
- const i=selected[name];
- if(i===undefined||i<0){alert('Sélectionnez une ligne à supprimer.');return}
- if(name==='Utilisateurs'&&String(database[name][i].Login).toUpperCase()==='ADMIN'){alert('Le compte ADMIN principal ne peut pas être supprimé.');return}
- if(!confirm('Confirmer la suppression ?'))return;
- database[name].splice(i,1);selected[name]=-1;persist();
  if(name==='Utilisateurs')refreshLoginUsers();
+ if(name==='Société')refreshDossierCompanies();
+
+ closeModal();
  render(name);
+
  if(name==='Droits d’accès')refreshInterface();
 }
 
-function exportCSV(name){
- if(!canAccess(name)){alert('Accès refusé.');return}
- const rows=[definitions[name].map(f=>f[0]),...database[name].map(r=>definitions[name].map(f=>name==='Utilisateurs'&&f[0]==='Mot de passe'?'********':r[f[0]]||''))];
- const csv='\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n');
- const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
- const url=URL.createObjectURL(blob);const a=document.createElement('a');
- a.href=url;a.download=name.replaceAll(' ','_')+'.csv';a.click();URL.revokeObjectURL(url);
+/* SUPPRESSION */
+function deleteRecord(name){
+ if(!canAction(name,'Supprimer')){
+  alert('Vous ne possédez pas la permission Supprimer.');
+  return;
+ }
+
+ const i=selected[name];
+
+ if(i===undefined||i<0){
+  alert('Sélectionnez une ligne à supprimer.');
+  return;
+ }
+
+ if(name==='Utilisateurs'&&String(database[name][i].Login).toUpperCase()==='ADMIN'){
+  alert('Le compte ADMIN principal ne peut pas être supprimé.');
+  return;
+ }
+
+ if(!confirm('Confirmer la suppression ?'))return;
+
+ database[name].splice(i,1);
+ selected[name]=-1;
+ persist();
+
+ if(name==='Utilisateurs')refreshLoginUsers();
+ if(name==='Société')refreshDossierCompanies();
+
+ render(name);
+
+ if(name==='Droits d’accès')refreshInterface();
 }
 
+/* EXPORT CSV */
+function exportCSV(name){
+ if(!canAccess(name)){
+  alert('Accès refusé.');
+  return;
+ }
+
+ const rows=[
+  definitions[name].map(f=>f[0]),
+  ...database[name].map(r=>
+   definitions[name].map(f=>
+    name==='Utilisateurs'&&f[0]==='Mot de passe'?'********':r[f[0]]||''
+   )
+  )
+ ];
+
+ const csv='\uFEFF'+rows.map(row=>
+  row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')
+ ).join('\n');
+
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+
+ a.href=url;
+ a.download=name.replaceAll(' ','_')+'.csv';
+ a.click();
+
+ URL.revokeObjectURL(url);
+}
+
+/* INITIALISATION */
 refreshLoginUsers();
 updateDossierLabel();
 </script>
