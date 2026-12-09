@@ -1,3 +1,4 @@
+
 {
   "name": "gestion-pro",
   "version": "1.0.0",
@@ -26,7 +27,9 @@
     },
     "win": {
       "icon": "gestion-pro.ico",
-  "target": [
-    "portable"
-  ]
+      "target": [
+        "portable"
+      ]
+    }
+  }
 }
