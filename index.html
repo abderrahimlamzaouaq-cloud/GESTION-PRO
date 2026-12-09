@@ -1,0 +1,574 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GESTION PRO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#c6d0da;color:#172536;font:13px Arial}
+body:before{content:"GESTION PRO";position:fixed;top:48%;left:50%;transform:translate(-50%,-50%) rotate(-25deg);font-size:clamp(55px,12vw,150px);font-weight:bold;color:rgba(35,75,110,.075);white-space:nowrap;pointer-events:none;z-index:0}
+header{background:linear-gradient(#3975a8,#183d65);color:white;padding:13px 18px;font-size:25px;font-weight:bold;letter-spacing:2px}
+.subhead{background:#dce6ef;padding:7px 15px;border-bottom:1px solid #8499ad}
+nav{display:flex;background:#e7edf3;border-bottom:2px solid #7892aa;padding:4px;gap:3px;flex-wrap:wrap;position:relative;z-index:20}
+nav button,.menu button{border:1px solid #9aaaba;background:linear-gradient(white,#d5e0e9);padding:8px 15px;cursor:pointer}
+nav button:hover,.menu button:hover,.action:hover{background:#c2d9ee}
+.menu{display:none;position:absolute;z-index:1000;background:#edf2f7;border:1px solid #71869a;box-shadow:2px 3px 8px #777;min-width:190px}
+.menu button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #ccd5de}
+#workspace{padding:22px;position:relative;z-index:1}
+.window{position:absolute;top:155px;left:65px;width:850px;height:440px;min-width:520px;min-height:300px;background:rgba(237,242,247,.97);border:2px solid #55728d;box-shadow:3px 4px 12px #687989;resize:both;overflow:hidden;display:flex;flex-direction:column;z-index:10}
+.titlebar{background:linear-gradient(#3975a8,#19466f);color:white;padding:9px;font-weight:bold;cursor:move;display:flex;justify-content:space-between}
+.titlebar button{background:#dce8f1;border:1px solid #7894ac;cursor:pointer}
+.toolbar{padding:8px;background:#dce5ed;border-bottom:1px solid #a8b6c3;display:flex;gap:5px;flex-wrap:wrap}
+.action{border:1px solid #8c9eae;background:linear-gradient(white,#d4dfe8);padding:6px 10px;color:#172536;cursor:pointer}
+.searchbar{padding:9px;background:#f4f6f8;border-bottom:1px solid #c3cbd2}
+.searchbar input{padding:7px;width:260px;border:1px solid #91a2b2}
+.tablearea{flex:1;overflow:auto;background:white;margin:8px;border:1px solid #9caebb}
+table{border-collapse:collapse;width:100%;white-space:nowrap}
+th{background:#d5e2ed;position:sticky;top:0}
+td,th{border:1px solid #c1ccd5;padding:8px;text-align:left}
+tr.selected{background:#c8e1f6}
+tr:hover{background:#e9f3fa}
+.status{background:#dce5ed;padding:6px;border-top:1px solid #aab8c4}
+.modal{display:none;position:fixed;inset:0;background:#0007;z-index:3000;align-items:center;justify-content:center}
+.dialog{background:#edf2f7;width:440px;max-height:85vh;overflow:auto;border:2px solid #476783;box-shadow:0 4px 18px #333}
+.dialoghead{background:#245780;color:white;padding:12px;font-weight:bold}
+.formbody{padding:15px}
+.formbody label{display:block;margin:10px 0 4px}
+.formbody input,.formbody select{width:100%;padding:8px;border:1px solid #9aaaba}
+.dialogfoot{padding:12px;text-align:right;background:#dce5ed}
+footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px solid #879bad;padding:6px;z-index:100}
+#loginScreen{position:fixed;inset:0;z-index:5000;background:linear-gradient(135deg,#dce6ef,#aebdca);display:flex;align-items:center;justify-content:center}
+.loginBox{width:360px;background:#edf2f7;border:2px solid #55728d;box-shadow:0 8px 25px #718090;text-align:center}
+.loginHead{background:linear-gradient(#3975a8,#183d65);color:white;padding:24px;font-size:25px;font-weight:bold;letter-spacing:2px}
+.loginBody{padding:25px}
+.loginBody label{display:block;text-align:left;margin:12px 0 5px}
+.loginBody input,.loginBody select{width:100%;padding:11px;border:1px solid #91a2b2;font-size:15px;background:white}
+.loginBtn{width:100%;margin-top:20px;padding:11px;background:linear-gradient(#3975a8,#19466f);color:white;border:0;font-weight:bold;cursor:pointer}
+.loginError{color:#b3261e;min-height:18px;margin-top:10px}
+.userInfo{margin-left:auto;padding:8px;color:#244f76}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<div id="loginScreen">
+ <div class="loginBox">
+  <div class="loginHead">GESTION PRO</div>
+  <div class="loginBody">
+   <h3>Connexion</h3>
+   <p>Gestion Commerciale</p>
+   <label>Nom d'utilisateur</label>
+   <select id="login" onchange="document.getElementById('password').focus()"></select>
+   <label>Mot de passe</label>
+   <input id="password" type="password" placeholder="Mot de passe">
+   <button class="loginBtn" onclick="connect()">CONNEXION</button>
+   <div class="loginError" id="loginError"></div>
+   <small>Version de développement</small>
+  </div>
+ </div>
+</div>
+
+<div id="application" class="hidden">
+ <header>GESTION PRO</header>
+ <div class="subhead">Logiciel de Gestion Commerciale</div>
+
+ <nav>
+  <button onclick="toggleMenu('dossierMenu')">Dossier ▾</button>
+  <button id="paramButton" onclick="toggleMenu('paramMenu')">Paramètre ▾</button>
+  <button data-module="Vente" onclick="openModule('Vente')">Vente</button>
+  <button data-module="Achat" onclick="openModule('Achat')">Achat</button>
+  <button data-module="Stock" onclick="openModule('Stock')">Stock</button>
+  <button data-module="Consultation" onclick="openModule('Consultation')">Consultation</button>
+  <button onclick="toggleMenu('optionMenu')">Option ▾</button>
+  <span class="userInfo" id="currentUser"></span>
+ </nav>
+
+ <div class="menu" id="dossierMenu" style="left:5px;top:105px">
+  <button onclick="alert('GESTION PRO - Version de développement')">À propos</button>
+  <button onclick="logout()">Déconnexion</button>
+ </div>
+
+ <div class="menu" id="paramMenu" style="left:90px;top:105px">
+  <button data-module="Société" onclick="openModule('Société')">Société</button>
+  <button data-module="Utilisateurs" onclick="openModule('Utilisateurs')">Utilisateurs</button>
+  <button data-module="Droits d’accès" onclick="openModule('Droits d’accès')">Droits d'accès</button>
+  <button data-module="Clients" onclick="openModule('Clients')">Clients</button>
+  <button data-module="Fournisseurs" onclick="openModule('Fournisseurs')">Fournisseurs</button>
+  <button data-module="Commercial" onclick="openModule('Commercial')">Commercial</button>
+  <button data-module="Famille" onclick="openModule('Famille')">Famille</button>
+  <button data-module="Sous-famille" onclick="openModule('Sous-famille')">Sous-famille</button>
+  <button data-module="Dépôt" onclick="openModule('Dépôt')">Dépôt</button>
+  <button data-module="Articles" onclick="openModule('Articles')">Articles</button>
+ </div>
+
+ <div class="menu" id="optionMenu" style="left:530px;top:105px">
+  <button onclick="alert('Configuration en préparation')">Configuration</button>
+  <button onclick="alert('Aide GESTION PRO')">Aide</button>
+  <button onclick="logout()">Déconnexion</button>
+ </div>
+
+ <div id="workspace">
+  <h2>Bienvenue dans GESTION PRO</h2>
+  <p>Choisissez un module dans les menus pour commencer.</p>
+ </div>
+ <div id="windows"></div>
+ <footer>GESTION PRO | Gestion commerciale</footer>
+</div>
+
+<div class="modal" id="modal">
+ <div class="dialog">
+  <div class="dialoghead" id="modalTitle">Ajouter</div>
+  <div class="formbody" id="formFields"></div>
+  <div class="dialogfoot">
+   <button class="action" onclick="closeModal()">Annuler</button>
+   <button class="action" onclick="saveRecord()">Enregistrer</button>
+  </div>
+ </div>
+</div>
+
+<script>
+const STORAGE_KEY='GESTION_PRO_DATABASE_V3';
+
+const modulesPermissions=[
+ 'Société','Utilisateurs','Droits d’accès','Clients',
+ 'Fournisseurs','Commercial','Famille','Sous-famille',
+ 'Dépôt','Articles','Vente','Achat','Stock','Consultation'
+];
+
+const definitions={
+'Société':[['Code','text'],['Raison sociale','text'],['Adresse','text'],['Ville','text'],['Téléphone','text'],['Email','email'],['Identifiant fiscal','text'],['ICE','text']],
+'Utilisateurs':[['Code utilisateur','text'],['Nom complet','text'],['Login','text'],['Mot de passe','password'],['Fonction','text'],['Actif','select',['Oui','Non']]],
+'Droits d’accès':[['Utilisateur','select',[]],['Module','select',modulesPermissions],['Consulter','select',['Oui','Non']],['Ajouter','select',['Oui','Non']],['Modifier','select',['Oui','Non']],['Supprimer','select',['Oui','Non']]],
+'Clients':[['Code client','text'],['Nom client','text'],['Adresse','text'],['Ville','text'],['Téléphone','text'],['Email','email'],['ICE','text'],['Plafond crédit','number'],['Solde initial','number']],
+'Fournisseurs':[['Code fournisseur','text'],['Raison sociale','text'],['Adresse','text'],['Ville','text'],['Téléphone','text'],['Email','email'],['ICE','text'],['Solde initial','number']],
+'Commercial':[['Code commercial','text'],['Nom complet','text'],['Téléphone','text'],['Adresse','text'],['Commission %','number']],
+'Famille':[['Code famille','text'],['Désignation','text'],['Description','text']],
+'Sous-famille':[['Code sous-famille','text'],['Désignation','text'],['Famille','text'],['Description','text']],
+'Dépôt':[['Code dépôt','text'],['Désignation','text'],['Adresse','text'],['Ville','text'],['Responsable','text']],
+'Articles':[['Code article','text'],['Désignation','text'],['Famille','text'],['Sous-famille','text'],['Unité','text'],['Prix achat','number'],['Prix vente','number'],['Stock minimum','number'],['Code-barres','text']]
+};
+
+function defaultDatabase(){
+ const d={};
+ Object.keys(definitions).forEach(m=>d[m]=[]);
+ d.Clients.push({'Code client':'C001','Nom client':'AU COMPTANT','Adresse':'','Ville':'Casablanca','Téléphone':'','Email':'','ICE':'','Plafond crédit':'0','Solde initial':'0'});
+ d.Utilisateurs.push({'Code utilisateur':'U001','Nom complet':'Administrateur','Login':'ADMIN','Mot de passe':'1234','Fonction':'Administrateur','Actif':'Oui'});
+ return d;
+}
+
+function loadDatabase(){
+ try{
+  const saved=localStorage.getItem(STORAGE_KEY);
+  if(!saved)return defaultDatabase();
+  const parsed=JSON.parse(saved);
+  Object.keys(definitions).forEach(m=>{
+   if(!Array.isArray(parsed[m]))parsed[m]=[];
+  });
+  if(!parsed.Utilisateurs.some(u=>u.Login==='ADMIN')){
+   parsed.Utilisateurs.push({'Code utilisateur':'U001','Nom complet':'Administrateur','Login':'ADMIN','Mot de passe':'1234','Fonction':'Administrateur','Actif':'Oui'});
+  }
+  return parsed;
+ }catch(e){return defaultDatabase()}
+}
+
+let database=loadDatabase();
+let activeModule=null,editIndex=-1,selected={},zCounter=10,currentUser=null;
+
+function persist(){
+ try{localStorage.setItem(STORAGE_KEY,JSON.stringify(database))}
+ catch(e){alert('Impossible de sauvegarder les données dans ce navigateur.')}
+}
+
+function escapeHTML(s){
+ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// لائحة المستخدمين في Connexion
+function refreshLoginUsers(){
+ const select=document.getElementById('login');
+ const previous=select.value;
+ select.innerHTML='<option value="">-- Choisir un utilisateur --</option>';
+
+ database.Utilisateurs.filter(u=>u.Actif==='Oui').forEach(u=>{
+  const op=document.createElement('option');
+  op.value=u.Login;
+  op.textContent=(u['Nom complet']||u.Login)+' ('+u.Login+')';
+  select.appendChild(op);
+ });
+
+ if(database.Utilisateurs.some(u=>u.Login===previous&&u.Actif==='Oui'))select.value=previous;
+ else if(database.Utilisateurs.some(u=>u.Login==='ADMIN'&&u.Actif==='Oui'))select.value='ADMIN';
+ else if(select.options.length>1)select.selectedIndex=1;
+}
+refreshLoginUsers();
+
+// ADMIN عندو جميع الصلاحيات
+function isAdmin(){
+ return currentUser && currentUser.Login==='ADMIN';
+}
+
+// التحقق من صلاحية المستخدم
+function canAccess(module){
+ if(isAdmin())return true;
+ if(!currentUser)return false;
+ return database['Droits d’accès'].some(r=>
+  r.Utilisateur===currentUser.Login &&
+  r.Module===module &&
+  r.Consulter==='Oui'
+ );
+}
+
+function canAction(module,action){
+ if(isAdmin())return true;
+ if(!canAccess(module))return false;
+ return database['Droits d’accès'].some(r=>
+  r.Utilisateur===currentUser.Login &&
+  r.Module===module &&
+  r.Consulter==='Oui' &&
+  r[action]==='Oui'
+ );
+}
+
+// تحديث القوائم حسب الصلاحيات
+function refreshInterface(){
+ document.querySelectorAll('[data-module]').forEach(el=>{
+  el.style.display=canAccess(el.dataset.module)?'':'none';
+ });
+}
+
+function connect(){
+ const user=document.getElementById('login').value.trim();
+ const pass=document.getElementById('password').value;
+
+ const found=database.Utilisateurs.find(u=>
+  String(u.Login).toLowerCase()===user.toLowerCase() &&
+  u['Mot de passe']===pass &&
+  u.Actif==='Oui'
+ );
+
+ if(!found){
+  document.getElementById('loginError').textContent='Login, mot de passe incorrect ou utilisateur inactif.';
+  return;
+ }
+
+ currentUser=found;
+ document.getElementById('currentUser').textContent='Utilisateur : '+found['Nom complet'];
+ document.getElementById('loginScreen').classList.add('hidden');
+ document.getElementById('application').classList.remove('hidden');
+ document.getElementById('loginError').textContent='';
+ document.getElementById('workspace').innerHTML='<h2>Bienvenue dans GESTION PRO</h2><p>Bonjour '+escapeHTML(found['Nom complet'])+', choisissez un module pour commencer.</p>';
+ refreshInterface();
+}
+
+document.getElementById('password').addEventListener('keydown',e=>{
+ if(e.key==='Enter')connect();
+});
+
+function logout(){
+ if(!confirm('Voulez-vous quitter votre session ?'))return;
+ currentUser=null;
+ document.getElementById('application').classList.add('hidden');
+ document.getElementById('loginScreen').classList.remove('hidden');
+ document.getElementById('password').value='';
+ refreshLoginUsers();
+ document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
+ document.getElementById('windows').innerHTML='';
+ selected={};
+}
+
+function toggleMenu(id){
+ document.querySelectorAll('.menu').forEach(m=>{if(m.id!==id)m.style.display='none'});
+ const el=document.getElementById(id);
+ if(id==='paramMenu')refreshInterface();
+ el.style.display=el.style.display==='block'?'none':'block';
+}
+
+document.addEventListener('click',e=>{
+ if(!e.target.closest('nav')&&!e.target.closest('.menu'))
+ document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
+});
+
+function key(s){return s.replace(/[^a-zA-Z0-9]/g,'_')}
+
+function openModule(name){
+ document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
+
+ if(!definitions[name]){
+  alert('Module '+name+' : en préparation.');
+  return;
+ }
+
+ if(!canAccess(name)){
+  alert('Accès refusé : vous ne possédez pas la permission Consulter pour '+name+'.');
+  return;
+ }
+
+ const id='win_'+key(name);
+ if(document.getElementById(id)){
+  const w=document.getElementById(id);
+  w.style.display='flex';w.style.zIndex=++zCounter;return;
+ }
+ createWindow(name,id);
+}
+
+function createWindow(name,id){
+ const win=document.createElement('div');
+ win.className='window';win.id=id;
+ win.style.left=(35+(Object.keys(selected).length%5)*28)+'px';
+ win.style.top=(145+(Object.keys(selected).length%5)*24)+'px';
+ win.style.zIndex=++zCounter;
+
+ let buttons='';
+ if(canAction(name,'Ajouter'))buttons+=`<button class="action" onclick="addRecord('${name}')">＋ Ajouter</button>`;
+ if(canAction(name,'Modifier'))buttons+=`<button class="action" onclick="editRecord('${name}')">✎ Modifier</button>`;
+ if(canAction(name,'Supprimer'))buttons+=`<button class="action" onclick="deleteRecord('${name}')">✖ Supprimer</button>`;
+ buttons+=`<button class="action" onclick="showAll('${name}')">Tout afficher</button>`;
+ buttons+=`<button class="action" onclick="exportCSV('${name}')">Exporter Excel/CSV</button>`;
+
+ win.innerHTML=`
+ <div class="titlebar"><span>${escapeHTML(name.toUpperCase())}</span><button onclick="closeWindow('${id}')">✕</button></div>
+ <div class="toolbar">${buttons}</div>
+ <div class="searchbar">Recherche : <input id="search_${key(name)}" placeholder="Code, désignation, nom..." oninput="render('${name}')"></div>
+ <div class="tablearea"><table><thead><tr>${definitions[name].map(f=>'<th>'+escapeHTML(f[0])+'</th>').join('')}</tr></thead><tbody id="body_${key(name)}"></tbody></table></div>
+ <div class="status" id="status_${key(name)}">0 enregistrement</div>`;
+
+ document.getElementById('windows').appendChild(win);
+ makeDraggable(win);
+ win.addEventListener('mousedown',()=>win.style.zIndex=++zCounter);
+ selected[name]=-1;
+ render(name);
+}
+
+function closeWindow(id){document.getElementById(id).remove()}
+
+function makeDraggable(win){
+ const bar=win.querySelector('.titlebar');
+ let moving=false,dx=0,dy=0;
+
+ bar.addEventListener('mousedown',e=>{
+  if(e.target.tagName==='BUTTON')return;
+  moving=true;dx=e.clientX-win.offsetLeft;dy=e.clientY-win.offsetTop;
+ });
+
+ document.addEventListener('mousemove',e=>{
+  if(!moving)return;
+  win.style.left=(e.clientX-dx)+'px';
+  win.style.top=(e.clientY-dy)+'px';
+ });
+
+ document.addEventListener('mouseup',()=>moving=false);
+}
+
+function render(name){
+ const body=document.getElementById('body_'+key(name));
+ if(!body)return;
+
+ const q=document.getElementById('search_'+key(name)).value.toLowerCase();
+ body.innerHTML='';
+ let count=0;
+
+ database[name].forEach((record,i)=>{
+  const values=definitions[name].map(f=>{
+   if(name==='Utilisateurs'&&f[0]==='Mot de passe')return '********';
+   return record[f[0]]||'';
+  });
+
+  if(q&&!values.join(' ').toLowerCase().includes(q))return;
+
+  count++;
+  const tr=document.createElement('tr');
+  if(selected[name]===i)tr.className='selected';
+
+  values.forEach(v=>{
+   const td=document.createElement('td');
+   td.textContent=v;
+   tr.appendChild(td);
+  });
+
+  tr.onclick=()=>{selected[name]=i;render(name)};
+  body.appendChild(tr);
+ });
+
+ document.getElementById('status_'+key(name)).textContent=count+' enregistrement(s) | Total : '+database[name].length;
+}
+
+function showAll(name){
+ document.getElementById('search_'+key(name)).value='';
+ selected[name]=-1;
+ render(name);
+}
+
+function addRecord(name){
+ if(!canAction(name,'Ajouter')){alert('Vous ne possédez pas la permission Ajouter.');return}
+ activeModule=name;editIndex=-1;showForm(name,{});
+}
+
+function editRecord(name){
+ if(!canAction(name,'Modifier')){alert('Vous ne possédez pas la permission Modifier.');return}
+ const i=selected[name];
+ if(i===undefined||i<0){alert('Sélectionnez une ligne à modifier.');return}
+ activeModule=name;editIndex=i;showForm(name,database[name][i]);
+}
+
+function showForm(name,record){
+ document.getElementById('modalTitle').textContent=(editIndex<0?'Ajouter : ':'Modifier : ')+name;
+ const area=document.getElementById('formFields');
+ area.innerHTML='';
+
+ definitions[name].forEach((field,i)=>{
+  const label=document.createElement('label');
+  label.textContent=field[0];
+  area.appendChild(label);
+
+  let input;
+  if(field[1]==='select'){
+   input=document.createElement('select');
+
+   let choices=field[2]||[];
+
+   if(name==='Droits d’accès'&&field[0]==='Utilisateur'){
+    choices=database.Utilisateurs.map(u=>u.Login);
+   }
+
+   choices.forEach(v=>{
+    const op=document.createElement('option');
+    op.value=v;op.textContent=v;
+    input.appendChild(op);
+   });
+  }else{
+   input=document.createElement('input');
+   input.type=field[1];
+  }
+
+  input.id='field_'+i;
+  input.value=record[field[0]]??'';
+  area.appendChild(input);
+ });
+
+ document.getElementById('modal').style.display='flex';
+}
+
+function closeModal(){document.getElementById('modal').style.display='none'}
+
+function saveRecord(){
+ const name=activeModule;
+ const action=editIndex<0?'Ajouter':'Modifier';
+
+ if(!canAction(name,action)){
+  alert('Vous ne possédez pas la permission '+action+'.');
+  return;
+ }
+
+ const record={};
+ definitions[name].forEach((f,i)=>{
+  record[f[0]]=document.getElementById('field_'+i).value.trim();
+ });
+
+ const required=definitions[name].filter(f=>
+  f[0].toLowerCase().includes('code')||
+  f[0].toLowerCase().includes('nom')||
+  f[0].toLowerCase().includes('désignation')||
+  f[0]==='Login'
+ );
+
+ const missing=required.find(f=>!record[f[0]]);
+ if(missing){alert('Veuillez remplir le champ : '+missing[0]);return}
+
+ if(name==='Utilisateurs'){
+  const duplicate=database.Utilisateurs.some((u,i)=>
+   i!==editIndex&&String(u.Login).toLowerCase()===record.Login.toLowerCase()
+  );
+  if(duplicate){alert('Ce Login existe déjà.');return}
+  if(!record['Mot de passe']){alert('Veuillez saisir un mot de passe.');return}
+  if(editIndex>=0&&database.Utilisateurs[editIndex].Login==='ADMIN'&&record.Login!=='ADMIN'){
+   alert('Le Login ADMIN ne peut pas être renommé.');return;
+  }
+ }
+
+ if(name==='Droits d’accès'){
+  const duplicate=database['Droits d’accès'].some((r,i)=>
+   i!==editIndex&&r.Utilisateur===record.Utilisateur&&r.Module===record.Module
+  );
+  if(duplicate){
+   alert('Une autorisation existe déjà pour cet utilisateur et ce module. Modifiez la ligne existante.');
+   return;
+  }
+ }
+
+ if(editIndex<0){
+  database[name].push(record);
+  selected[name]=database[name].length-1;
+ }else{
+  database[name][editIndex]=record;
+  selected[name]=editIndex;
+ }
+
+ persist();
+
+ if(name==='Utilisateurs')refreshLoginUsers();
+
+ closeModal();
+ render(name);
+
+ if(name==='Droits d’accès'){
+  refreshInterface();
+ }
+}
+
+function deleteRecord(name){
+ if(!canAction(name,'Supprimer')){
+  alert('Vous ne possédez pas la permission Supprimer.');
+  return;
+ }
+
+ const i=selected[name];
+ if(i===undefined||i<0){alert('Sélectionnez une ligne à supprimer.');return}
+
+ if(name==='Utilisateurs'&&database[name][i].Login==='ADMIN'){
+  alert('Le compte ADMIN principal ne peut pas être supprimé.');
+  return;
+ }
+
+ if(!confirm('Confirmer la suppression ?'))return;
+
+ database[name].splice(i,1);
+ selected[name]=-1;
+ persist();
+
+ if(name==='Utilisateurs')refreshLoginUsers();
+
+ render(name);
+
+ if(name==='Droits d’accès')refreshInterface();
+}
+
+function exportCSV(name){
+ if(!canAccess(name)){
+  alert('Accès refusé.');
+  return;
+ }
+
+ const rows=[
+  definitions[name].map(f=>f[0]),
+  ...database[name].map(r=>definitions[name].map(f=>
+   name==='Utilisateurs'&&f[0]==='Mot de passe'?'********':r[f[0]]||''
+  ))
+ ];
+
+ const csv='\uFEFF'+rows.map(row=>
+  row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')
+ ).join('\n');
+
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+ a.href=url;
+ a.download=name.replaceAll(' ','_')+'.csv';
+ a.click();
+ URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>

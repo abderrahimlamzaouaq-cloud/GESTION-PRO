@@ -1,0 +1,28 @@
+GESTION PRO - Version Windows (prototype hors ligne)
+
+CONTENU
+- index.html : votre application actuelle, conservée.
+- main.js : ouvre l'application dans une fenêtre Windows Electron.
+- package.json : configuration et création de la version portable.
+
+PRÉPARATION (à faire une seule fois)
+1. Installer Node.js LTS depuis https://nodejs.org/
+2. Décompresser ce dossier dans un emplacement simple, par exemple le Bureau.
+3. Ouvrir le dossier GESTION_PRO_WINDOWS.
+4. Cliquer dans la barre d'adresse de l'Explorateur, taper cmd puis Entrée.
+5. Dans la fenêtre noire, exécuter :
+   npm install
+6. Pour lancer l'application :
+   npm start
+7. Pour fabriquer le fichier Windows portable :
+   npm run dist
+8. Le fichier .exe sera créé dans le dossier dist.
+
+IMPORTANT - DONNÉES
+Cette première conversion conserve le stockage local du navigateur intégré à l'application (localStorage).
+Les données restent locales sur ce PC et l'application fonctionne sans Internet après installation des dépendances et création du .exe.
+Ne supprimez pas les données de l'application. Faites régulièrement une sauvegarde.
+Ce n'est pas encore une base SQLite. On migrera ensuite vers une vraie base locale SQLite avec sauvegarde/restauration intégrées.
+Les mots de passe sont actuellement stockés en clair dans le prototype : ne l'utilisez pas pour des données sensibles ou en production.
+
+Si Windows affiche un avertissement de sécurité pour le .exe non signé, vérifiez que vous avez créé le fichier avec les étapes ci-dessus avant de l'exécuter.

@@ -1,0 +1,33 @@
+{
+  "name": "gestion-pro",
+  "version": "1.0.0",
+  "description": "GESTION PRO - Gestion commerciale hors ligne",
+  "main": "main.js",
+  "author": "GESTION PRO",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "ma.gestionpro.desktop",
+    "productName": "GESTION PRO",
+    "files": [
+      "index.html",
+      "main.js",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        "portable"
+      ]
+    }
+  }
+}
