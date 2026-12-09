@@ -48,8 +48,6 @@ th,td{border:1px solid #c3ccd5;padding:8px;text-align:left}
 th{background:#e4ebf1;color:#29455e}
 tr:nth-child(even){background:#f7f9fb}
 .empty{text-align:center;color:#8795a2;padding:25px}
-
-/* نافذة dossiers */
 .modal{position:fixed;inset:0;background:#17253688;display:none;align-items:center;justify-content:center;z-index:2000;pointer-events:auto}
 .dialog{position:relative;z-index:2001;width:min(650px,94%);max-height:90vh;overflow:auto;background:white;border:1px solid #71869a;box-shadow:0 5px 20px #0004;pointer-events:auto}
 .dialoghead{background:#315f83;color:white;padding:12px;font-weight:bold}
@@ -496,12 +494,27 @@ function closeDossierModal(){
  document.getElementById('dossierModal').style.display='none';
 }
 
+/* تحديد الشركة التابعة لكل dossier */
+function getDossierCompanyKey(d){
+ if(d.companyKey)return d.companyKey;
+
+ const data=safeJSON(localStorage.getItem(dossierStorageKey(d.id)),null);
+
+ if(data && Array.isArray(data.Société) && data.Société.length){
+  return companyKey(data.Société[0]);
+ }
+
+ return '';
+}
+
+/* عرض الشركات */
 function showDossierList(){
  document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
 
- const content=document.getElementById('dossierContent');
+ syncGlobalCompaniesFromDossiers();
 
- document.getElementById('dossierTitle').textContent='Liste des dossiers';
+ const content=document.getElementById('dossierContent');
+ document.getElementById('dossierTitle').textContent='Liste des sociétés';
 
  content.innerHTML=`
   <div class="toolbar">
@@ -510,17 +523,68 @@ function showDossierList(){
   <div id="dossierList" class="dossier-list"></div>`;
 
  const list=document.getElementById('dossierList');
+ const companies=getGlobalCompanies();
 
- if(!dossiers.length){
-  list.innerHTML='<div class="empty">Aucun dossier créé.</div>';
+ if(!companies.length){
+  list.innerHTML='<div class="empty">Aucune société enregistrée. Ajoutez une société dans Paramètre → Société.</div>';
  }else{
-  dossiers.forEach(d=>{
+  companies.forEach(s=>{
+   const key=companyKey(s);
+   const count=dossiers.filter(d=>getDossierCompanyKey(d)===key).length;
+
    const item=document.createElement('div');
    item.className='dossier-item';
 
    const info=document.createElement('div');
    info.innerHTML='<strong></strong><div class="small"></div>';
 
+   info.querySelector('strong').textContent=(s.Code||'')+' - '+(s['Raison sociale']||'');
+   info.querySelector('.small').textContent=count+' dossier(s)';
+
+   const open=document.createElement('button');
+   open.className='action';
+   open.textContent='Afficher les dossiers';
+   open.onclick=()=>renderDossierItems(key);
+
+   item.append(info,open);
+   list.appendChild(item);
+  });
+ }
+
+ document.getElementById('dossierModal').style.display='flex';
+}
+
+/* عرض dossiers ديال شركة واحدة */
+function renderDossierItems(companyIdKey){
+ const content=document.getElementById('dossierContent');
+ const company=getGlobalCompanies().find(s=>companyKey(s)===companyIdKey);
+
+ const companyName=company
+  ?(company['Raison sociale']||'Société')
+  :'Société';
+
+ document.getElementById('dossierTitle').textContent=companyName+' - Liste des dossiers';
+
+ content.innerHTML=`
+  <div class="toolbar">
+   <button class="action" onclick="showDossierList()">← Retour aux sociétés</button>
+   <button class="action" onclick="showCreateDossier('${companyIdKey}')">+ Nouveau dossier</button>
+  </div>
+  <div id="dossierList" class="dossier-list"></div>`;
+
+ const list=document.getElementById('dossierList');
+
+ const companyDossiers=dossiers.filter(d=>getDossierCompanyKey(d)===companyIdKey);
+
+ if(!companyDossiers.length){
+  list.innerHTML='<div class="empty">Aucun dossier pour cette société.</div>';
+ }else{
+  companyDossiers.forEach(d=>{
+   const item=document.createElement('div');
+   item.className='dossier-item';
+
+   const info=document.createElement('div');
+   info.innerHTML='<strong></strong><div class="small"></div>';
    info.querySelector('strong').textContent=d.name;
    info.querySelector('.small').textContent='Année : '+(d.year||'');
 
@@ -547,7 +611,7 @@ function showDossierList(){
  document.getElementById('dossierModal').style.display='flex';
 }
 
-function showCreateDossier(){
+function showCreateDossier(preselectedKey=''){
  syncGlobalCompaniesFromDossiers();
 
  document.getElementById('dossierTitle').textContent='Nouveau dossier';
@@ -558,7 +622,7 @@ function showCreateDossier(){
    <input id="dossierName" type="text" autocomplete="off" placeholder="Nom du dossier">
   </div>
   <div class="field" style="margin-bottom:12px">
-   <label>Société</label>
+   <label>Société *</label>
    <select id="dossierCompany" onchange="fillDossierCompany()">
     <option value="">-- Choisir une société --</option>
    </select>
@@ -587,6 +651,13 @@ function showCreateDossier(){
 
  refreshDossierCompanies();
 
+ const companySelect=document.getElementById('dossierCompany');
+
+ if(preselectedKey){
+  companySelect.value=preselectedKey;
+  fillDossierCompany();
+ }
+
  const modal=document.getElementById('dossierModal');
  modal.style.display='flex';
 
@@ -612,16 +683,30 @@ function createDossier(){
 
  syncGlobalCompaniesFromDossiers();
 
- const id='D'+Date.now();
  const selectedCompanyKey=document.getElementById('dossierCompany').value;
 
- const company=selectedCompanyKey
-  ?getGlobalCompanies().find(s=>companyKey(s)===selectedCompanyKey)
-  :null;
+ if(!selectedCompanyKey){
+  alert('Veuillez choisir une société.');
+  document.getElementById('dossierCompany').focus();
+  return;
+ }
+
+ const company=getGlobalCompanies().find(
+  s=>companyKey(s)===selectedCompanyKey
+ );
+
+ if(!company){
+  alert('Société introuvable.');
+  return;
+ }
+
+ const id='D'+Date.now();
 
  const newDossier={
   id,
   name,
+  companyKey:selectedCompanyKey,
+  companyName:company['Raison sociale']||'',
   year:document.getElementById('dossierYear').value,
   activity:document.getElementById('dossierActivity').value,
   address:document.getElementById('dossierAddress').value,
@@ -630,10 +715,7 @@ function createDossier(){
  };
 
  let newDB=defaultDatabase();
-
- if(company){
-  newDB.Société=[{...company}];
- }
+ newDB.Société=[{...company}];
 
  dossiers.push(newDossier);
 
@@ -748,7 +830,14 @@ function deleteDossier(id){
 
  saveDossiers();
  syncGlobalCompaniesFromDossiers();
- showDossierList();
+
+ const companyKeyForList=getDossierCompanyKey(d);
+
+ if(companyKeyForList){
+  renderDossierItems(companyKeyForList);
+ }else{
+  showDossierList();
+ }
 }
 
 function openModule(module){
