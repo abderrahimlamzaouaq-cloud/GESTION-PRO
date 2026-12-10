@@ -4,14 +4,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GESTION PRO</title>
+<title>GESTION PRO - VERSION DEMO</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#cbd5df;color:#172536;font:13px Arial,sans-serif}
 button,input,select{font:inherit}
 button{cursor:pointer}
 .hidden{display:none!important}
-#loginScreen{position:fixed;inset:0;background:#dce4ec;display:flex;align-items:center;justify-content:center;z-index:1000}
+#loginScreen{position:fixed;inset:0;background:#dce4ec;display:flex;align-items:center;justify-content:center;z-index:1000;overflow:hidden}
+#loginScreen:before{content:"GESTION PRO";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-18deg);font-size:clamp(55px,11vw,150px);font-weight:900;letter-spacing:8px;color:#244d70;opacity:.055;white-space:nowrap;pointer-events:none;z-index:0}
+.login-box{position:relative;z-index:1}
+.demo-label{width:max-content;margin:-17px auto 18px;padding:4px 10px;border:1px solid #d5a34c;border-radius:3px;background:#fff8e8;color:#946313;font-size:10px;font-weight:bold;letter-spacing:1.5px}
+#application{position:relative;isolation:isolate;overflow:hidden}
+#application:before{content:"GESTION PRO";position:fixed;left:50%;top:56%;transform:translate(-50%,-50%) rotate(-18deg);font-size:clamp(65px,12vw,165px);font-weight:900;letter-spacing:9px;color:#244d70;opacity:.055;white-space:nowrap;pointer-events:none;z-index:-1}
+.demo-tag{display:inline-block;vertical-align:middle;margin-left:10px;padding:3px 7px;border:1px solid #e1bd75;border-radius:3px;background:#fff5df;color:#7e5818;font-size:9px;font-weight:bold;letter-spacing:1px}
 .login-box{background:white;width:350px;padding:25px;border:1px solid #9eacba;box-shadow:0 5px 25px #66778855}
 .login-title{text-align:center;font-size:25px;font-weight:bold;color:#244d70;margin-bottom:25px}
 .login-box label{display:block;margin:12px 0 5px}
@@ -31,7 +37,7 @@ button{cursor:pointer}
 .menu{display:none;position:fixed;z-index:1500;background:white;border:1px solid #8799aa;min-width:190px;max-height:75vh;overflow-y:auto;box-shadow:0 4px 12px #0002}
 .menu button{display:block;width:100%;text-align:left;padding:9px 12px;border:0;background:white}
 .menu button:hover{background:#e6eff7}
-.workspace{padding:18px;min-height:calc(100vh - 85px)}
+.workspace{position:relative;z-index:0;padding:18px;min-height:calc(100vh - 85px)}
 .welcome{background:#ffffff99;border:1px solid #aebbc7;padding:25px;min-height:150px}
 .welcome h2{color:#244d70}
 .module-disabled{opacity:.45;cursor:not-allowed}
@@ -83,6 +89,7 @@ tr:nth-child(even){background:#f7f9fb}
 <div id="loginScreen">
  <div class="login-box">
   <div class="login-title">GESTION PRO</div>
+  <div class="demo-label">VERSION DEMO</div>
   <label>Nom d'utilisateur</label>
   <select id="loginUser"></select>
   <label>Mot de passe</label>
@@ -94,7 +101,7 @@ tr:nth-child(even){background:#f7f9fb}
 
 <div id="application" class="hidden">
  <div class="topbar">
-  <div class="brand">GESTION PRO</div>
+  <div class="brand">GESTION PRO <span class="demo-tag">VERSION DEMO</span></div>
   <div class="userbar">
    <span id="connectedUser"></span>
    <button onclick="logout()">Déconnexion</button>
