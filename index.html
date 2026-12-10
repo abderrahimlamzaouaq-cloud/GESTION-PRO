@@ -1,4 +1,37 @@
 
+Suite de
+موقع GitHubprovidername (13)
+
+Texte collé(6).txt
+Document
+HAWA INDEX
+
+Réfléchi pendant 11s
+
+It seems like I can’t do more advanced data analysis right now. Please try again later.
+
+وصلني ملف INDEX ديال GESTION PRO واطلعت على الكود ديالو. حاولت نعدّلو، ولكن ما قدرتش نشغّل أداة تعديل الملفات دابا.
+
+التعديلات المطلوبة ما تطبقاتش بعد، وما غاديش نعطيك رابط تحميل غير مؤكد.
+
+CHNO HAL
+الحل هو نعدّلو index.html ديالك ونزيدو فيه 3 تغييرات:
+
+TVA: نزيدوها فـ Paramètre، وتقدر تزيد فيها Code وDésignation وTaux.
+
+Dépôt: أي dépôt كتزيدو، يبان تلقائياً فاختيار dépôt ملي كتضيف Article.
+
+Inventaire: تختار Article وDépôt من اللوائح الموجودة، بلا ما تكتبهم بيدك.
+
+المشكل أن أداة تعديل الملف تعطلات، وما بغيتش نعطيك ملف ونقول ليك راه واجد وهو ما تبدلش.
+
+نقدر نكمل معاك بطريقة يدوية خطوة بخطوة: نوريك فين تزيد كل كود داخل index.html، ونتأكدو من كل خطوة قبل ما ندوزو للي من بعدها.
+
+
+
+
+
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -54,6 +87,11 @@ tr:nth-child(even){background:#f7f9fb}
 .window table tbody tr.selected-row td{background:#ff9800!important;color:#172536!important}
 .modal{position:fixed;inset:0;background:#17253688;display:none;align-items:center;justify-content:center;z-index:2000;pointer-events:auto}
 .dialog{position:relative;z-index:2001;width:min(650px,94%);max-height:90vh;overflow:auto;background:white;border:1px solid #71869a;box-shadow:0 5px 20px #0004;pointer-events:auto}
+#dossierModal .dialog{width:min(500px,90%);max-height:78vh}
+#dossierModal .dialoghead{padding:9px 12px}
+#dossierModal .dossier-list{gap:6px}
+#dossierModal .dossier-item{padding:7px 9px;gap:7px}
+#dossierModal .dossier-item .action{padding:5px 9px;font-size:12px}
 .dialoghead{background:#315f83;color:white;padding:12px;font-weight:bold}
 .formbody{padding:15px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .field label{display:block;margin-bottom:5px;color:#40576c}
@@ -63,6 +101,8 @@ tr:nth-child(even){background:#f7f9fb}
 .dialogfoot{padding:12px;border-top:1px solid #d2dae1;display:flex;justify-content:flex-end;gap:8px}
 .dossier-list{display:grid;gap:8px}
 .dossier-item{border:1px solid #c4cdd5;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dossier-item.selected-row{background:#ff9800!important;color:#172536!important;border-color:#d98200}
+.dossier-item.selected-row .small{color:#49300b}
 .small{font-size:11px;color:#64788b}
 @media(max-width:650px){
  .window{left:2%;width:96%;top:120px;height:70vh}
@@ -146,6 +186,7 @@ tr:nth-child(even){background:#f7f9fb}
   <button onclick="openModule('État stock')">État stock</button>
  </div>
  <div class="menu" id="menuOption">
+  <button onclick="openCodeSettings()">Paramétrage des codes automatiques</button>
   <button onclick="exportDatabase()">Exporter les données CSV</button>
   <button onclick="showDossierList()">Gestion des dossiers</button>
  </div>
@@ -159,6 +200,36 @@ tr:nth-child(even){background:#f7f9fb}
   </div>
  </div>
  <div id="windows"></div>
+</div>
+
+<div class="modal" id="codeSettingsModal">
+ <div class="dialog">
+  <div class="dialoghead">Paramétrage des codes automatiques</div>
+  <div class="formbody" style="display:block">
+   <div class="field" style="margin-bottom:12px">
+    <label for="codeSettingModule">Choisir une liste</label>
+    <select id="codeSettingModule" onchange="loadCodeSetting()">
+     <option value="Société">Société</option>
+     <option value="Clients">Clients</option>
+     <option value="Fournisseurs">Fournisseurs</option>
+     <option value="Commercial">Commercial</option>
+     <option value="Famille">Famille</option>
+     <option value="Sous-famille">Sous-famille</option>
+     <option value="Dépôt">Dépôt</option>
+     <option value="Articles">Articles</option>
+    </select>
+   </div>
+   <div class="field" style="margin-bottom:12px">
+    <label for="codeSettingStart">Code de départ</label>
+    <input id="codeSettingStart" type="text" autocomplete="off" placeholder="Exemple : CL001">
+   </div>
+   <p class="small">Saisissez le premier code souhaité. Exemple : CL001. Le logiciel générera ensuite CL002, CL003, etc. pour cette liste.</p>
+  </div>
+  <div class="dialogfoot">
+   <button class="action" onclick="closeCodeSettings()">Fermer</button>
+   <button class="primary" onclick="saveCodeSetting()">Enregistrer</button>
+  </div>
+ </div>
 </div>
 
 <div class="modal" id="dossierModal">
@@ -580,6 +651,10 @@ function showDossierList(){
 
    const item=document.createElement('div');
    item.className='dossier-item';
+   item.addEventListener('click',()=>{
+    list.querySelectorAll('.dossier-item').forEach(row=>row.classList.remove('selected-row'));
+    item.classList.add('selected-row');
+   });
 
    const info=document.createElement('div');
    info.innerHTML='<strong></strong><div class="small"></div>';
@@ -626,6 +701,10 @@ function renderDossierItems(companyIdKey){
   companyDossiers.forEach(d=>{
    const item=document.createElement('div');
    item.className='dossier-item';
+   item.addEventListener('click',()=>{
+    list.querySelectorAll('.dossier-item').forEach(row=>row.classList.remove('selected-row'));
+    item.classList.add('selected-row');
+   });
 
    const info=document.createElement('div');
    info.innerHTML='<strong></strong><div class="small"></div>';
@@ -1132,6 +1211,92 @@ function getSelectedIndex(winId=activeWindowId){
  return keys.length?Number(keys[0]):-1;
 }
 
+const CODE_MODULES=['Société','Clients','Fournisseurs','Commercial','Famille','Sous-famille','Dépôt','Articles'];
+
+function getCodeSettings(){
+ if(!database.CodeSettings || typeof database.CodeSettings!=='object'){
+  database.CodeSettings={};
+ }
+ return database.CodeSettings;
+}
+
+function openCodeSettings(){
+ const modal=document.getElementById('codeSettingsModal');
+ if(!modal)return;
+ document.getElementById('codeSettingModule').value='Clients';
+ loadCodeSetting();
+ modal.style.display='flex';
+}
+
+function closeCodeSettings(){
+ document.getElementById('codeSettingsModal').style.display='none';
+}
+
+function loadCodeSetting(){
+ const module=document.getElementById('codeSettingModule').value;
+ const settings=getCodeSettings();
+ document.getElementById('codeSettingStart').value=settings[module]||'';
+}
+
+function saveCodeSetting(){
+ const module=document.getElementById('codeSettingModule').value;
+ const start=document.getElementById('codeSettingStart').value.trim();
+ if(!start){
+  alert('Saisissez le code de départ.');
+  return;
+ }
+ if(!/^(.*?)(\d+)$/.test(start)){
+  alert('Le code doit se terminer par un chiffre. Exemple : CL001');
+  return;
+ }
+ const existing=(database[module]||[]).map(r=>String(r.Code||'').trim()).filter(Boolean);
+ if(existing.length){
+  const prefix=start.match(/^(.*?)(\d+)$/)[1];
+  const conflict=existing.some(code=>code===start);
+  if(conflict){
+   alert('Ce code existe déjà dans cette liste. Choisissez un autre code de départ.');
+   return;
+  }
+  const otherPrefix=existing.some(code=>{
+   const m=code.match(/^(.*?)(\d+)$/);
+   return m && m[1]!==prefix;
+  });
+  if(otherPrefix && !confirm('Cette liste contient déjà des codes avec un autre préfixe. Voulez-vous quand même enregistrer ce code de départ pour les prochains ajouts ?'))return;
+ }
+ getCodeSettings()[module]=start;
+ persist();
+ alert('Paramétrage enregistré pour '+module+'.');
+ closeCodeSettings();
+}
+
+function nextAutomaticCode(module){
+ const rows=database[module]||[];
+ const codes=rows.map(r=>String(r.Code||'').trim()).filter(Boolean);
+ const configured=(getCodeSettings()[module]||'').trim();
+ if(!codes.length)return configured;
+ let prefix='', width=0, max=0;
+ if(configured){
+  const cfg=configured.match(/^(.*?)(\d+)$/);
+  if(cfg){
+   prefix=cfg[1];
+   width=cfg[2].length;
+   max=Number(cfg[2])-1;
+  }
+ }
+ if(!prefix){
+  const last=codes[codes.length-1];
+  const match=last.match(/^(.*?)(\d+)$/);
+  if(!match)return '';
+  prefix=match[1];
+  width=match[2].length;
+ }
+ codes.forEach(code=>{
+  const m=code.match(/^(.*?)(\d+)$/);
+  if(m && m[1]===prefix)max=Math.max(max,Number(m[2]));
+ });
+ return prefix+String(max+1).padStart(width,'0');
+}
+
 function openForm(index,winId=activeWindowId){
  if(!windowStates[winId])return;
 
@@ -1165,22 +1330,63 @@ function openForm(index,winId=activeWindowId){
   input.id='field_'+field;
   input.value=record[field]??'';
 
+  if(field==='Code' && CODE_MODULES.includes(activeModule)){
+   if(index<0){
+    const generated=nextAutomaticCode(activeModule);
+    if(generated){
+     input.value=generated;
+     input.readOnly=true;
+     input.title='Code généré automatiquement';
+    }else{
+     input.placeholder='Configurer le code de départ dans Option';
+    }
+   }
+  }
+
   if(field==='Mot de passe')input.type='password';
   if(field==='Date')input.type='date';
 
-  if(field==='Actif' || ['Consulter','Ajouter','Modifier','Supprimer'].includes(field)){
+  // Dans les droits d'accès, choisir un utilisateur existant dans une liste.
+  if(field==='Utilisateur' && activeModule==='Droits d’accès'){
    const select=document.createElement('select');
-
+   select.id='field_'+field;
+   const first=document.createElement('option');
+   first.value='';
+   first.textContent='-- Choisir un utilisateur --';
+   select.appendChild(first);
+   (database.Utilisateurs||[]).filter(u=>u.Actif!=='Non').forEach(u=>{
+    const op=document.createElement('option');
+    op.value=u.Login;
+    op.textContent=(u['Nom complet']?u['Nom complet']+' ('+u.Login+')':u.Login);
+    select.appendChild(op);
+   });
+   select.value=record[field]||'';
+   wrapper.append(label,select);
+  }else if(field==='Module' && activeModule==='Droits d’accès'){
+   const select=document.createElement('select');
+   select.id='field_'+field;
+   const first=document.createElement('option');
+   first.value='';
+   first.textContent='-- Choisir un module --';
+   select.appendChild(first);
+   Object.keys(definitions).filter(m=>m!=='Droits d’accès').forEach(m=>{
+    const op=document.createElement('option');
+    op.value=m;
+    op.textContent=m;
+    select.appendChild(op);
+   });
+   select.value=record[field]||'';
+   wrapper.append(label,select);
+  }else if(field==='Actif' || ['Consulter','Ajouter','Modifier','Supprimer'].includes(field)){
+   const select=document.createElement('select');
+   select.id='field_'+field;
    ['Oui','Non'].forEach(v=>{
     const op=document.createElement('option');
     op.value=v;
     op.textContent=v;
     select.appendChild(op);
    });
-
    select.value=record[field]||'Oui';
-   select.id='field_'+field;
-
    wrapper.append(label,select);
   }else{
    wrapper.append(label,input);
@@ -1255,8 +1461,8 @@ function saveRecord(){
   }
  }
 
- if(['Société','Clients','Fournisseurs','Articles'].includes(module) && !record.Code){
-  alert('Le code est obligatoire.');
+ if(CODE_MODULES.includes(module) && !record.Code){
+  alert('Aucun code de départ configuré. Allez dans Option > Paramétrage des codes automatiques.');
   return;
  }
 
