@@ -127,6 +127,7 @@ tr:nth-child(even){background:#f7f9fb}
   <button onclick="openModule('Famille')">Famille</button>
   <button onclick="openModule('Sous-famille')">Sous-famille</button>
   <button onclick="openModule('Dépôt')">Dépôt</button>
+  <button onclick="openModule('TVA')">TVA</button>
   <button onclick="openModule('Articles')">Articles</button>
  </div>
  <div class="menu" id="menuVente">
@@ -238,7 +239,8 @@ const definitions={
  'Famille':['Code','Désignation'],
  'Sous-famille':['Code','Désignation','Famille'],
  'Dépôt':['Code','Désignation','Adresse'],
- 'Articles':['Code','Désignation','Famille','Sous-famille','Dépôt','Prix achat','Prix vente','Stock initial'],
+ 'TVA':['Code','Taux TVA','Désignation'],
+ 'Articles':['Code','Désignation','Famille','Sous-famille','Dépôt','TVA','Prix achat','Prix vente','Stock initial'],
  'Ventes':['Numéro','Date','Client','Total','Observation'],
  'Devis':['Numéro','Date','Client','Total','Observation'],
  'Bons de livraison':['Numéro','Date','Client','Total','Observation'],
@@ -269,7 +271,8 @@ function defaultDatabase(){
   'Famille':[],
   'Sous-famille':[],
   'Dépôt':[],
-  'Articles':[],
+  'TVA':[],
+  'Articles':[] ,
   'Ventes':[],
   'Devis':[],
   'Bons de livraison':[],
@@ -833,6 +836,7 @@ function openDossier(id){
  }
 
  database={...defaultDatabase(),...stored};
+ if(!Array.isArray(database.TVA))database.TVA=[];
 
  activeDossierId=id;
 
@@ -1178,7 +1182,7 @@ function getSelectedIndex(winId=activeWindowId){
  return keys.length?Number(keys[0]):-1;
 }
 
-const CODE_MODULES=['Société','Clients','Fournisseurs','Commercial','Famille','Sous-famille','Dépôt','Articles'];
+const CODE_MODULES=['Société','Clients','Fournisseurs','Commercial','Famille','Sous-famille','Dépôt','TVA','Articles'];
 
 function getCodeSettings(){
  if(!database.CodeSettings || typeof database.CodeSettings!=='object'){
@@ -1264,6 +1268,45 @@ function nextAutomaticCode(module){
  return prefix+String(max+1).padStart(width,'0');
 }
 
+function createLinkedSelect(field,record){
+ const sources={
+  'Famille':'Famille','Sous-famille':'Sous-famille','Dépôt':'Dépôt',
+  'Dépôt départ':'Dépôt','Dépôt arrivée':'Dépôt','TVA':'TVA','Article':'Articles'
+ };
+ const source=sources[field];
+ if(!source)return null;
+ const select=document.createElement('select');
+ select.id='field_'+field;
+ const empty=document.createElement('option');
+ empty.value='';
+ empty.textContent='-- Choisir '+field.toLowerCase()+' --';
+ select.appendChild(empty);
+ (database[source]||[]).forEach(item=>{
+  const option=document.createElement('option');
+  let value='';
+  let label='';
+  if(source==='TVA'){
+   value=item.Code||item['Taux TVA']||item.Désignation||'';
+   label=(item.Désignation||'TVA')+' ('+(item['Taux TVA']||'0')+'%)';
+  }else{
+   value=item.Code||item.Désignation||'';
+   label=(item.Code?item.Code+' - ':'')+(item.Désignation||item['Raison sociale']||value);
+  }
+  option.value=value;
+  option.textContent=label;
+  select.appendChild(option);
+ });
+ // Keep an older saved value visible even if it no longer exists in the source list.
+ const current=record[field]||'';
+ if(current && !Array.from(select.options).some(o=>o.value===current)){
+  const legacy=document.createElement('option');
+  legacy.value=current; legacy.textContent=current+' (ancienne valeur)';
+  select.appendChild(legacy);
+ }
+ select.value=current;
+ return select;
+}
+
 function openForm(index,winId=activeWindowId){
  if(!windowStates[winId])return;
 
@@ -1313,8 +1356,14 @@ function openForm(index,winId=activeWindowId){
   if(field==='Mot de passe')input.type='password';
   if(field==='Date')input.type='date';
 
-  // Dans les droits d'accès, choisir un utilisateur existant dans une liste.
-  if(field==='Utilisateur' && activeModule==='Droits d’accès'){
+  // Listes liées : les dépôts, articles et taux TVA viennent des paramètres.
+  const isLinkedField=(activeModule==='Articles' && ['Famille','Sous-famille','Dépôt','TVA'].includes(field)) ||
+   (['Inventaire','Mouvements stock'].includes(activeModule) && ['Article','Dépôt'].includes(field)) ||
+   (activeModule==='Transfert dépôt' && ['Article','Dépôt départ','Dépôt arrivée'].includes(field));
+  const linkedSelect=isLinkedField?createLinkedSelect(field,record):null;
+  if(linkedSelect){
+   wrapper.append(label,linkedSelect);
+  }else if(field==='Utilisateur' && activeModule==='Droits d’accès'){
    const select=document.createElement('select');
    select.id='field_'+field;
    const first=document.createElement('option');
@@ -1385,6 +1434,22 @@ function saveRecord(){
   const input=document.getElementById('field_'+f);
   record[f]=input?input.value.trim():'';
  });
+
+ if(['Articles','Inventaire','Mouvements stock','Transfert dépôt'].includes(module)){
+  const required=module==='Articles'?['Dépôt']:module==='Inventaire'?['Article','Dépôt']:module==='Mouvements stock'?['Article','Dépôt']:['Article','Dépôt départ','Dépôt arrivée'];
+  for(const field of required){
+   if(!record[field]){
+    alert('Veuillez choisir : '+field+'.');
+    const control=document.getElementById('field_'+field);
+    if(control)control.focus();
+    return;
+   }
+  }
+  if(module==='Transfert dépôt' && record['Dépôt départ']===record['Dépôt arrivée']){
+   alert('Le dépôt de départ et le dépôt d’arrivée doivent être différents.');
+   return;
+  }
+ }
 
  if(module==='Utilisateurs'){
   if(!record.Login){
