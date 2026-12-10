@@ -1,226 +1,148 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GESTION PRO - VERSION DEMO</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GESTION PRO</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#cbd5df;color:#172536;font:13px Arial,sans-serif}
-button,input,select{font:inherit}
-button{cursor:pointer}
+body{margin:0;background:#c6d0da;color:#172536;font:13px Arial}
+body:before{content:"GESTION PRO";position:fixed;top:48%;left:50%;transform:translate(-50%,-50%) rotate(-25deg);font-size:clamp(55px,12vw,150px);font-weight:bold;color:rgba(35,75,110,.075);white-space:nowrap;pointer-events:none;z-index:0}
+header{background:linear-gradient(#3975a8,#183d65);color:white;padding:13px 18px;font-size:25px;font-weight:bold;letter-spacing:2px}
+.subhead{background:#dce6ef;padding:7px 15px;border-bottom:1px solid #8499ad}
+nav{display:flex;background:#e7edf3;border-bottom:2px solid #7892aa;padding:4px;gap:3px;flex-wrap:wrap;position:relative;z-index:20}
+nav button,.menu button{border:1px solid #9aaaba;background:linear-gradient(white,#d5e0e9);padding:8px 15px;cursor:pointer}
+nav button:hover,.menu button:hover,.action:hover{background:#c2d9ee}
+nav button:disabled{background:#bfc5cb!important;color:#777!important;border-color:#aaa!important;cursor:not-allowed!important;opacity:.65}
+.menu{display:none;position:absolute;z-index:1000;background:#edf2f7;border:1px solid #71869a;box-shadow:2px 3px 8px #777;min-width:210px}
+.menu button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #ccd5de}
+#workspace{padding:22px;position:relative;z-index:1}
+.window{position:absolute;top:155px;left:65px;width:850px;height:440px;min-width:520px;min-height:300px;background:rgba(237,242,247,.97);border:2px solid #55728d;box-shadow:3px 4px 12px #687989;resize:both;overflow:hidden;display:flex;flex-direction:column;z-index:10}
+.titlebar{background:linear-gradient(#3975a8,#19466f);color:white;padding:9px;font-weight:bold;cursor:move;display:flex;justify-content:space-between}
+.titlebar button{background:#dce8f1;border:1px solid #7894ac;cursor:pointer}
+.toolbar{padding:8px;background:#dce5ed;border-bottom:1px solid #a8b6c3;display:flex;gap:5px;flex-wrap:wrap}
+.action{border:1px solid #8c9eae;background:linear-gradient(white,#d4dfe8);padding:6px 10px;color:#172536;cursor:pointer}
+.searchbar{padding:9px;background:#f4f6f8;border-bottom:1px solid #c3cbd2}
+.searchbar input{padding:7px;width:260px;border:1px solid #91a2b2}
+.tablearea{flex:1;overflow:auto;background:white;margin:8px;border:1px solid #9caebb}
+table{border-collapse:collapse;width:100%;white-space:nowrap}
+th{background:#d5e2ed;position:sticky;top:0}
+td,th{border:1px solid #c1ccd5;padding:8px;text-align:left}
+tr.selected{background:#c8e1f6}
+tr:hover{background:#e9f3fa}
+.status{background:#dce5ed;padding:6px;border-top:1px solid #aab8c4}
+.modal{display:none;position:fixed;inset:0;background:#0007;z-index:3000;align-items:center;justify-content:center}
+.dialog{background:#edf2f7;width:480px;max-width:calc(100% - 24px);max-height:88vh;overflow:auto;border:2px solid #476783;box-shadow:0 4px 18px #333}
+.dialoghead{background:#245780;color:white;padding:12px;font-weight:bold}
+.formbody{padding:15px}
+.formbody label{display:block;margin:10px 0 4px}
+.formbody input,.formbody select{width:100%;padding:8px;border:1px solid #9aaaba}
+.dialogfoot{padding:12px;text-align:right;background:#dce5ed}
+footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px solid #879bad;padding:6px;z-index:100}
+#loginScreen{position:fixed;inset:0;z-index:5000;background:#e9eef3;display:flex;align-items:center;justify-content:center}
+.loginBox{width:250px;max-width:calc(100% - 30px);background:white;border:1px solid #c5d0da;border-radius:8px;box-shadow:0 3px 10px #0002;text-align:center}
+.loginHead{background:#245780;color:white;padding:9px;font-size:15px;font-weight:bold;letter-spacing:.5px}
+.loginBody{padding:10px 14px 12px}
+.loginBody h3{margin:1px 0 8px;font-size:14px}
+.loginBody p,.loginBody small{display:none}
+.loginBody label{display:block;text-align:left;margin:7px 0 3px;font-size:11px}
+.loginBody input,.loginBody select{width:100%;padding:7px;border:1px solid #b7c4d0;border-radius:4px;font-size:12px;background:white}
+.loginBtn{width:100%;margin-top:10px;padding:8px;background:#245780;color:white;border:0;border-radius:4px;font-size:12px;font-weight:bold;cursor:pointer}
+.loginError{color:#b3261e;min-height:12px;margin-top:5px;font-size:11px}
+.userInfo{margin-left:auto;padding:8px;color:#244f76}
 .hidden{display:none!important}
-#loginScreen{position:fixed;inset:0;background:#dce4ec;display:flex;align-items:center;justify-content:center;z-index:1000;overflow:hidden}
-#loginScreen:before{content:"GESTION PRO";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-18deg);font-size:clamp(55px,11vw,150px);font-weight:900;letter-spacing:8px;color:#244d70;opacity:.055;white-space:nowrap;pointer-events:none;z-index:0}
-.login-box{position:relative;z-index:1}
-.demo-label{width:max-content;margin:-17px auto 18px;padding:4px 10px;border:1px solid #d5a34c;border-radius:3px;background:#fff8e8;color:#946313;font-size:10px;font-weight:bold;letter-spacing:1.5px}
-#application{position:relative;isolation:isolate;overflow:hidden}
-#application:before{content:"GESTION PRO";position:fixed;left:50%;top:56%;transform:translate(-50%,-50%) rotate(-18deg);font-size:clamp(65px,12vw,165px);font-weight:900;letter-spacing:9px;color:#244d70;opacity:.055;white-space:nowrap;pointer-events:none;z-index:-1}
-.demo-tag{display:inline-block;vertical-align:middle;margin-left:10px;padding:3px 7px;border:1px solid #e1bd75;border-radius:3px;background:#fff5df;color:#7e5818;font-size:9px;font-weight:bold;letter-spacing:1px}
-.login-box{background:white;width:350px;padding:25px;border:1px solid #9eacba;box-shadow:0 5px 25px #66778855}
-.login-title{text-align:center;font-size:25px;font-weight:bold;color:#244d70;margin-bottom:25px}
-.login-box label{display:block;margin:12px 0 5px}
-.login-box input,.login-box select{width:100%;padding:10px;border:1px solid #aab8c5}
-.primary{background:#24577f;color:white;border:0;padding:10px 18px}
-.login-box button{width:100%;margin-top:18px}
-#application{min-height:100vh}
-.topbar{height:45px;background:#244d70;color:white;display:flex;align-items:center;justify-content:space-between;padding:0 15px}
-.brand{font-size:19px;font-weight:bold;letter-spacing:1px}
-.userbar{display:flex;align-items:center;gap:12px}
-.topbar button{background:#37698f;color:white;border:1px solid #7696b1;padding:6px 12px}
-.nav{background:#e8edf2;border-bottom:1px solid #9eacba;display:flex;gap:2px;padding:4px;flex-wrap:wrap;position:relative;z-index:100}
-.nav button{border:1px solid #aebbc7;background:#f7f9fb;padding:8px 15px;color:#263c50}
-.nav button:hover,.nav button.active{background:#d0e0ee}
-.nav button:disabled{opacity:.40;cursor:not-allowed;background:#cbd5df;color:#788795}
-.nav button.dossier-active{opacity:1;cursor:pointer;background:#d0e0ee;color:#263c50}
-.menu{display:none;position:fixed;z-index:1500;background:white;border:1px solid #8799aa;min-width:190px;max-height:75vh;overflow-y:auto;box-shadow:0 4px 12px #0002}
-.menu button{display:block;width:100%;text-align:left;padding:9px 12px;border:0;background:white}
-.menu button:hover{background:#e6eff7}
-.workspace{position:relative;z-index:0;padding:18px;min-height:calc(100vh - 85px)}
-.welcome{background:#ffffff99;border:1px solid #aebbc7;padding:25px;min-height:150px}
-.welcome h2{color:#244d70}
-.module-disabled{opacity:.45;cursor:not-allowed}
-.window{position:absolute;top:135px;left:10%;width:min(900px,80%);height:480px;background:white;border:1px solid #74899c;box-shadow:0 5px 20px #0003;z-index:10;display:flex;flex-direction:column}
-.window.active-window{border:2px solid #24577f;box-shadow:0 8px 25px #0005}
-.window-head{background:#315f83;color:white;padding:10px;display:flex;justify-content:space-between;cursor:move;user-select:none}
-.window-head button{background:#527c9c;color:white;border:0;padding:3px 9px}
-.window-body{padding:12px;overflow:auto;flex:1}
-.toolbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.action{background:#e8edf2;border:1px solid #a8b5c1;padding:7px 13px;color:#20384e}
-.action:hover{background:#d6e3ed}
-.action:disabled{opacity:.45;cursor:not-allowed}
-.search{padding:7px;border:1px solid #aebbc7;min-width:180px}
-table{border-collapse:collapse;width:100%;background:white}
-th,td{border:1px solid #c3ccd5;padding:8px;text-align:left}
-th{background:#e4ebf1;color:#29455e}
-tr:nth-child(even){background:#f7f9fb}
-.empty{text-align:center;color:#8795a2;padding:25px}
-.window table tbody tr.selected-row,
-.window table tbody tr.selected-row td{background:#ff9800!important;color:#172536!important}
-.modal{position:fixed;inset:0;background:#17253688;display:none;align-items:center;justify-content:center;z-index:2000;pointer-events:auto}
-.dialog{position:relative;z-index:2001;width:min(650px,94%);max-height:90vh;overflow:auto;background:white;border:1px solid #71869a;box-shadow:0 5px 20px #0004;pointer-events:auto}
-#dossierModal .dialog{width:min(500px,90%);max-height:78vh}
-#dossierModal .dialoghead{padding:9px 12px}
-#dossierModal .dossier-list{gap:6px}
-#dossierModal .dossier-item{padding:7px 9px;gap:7px}
-#dossierModal .dossier-item .action{padding:5px 9px;font-size:12px}
-.dialoghead{background:#315f83;color:white;padding:12px;font-weight:bold}
-.formbody{padding:15px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.field label{display:block;margin-bottom:5px;color:#40576c}
-.field input,.field select{width:100%;padding:8px;border:1px solid #afbdc9}
-#dossierModal input,#dossierModal select{position:relative;z-index:2002;pointer-events:auto;user-select:text;color:#172536;background:#fff}
-#dossierName{display:block;width:100%;min-height:35px;cursor:text}
-.dialogfoot{padding:12px;border-top:1px solid #d2dae1;display:flex;justify-content:flex-end;gap:8px}
-.dossier-list{display:grid;gap:8px}
-.dossier-item{border:1px solid #c4cdd5;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.dossier-item.selected-row{background:#ff9800!important;color:#172536!important;border-color:#d98200}
-.dossier-item.selected-row .small{color:#49300b}
-.small{font-size:11px;color:#64788b}
-@media(max-width:650px){
- .window{left:2%;width:96%;top:120px;height:70vh}
- .formbody{grid-template-columns:1fr}
- .topbar{height:auto;padding:10px;gap:8px;flex-wrap:wrap}
-}
+.dossierChoice{display:block;width:100%;text-align:left;padding:12px;margin:7px 0;border:1px solid #9aaaba;background:white;cursor:pointer}
+.dossierChoice.selected{background:#c8e1f6;border:2px solid #245780}
+.smallmuted{color:#607386;font-size:11px;margin-top:4px}
+.module-disabled{background:#bfc5cb!important;color:#777!important;border-color:#aaa!important;cursor:not-allowed!important;opacity:.65}
 </style>
 </head>
 <body>
-
 <div id="loginScreen">
- <div class="login-box">
-  <div class="login-title">GESTION PRO</div>
-  <div class="demo-label">VERSION DEMO</div>
-  <label>Nom d'utilisateur</label>
-  <select id="loginUser"></select>
-  <label>Mot de passe</label>
-  <input type="password" id="loginPassword" placeholder="Mot de passe">
-  <button class="primary" onclick="login()">Connexion</button>
-  <p id="loginError" style="color:#c0392b;text-align:center"></p>
+ <div class="loginBox">
+  <div class="loginHead">GESTION PRO</div>
+  <div class="loginBody">
+   <h3>Connexion</h3>
+   <label>Nom d'utilisateur</label>
+   <select id="login" onchange="document.getElementById('password').focus()"></select>
+   <label>Mot de passe</label>
+   <input id="password" type="password" placeholder="Mot de passe">
+   <button class="loginBtn" onclick="connect()">CONNEXION</button>
+   <div class="loginError" id="loginError"></div>
+  </div>
  </div>
 </div>
 
 <div id="application" class="hidden">
- <div class="topbar">
-  <div class="brand">GESTION PRO <span class="demo-tag">VERSION DEMO</span></div>
-  <div class="userbar">
-   <span id="connectedUser"></span>
-   <button onclick="logout()">Déconnexion</button>
-  </div>
- </div>
-
- <div class="nav">
-  <button onclick="toggleMenu('menuDossier')">Dossier</button>
-  <button onclick="toggleMenu('menuParam')">Paramètre</button>
-  <button onclick="toggleMenu('menuVente')">Vente</button>
-  <button onclick="toggleMenu('menuAchat')">Achat</button>
-  <button onclick="toggleMenu('menuStock')">Stock</button>
-  <button onclick="toggleMenu('menuConsult')">Consultation</button>
-  <button onclick="toggleMenu('menuOption')">Option</button>
- </div>
-
- <div class="menu" id="menuDossier">
-  <button onclick="showDossierList()">Liste des dossiers</button>
-  <button onclick="showCreateDossier()">Nouveau dossier</button>
-  <button onclick="switchDossier()">Changer dossier</button>
+ <header>GESTION PRO</header>
+ <div class="subhead">Logiciel de Gestion Commerciale | <strong id="currentDossierLabel">DOSSIER PRINCIPAL</strong></div>
+ <nav>
+  <button onclick="toggleMenu('dossierMenu')">Dossier ▾</button>
+  <button id="paramButton" onclick="toggleMenu('paramMenu')">Paramètre ▾</button>
+  <button data-module="Vente" onclick="openModule('Vente')">Vente</button>
+  <button data-module="Achat" onclick="openModule('Achat')">Achat</button>
+  <button data-module="Stock" onclick="openModule('Stock')">Stock</button>
+  <button data-module="Consultation" onclick="openModule('Consultation')">Consultation</button>
+  <button onclick="toggleMenu('optionMenu')">Option ▾</button>
+  <span class="userInfo" id="currentUser"></span>
+ </nav>
+ <div class="menu" id="dossierMenu" style="left:5px;top:105px">
+  <button onclick="showNewDossier()">Nouveau dossier</button>
+  <button onclick="openDossier()">Ouvrir dossier</button>
   <button onclick="closeDossier()">Fermer dossier</button>
+  <button onclick="deleteDossier()">Supprimer dossier</button>
+  <button onclick="showDossierList()">Liste des dossiers</button>
+  <button onclick="alert('GESTION PRO - Version de développement')">À propos</button>
+  <button onclick="logout()">Déconnexion</button>
  </div>
- <div class="menu" id="menuParam">
-  <button onclick="openModule('Société')">Société</button>
-  <button onclick="openModule('Utilisateurs')">Utilisateurs</button>
-  <button onclick="openModule('Droits d’accès')">Droits d'accès</button>
-  <button onclick="openModule('Clients')">Clients</button>
-  <button onclick="openModule('Fournisseurs')">Fournisseurs</button>
-  <button onclick="openModule('Commercial')">Commercial</button>
-  <button onclick="openModule('Famille')">Famille</button>
-  <button onclick="openModule('Sous-famille')">Sous-famille</button>
-  <button onclick="openModule('Dépôt')">Dépôt</button>
-  <button onclick="openModule('Mode paiement')">Mode de paiement</button>
-  <button onclick="openModule('Ville')">Ville</button>
-  <button onclick="openModule('Pays')">Pays</button>
-  <button onclick="openModule('TVA')">TVA</button>
-  <button onclick="openModule('Articles')">Articles</button>
+ <div class="menu" id="paramMenu" style="left:90px;top:105px">
+  <button data-module="Société" onclick="openModule('Société')">Société</button>
+  <button data-module="Utilisateurs" onclick="openModule('Utilisateurs')">Utilisateurs</button>
+  <button data-module="Droits d’accès" onclick="openModule('Droits d’accès')">Droits d'accès</button>
+  <button data-module="Clients" onclick="openModule('Clients')">Clients</button>
+  <button data-module="Fournisseurs" onclick="openModule('Fournisseurs')">Fournisseurs</button>
+  <button data-module="Commercial" onclick="openModule('Commercial')">Commercial</button>
+  <button data-module="Famille" onclick="openModule('Famille')">Famille</button>
+  <button data-module="Sous-famille" onclick="openModule('Sous-famille')">Sous-famille</button>
+  <button data-module="Dépôt" onclick="openModule('Dépôt')">Dépôt</button>
+  <button data-module="Articles" onclick="openModule('Articles')">Articles</button>
  </div>
- <div class="menu" id="menuVente">
-  <button onclick="openModule('Ventes')">Ventes</button>
-  <button onclick="openModule('Devis')">Devis</button>
-  <button onclick="openModule('Bons de livraison')">Bons de livraison</button>
-  <button onclick="openModule('Factures vente')">Factures</button>
-  <button onclick="openModule('Règlements clients')">Règlements clients</button>
+ <div class="menu" id="optionMenu" style="left:530px;top:105px">
+  <button onclick="alert('Configuration en préparation')">Configuration</button>
+  <button onclick="alert('Aide GESTION PRO')">Aide</button>
+  <button onclick="logout()">Déconnexion</button>
  </div>
- <div class="menu" id="menuAchat">
-  <button onclick="openModule('Commandes achat')">Commandes achat</button>
-  <button onclick="openModule('Réceptions')">Réceptions</button>
-  <button onclick="openModule('Factures achat')">Factures achat</button>
-  <button onclick="openModule('Règlements fournisseurs')">Règlements fournisseurs</button>
- </div>
- <div class="menu" id="menuStock">
-  <button onclick="openModule('Mouvements stock')">Mouvements stock</button>
-  <button onclick="openModule('Inventaire')">Inventaire</button>
-  <button onclick="openModule('Transfert dépôt')">Transfert dépôt</button>
- </div>
- <div class="menu" id="menuConsult">
-  <button onclick="openModule('Consultation clients')">Consultation clients</button>
-  <button onclick="openModule('Consultation articles')">Consultation articles</button>
-  <button onclick="openModule('État stock')">État stock</button>
- </div>
- <div class="menu" id="menuOption">
-  <button onclick="openCodeSettings()">Paramétrage des codes automatiques</button>
-  <button onclick="exportDatabase()">Exporter les données CSV</button>
-  <button onclick="showDossierList()">Gestion des dossiers</button>
- </div>
-
- <div class="workspace" id="workspace">
-  <div class="welcome">
-   <h2>Bienvenue dans GESTION PRO</h2>
-   <p>Logiciel de gestion commerciale.</p>
-   <p id="currentDossier">Aucun dossier ouvert</p>
-   <p class="small">Ouvrez un dossier pour commencer à travailler.</p>
-  </div>
+ <div id="workspace">
+  <h2>Bienvenue dans GESTION PRO</h2>
+  <p>Choisissez un module dans les menus pour commencer.</p>
  </div>
  <div id="windows"></div>
-</div>
-
-<div class="modal" id="codeSettingsModal">
- <div class="dialog">
-  <div class="dialoghead">Paramétrage des codes automatiques</div>
-  <div class="formbody" style="display:block">
-   <div class="field" style="margin-bottom:12px">
-    <label for="codeSettingModule">Choisir une liste</label>
-    <select id="codeSettingModule" onchange="loadCodeSetting()">
-     <option value="Société">Société</option>
-     <option value="Clients">Clients</option>
-     <option value="Fournisseurs">Fournisseurs</option>
-     <option value="Commercial">Commercial</option>
-     <option value="Famille">Famille</option>
-     <option value="Sous-famille">Sous-famille</option>
-     <option value="Dépôt">Dépôt</option>
-     <option value="Mode paiement">Mode de paiement</option>
-     <option value="Ville">Ville</option>
-     <option value="Pays">Pays</option>
-     <option value="TVA">TVA</option>
-     <option value="Articles">Articles</option>
-    </select>
-   </div>
-   <div class="field" style="margin-bottom:12px">
-    <label for="codeSettingStart">Code de départ</label>
-    <input id="codeSettingStart" type="text" autocomplete="off" placeholder="Exemple : CL001">
-   </div>
-   <p class="small">Saisissez le premier code souhaité. Exemple : CL001. Le logiciel générera ensuite CL002, CL003, etc. pour cette liste.</p>
-  </div>
-  <div class="dialogfoot">
-   <button class="action" onclick="closeCodeSettings()">Fermer</button>
-   <button class="primary" onclick="saveCodeSetting()">Enregistrer</button>
-  </div>
- </div>
+ <footer>GESTION PRO | Gestion commerciale</footer>
 </div>
 
 <div class="modal" id="dossierModal">
  <div class="dialog">
-  <div class="dialoghead" id="dossierTitle">Gestion des dossiers</div>
-  <div class="formbody" id="dossierContent" style="display:block"></div>
-  <div class="dialogfoot">
-   <button class="action" onclick="closeDossierModal()">Fermer</button>
+  <div class="dialoghead">CRÉATION D'UN NOUVEAU DOSSIER</div>
+  <div class="formbody">
+   <label>Nom du dossier *</label><input id="dossierFolderName" placeholder="Exemple : GESTION PRO">
+   <label>Société *</label><select id="dossierName" onchange="fillDossierCompany()"><option value="">-- Choisir une société --</option></select>
+   <label>Année *</label><input id="dossierYear" type="number" value="2026" min="2000" max="2100">
+   <label>Activité</label><input id="dossierActivity" placeholder="Activité de la société">
+   <label>Adresse</label><input id="dossierAddress" placeholder="Adresse">
+   <label>Téléphone</label><input id="dossierPhone" placeholder="Téléphone">
+   <label>ICE</label><input id="dossierICE" placeholder="ICE">
+   <label>Chemin du dossier *</label>
+   <div style="display:flex;gap:5px"><input id="dossierPath" readonly placeholder="Choisir l'emplacement..."><button class="action" onclick="chooseDossierPath()">Parcourir...</button></div>
   </div>
+  <div class="dialogfoot"><button class="action" onclick="closeDossierModal()">Annuler</button><button class="action" onclick="createDossier()">Créer dossier</button></div>
+ </div>
+</div>
+
+<div class="modal" id="openDossierModal">
+ <div class="dialog">
+  <div class="dialoghead" id="openDossierTitle">OUVRIR UN DOSSIER</div>
+  <div class="formbody"><p>Sélectionnez le dossier :</p><div id="dossierChoices"></div></div>
+  <div class="dialogfoot"><button class="action" onclick="closeOpenDossier()">Annuler</button><button class="action" id="openDossierButton" onclick="confirmOpenDossier()">Ouvrir</button></div>
  </div>
 </div>
 
@@ -228,1464 +150,456 @@ tr:nth-child(even){background:#f7f9fb}
  <div class="dialog">
   <div class="dialoghead" id="modalTitle">Ajouter</div>
   <div class="formbody" id="formFields"></div>
-  <div class="dialogfoot">
-   <button class="action" onclick="closeModal()">Annuler</button>
-   <button class="primary" onclick="saveRecord()">Enregistrer</button>
-  </div>
+  <div class="dialogfoot"><button class="action" onclick="closeModal()">Annuler</button><button class="action" onclick="saveRecord()">Enregistrer</button></div>
  </div>
 </div>
 
 <script>
-"use strict";
-
 const STORAGE_KEY='GESTION_PRO_DATABASE_V3';
 const DOSSIERS_KEY='GESTION_PRO_DOSSIERS_V1';
 const ACTIVE_DOSSIER_KEY='GESTION_PRO_ACTIVE_DOSSIER';
-const GLOBAL_COMPANIES_KEY='GESTION_PRO_COMPANIES_GLOBAL_V1';
+
+const modulesPermissions=['Société','Utilisateurs','Droits d’accès','Clients','Fournisseurs','Commercial','Famille','Sous-famille','Dépôt','Articles','Vente','Achat','Stock','Consultation'];
 
 const definitions={
- 'Société':['Code','Raison sociale','Adresse','Ville','Pays','Téléphone','Email','Identifiant fiscal','ICE'],
- 'Utilisateurs':['Login','Nom complet','Mot de passe','Profil','Actif'],
- 'Droits d’accès':['Utilisateur','Module','Consulter','Ajouter','Modifier','Supprimer'],
- 'Clients':['Code','Raison sociale','Adresse','Ville','Pays','Téléphone','Email','ICE'],
- 'Fournisseurs':['Code','Raison sociale','Adresse','Ville','Pays','Téléphone','Email','ICE'],
- 'Commercial':['Code','Nom','Téléphone','Email'],
- 'Famille':['Code','Désignation'],
- 'Sous-famille':['Code','Désignation','Famille'],
- 'Dépôt':['Code','Désignation','Adresse'],
- 'Mode paiement':['Code','Désignation'],
- 'Ville':['Code','Désignation','Pays'],
- 'Pays':['Code','Désignation'],
- 'TVA':['Code','Taux TVA','Désignation'],
- 'Articles':['Code','Désignation','Famille','Sous-famille','Dépôt','TVA','Prix achat','Prix vente','Stock initial'],
- 'Ventes':['Numéro','Date','Client','Total','Observation'],
- 'Devis':['Numéro','Date','Client','Total','Observation'],
- 'Bons de livraison':['Numéro','Date','Client','Total','Observation'],
- 'Factures vente':['Numéro','Date','Client','Total','Observation'],
- 'Règlements clients':['Numéro','Date','Client','Montant','Mode règlement'],
- 'Commandes achat':['Numéro','Date','Fournisseur','Total','Observation'],
- 'Réceptions':['Numéro','Date','Fournisseur','Total','Observation'],
- 'Factures achat':['Numéro','Date','Fournisseur','Total','Observation'],
- 'Règlements fournisseurs':['Numéro','Date','Fournisseur','Montant','Mode règlement'],
- 'Mouvements stock':['Date','Article','Dépôt','Type mouvement','Quantité','Observation'],
- 'Inventaire':['Date','Article','Dépôt','Quantité réelle'],
- 'Transfert dépôt':['Date','Article','Dépôt départ','Dépôt arrivée','Quantité'],
- 'Consultation clients':['Code','Raison sociale','Téléphone','Ville','Pays'],
- 'Consultation articles':['Code','Désignation','Prix vente','Stock initial'],
- 'État stock':['Code','Désignation','Dépôt','Stock initial']
+'Société':[['Code','text'],['Raison sociale','text'],['Adresse','text'],['Ville','text'],['Téléphone','text'],['Email','email'],['Identifiant fiscal','text'],['ICE','text']],
+'Utilisateurs':[['Code utilisateur','text'],['Nom complet','text'],['Login','text'],['Mot de passe','password'],['Fonction','text'],['Actif','select',['Oui','Non']]],
+'Droits d’accès':[['Utilisateur','select',[]],['Module','select',modulesPermissions],['Consulter','select',['Oui','Non']],['Ajouter','select',['Oui','Non']],['Modifier','select',['Oui','Non']],['Supprimer','select',['Oui','Non']]],
+'Clients':[['Code client','text'],['Nom client','text'],['Adresse','text'],['Ville','text'],['Téléphone','text'],['Email','email'],['ICE','text'],['Plafond crédit','number'],['Solde initial','number']],
+'Fournisseurs':[['Code fournisseur','text'],['Raison sociale','text'],['Adresse','text'],['Ville','text'],['Téléphone','text'],['Email','email'],['ICE','text'],['Solde initial','number']],
+'Commercial':[['Code commercial','text'],['Nom complet','text'],['Téléphone','text'],['Adresse','text'],['Commission %','number']],
+'Famille':[['Code famille','text'],['Désignation','text'],['Description','text']],
+'Sous-famille':[['Code sous-famille','text'],['Désignation','text'],['Famille','text'],['Description','text']],
+'Dépôt':[['Code dépôt','text'],['Désignation','text'],['Adresse','text'],['Ville','text'],['Responsable','text']],
+'Articles':[['Code article','text'],['Désignation','text'],['Famille','text'],['Sous-famille','text'],['Unité','text'],['Prix achat','number'],['Prix vente','number'],['Stock minimum','number'],['Code-barres','text']]
 };
 
 function defaultDatabase(){
- return {
-  'Société':[],
-  'Utilisateurs':[
-   {Login:'ADMIN','Nom complet':'Administrateur','Mot de passe':'1234',Profil:'Administrateur',Actif:'Oui'}
-  ],
-  'Droits d’accès':[],
-  'Clients':[{Code:'CL001','Raison sociale':'AU COMPTANT',Adresse:'',Ville:'','Téléphone':'',Email:'',ICE:''}],
-  'Fournisseurs':[],
-  'Commercial':[],
-  'Famille':[],
-  'Sous-famille':[],
-  'Dépôt':[],
-  'TVA':[],
-  'Mode paiement':[],
-  'Ville':[],
-  'Pays':[],
-  'Articles':[] ,
-  'Ventes':[],
-  'Devis':[],
-  'Bons de livraison':[],
-  'Factures vente':[],
-  'Règlements clients':[],
-  'Commandes achat':[],
-  'Réceptions':[],
-  'Factures achat':[],
-  'Règlements fournisseurs':[],
-  'Mouvements stock':[],
-  'Inventaire':[],
-  'Transfert dépôt':[],
-  'Consultation clients':[],
-  'Consultation articles':[],
-  'État stock':[]
- };
+ const d={};Object.keys(definitions).forEach(m=>d[m]=[]);
+ d.Clients.push({'Code client':'C001','Nom client':'AU COMPTANT','Adresse':'','Ville':'Casablanca','Téléphone':'','Email':'','ICE':'','Plafond crédit':'0','Solde initial':'0'});
+ d.Utilisateurs.push({'Code utilisateur':'U001','Nom complet':'Administrateur','Login':'ADMIN','Mot de passe':'1234','Fonction':'Administrateur','Actif':'Oui'});
+ return d;
 }
-
-function safeJSON(value,fallback){
- try{return JSON.parse(value)||fallback}catch(e){return fallback}
-}
-
-let database=safeJSON(localStorage.getItem(STORAGE_KEY),defaultDatabase());
-let dossiers=safeJSON(localStorage.getItem(DOSSIERS_KEY),[]);
-let activeDossierId=localStorage.getItem(ACTIVE_DOSSIER_KEY)||'';
-let currentUser=null;
-let dossierIsOpen=false;
-let activeModule='';
-let editingIndex=-1;
-let selected={};
-
-let moduleWindowCounter=0;
-let windowZIndex=20;
-let windowStates={};
-let activeWindowId='';
-let modalWindowId='';
-
-function dossierStorageKey(id){
- return 'GESTION_PRO_DOSSIER_'+id;
-}
-
-function saveDossiers(){
- localStorage.setItem(DOSSIERS_KEY,JSON.stringify(dossiers));
-}
-
-function isAdmin(){
- return !!currentUser && currentUser.Login==='ADMIN';
-}
-
-function companyKey(s){
- const code=String(s.Code||'').trim().toLowerCase();
- if(code)return 'code:'+code;
- const name=String(s['Raison sociale']||'').trim().toLowerCase();
- return name?'name:'+name:'';
-}
-
-function getGlobalCompanies(){
- return safeJSON(localStorage.getItem(GLOBAL_COMPANIES_KEY),[]);
-}
-
-function syncGlobalCompaniesFromDossiers(){
- const map=new Map();
-
- dossiers.forEach(d=>{
-  const data=safeJSON(localStorage.getItem(dossierStorageKey(d.id)),null);
-  if(data && Array.isArray(data.Société)){
-   data.Société.forEach(s=>{
-    const k=companyKey(s);
-    if(k)map.set(k,{...s});
-   });
-  }
- });
-
- if(database && Array.isArray(database.Société)){
-  database.Société.forEach(s=>{
-   const k=companyKey(s);
-   if(k)map.set(k,{...s});
-  });
+function dossierStorageKey(id){return 'GESTION_PRO_DOSSIER_'+id}
+function initDossiers(){
+ let list=[];try{list=JSON.parse(localStorage.getItem(DOSSIERS_KEY)||'[]')}catch(e){}
+ if(!Array.isArray(list))list=[];
+ if(!list.length){
+  let oldData=null;try{const old=localStorage.getItem(STORAGE_KEY);if(old)oldData=JSON.parse(old)}catch(e){}
+  const id='principal';localStorage.setItem(dossierStorageKey(id),JSON.stringify(oldData||defaultDatabase()));
+  list=[{id,name:'DOSSIER PRINCIPAL',activity:'',address:'',phone:'',ice:'',year:'',path:''}];
+  localStorage.setItem(DOSSIERS_KEY,JSON.stringify(list));
  }
-
- localStorage.setItem(GLOBAL_COMPANIES_KEY,JSON.stringify([...map.values()]));
+ let active=localStorage.getItem(ACTIVE_DOSSIER_KEY);
+ if(!list.some(d=>d.id===active)){active=list[0].id;localStorage.setItem(ACTIVE_DOSSIER_KEY,active)}
+ return {list,active};
 }
+const dossierInit=initDossiers();
+let dossiers=dossierInit.list,activeDossierId=dossierInit.active;
 
-function saveGlobalCompany(company){
- const list=getGlobalCompanies();
- const key=companyKey(company);
- if(!key)return;
- const index=list.findIndex(x=>companyKey(x)===key);
- if(index>=0)list[index]={...company};
- else list.push({...company});
- localStorage.setItem(GLOBAL_COMPANIES_KEY,JSON.stringify(list));
+function loadDatabase(){
+ let parsed;try{const saved=localStorage.getItem(dossierStorageKey(activeDossierId));parsed=saved?JSON.parse(saved):defaultDatabase()}catch(e){parsed=defaultDatabase()}
+ if(!parsed||typeof parsed!=='object')parsed=defaultDatabase();
+ Object.keys(definitions).forEach(m=>{if(!Array.isArray(parsed[m]))parsed[m]=[]});
+ let admin=parsed.Utilisateurs.find(u=>String(u.Login||'').toUpperCase()==='ADMIN');
+ if(!admin)parsed.Utilisateurs.push({'Code utilisateur':'U001','Nom complet':'Administrateur','Login':'ADMIN','Mot de passe':'1234','Fonction':'Administrateur','Actif':'Oui'});
+ else admin.Actif='Oui';
+ return parsed;
 }
+let database=loadDatabase();
+let activeModule=null,editIndex=-1,selected={},zCounter=10,currentUser=null,selectedDossierId=null;
+let dossierIsOpen=true;
 
-function refreshDossierCompanies(){
- const select=document.getElementById('dossierCompany');
- if(!select)return;
-
- const previous=select.value;
- const companies=getGlobalCompanies();
-
- select.innerHTML='<option value="">-- Choisir une société --</option>';
-
- companies.forEach(s=>{
-  const option=document.createElement('option');
-  option.value=companyKey(s);
-  option.textContent=(s.Code||'')+' - '+(s['Raison sociale']||'');
-  select.appendChild(option);
- });
-
- if(previous && companies.some(s=>companyKey(s)===previous)){
-  select.value=previous;
- }
-}
-
-function fillDossierCompany(){
- const select=document.getElementById('dossierCompany');
- if(!select || !select.value)return;
-
- const s=getGlobalCompanies().find(
-  company=>companyKey(company)===select.value
- );
-
- if(!s)return;
-
- document.getElementById('dossierAddress').value=s.Adresse||'';
- document.getElementById('dossierPhone').value=s.Téléphone||'';
- document.getElementById('dossierICE').value=s.ICE||'';
-}
-
+function saveDossiers(){localStorage.setItem(DOSSIERS_KEY,JSON.stringify(dossiers))}
 function persist(){
- localStorage.setItem(STORAGE_KEY,JSON.stringify(database));
-
- if(activeDossierId){
-  localStorage.setItem(dossierStorageKey(activeDossierId),JSON.stringify(database));
- }
-
- syncGlobalCompaniesFromDossiers();
+ try{localStorage.setItem(dossierStorageKey(activeDossierId),JSON.stringify(database))}
+ catch(e){alert('Impossible de sauvegarder les données.');return}
+ const d=dossiers.find(x=>x.id===activeDossierId);
+ if(d&&d.path&&window.gestionPro?.saveDossierData)window.gestionPro.saveDossierData({folderPath:d.path,database}).catch(err=>console.error(err));
  refreshDossierCompanies();
 }
+function escapeHTML(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function updateDossierLabel(){const d=dossiers.find(x=>x.id===activeDossierId);document.getElementById('currentDossierLabel').textContent=d?d.name:'AUCUN DOSSIER'}
 
-function refreshLoginUsers(){
- const select=document.getElementById('loginUser');
- const users=(database.Utilisateurs||[]).filter(u=>u.Actif!=='Non');
-
- select.innerHTML='';
-
- users.forEach(u=>{
-  const op=document.createElement('option');
-  op.value=u.Login;
-  op.textContent=u.Login;
+/* Toutes les sociétés enregistrées dans tous les dossiers */
+function getGlobalCompanies(){
+ const all=[],seen=new Set();
+ function addFrom(db){
+  (db?.Société||[]).forEach(s=>{
+   const code=String(s.Code||'').trim().toLowerCase();
+   const ice=String(s.ICE||'').trim().toLowerCase();
+   const name=String(s['Raison sociale']||'').trim().toLowerCase();
+   const identity=code?'code:'+code:(ice?'ice:'+ice:(name?'name:'+name:''));
+   if(identity&&!seen.has(identity)){seen.add(identity);all.push({...s})}
+  });
+ }
+ dossiers.forEach(d=>{
+  try{const raw=localStorage.getItem(dossierStorageKey(d.id));if(raw)addFrom(JSON.parse(raw))}catch(e){}
+ });
+ if(dossierIsOpen)addFrom(database);
+ return all;
+}
+function refreshDossierCompanies(){
+ const select=document.getElementById('dossierName');if(!select)return;
+ const previous=select.value,companies=getGlobalCompanies();
+ select.innerHTML='<option value="">-- Choisir une société --</option>';
+ companies.forEach((s,i)=>{
+  const op=document.createElement('option');op.value=String(i);
+  op.textContent=(s['Raison sociale']||'Société sans nom')+(s.Code?' ('+s.Code+')':'');
   select.appendChild(op);
  });
-
- if(users.some(u=>u.Login==='ADMIN')){
-  select.value='ADMIN';
- }
+ if(previous!==''&&companies[Number(previous)])select.value=previous;
 }
-
-function login(){
- const loginName=document.getElementById('loginUser').value;
- const password=document.getElementById('loginPassword').value;
-
- const user=(database.Utilisateurs||[]).find(u=>
-  u.Login===loginName &&
-  u['Mot de passe']===password &&
-  u.Actif!=='Non'
- );
-
- if(!user){
-  document.getElementById('loginError').textContent='Nom utilisateur ou mot de passe incorrect';
-  return;
- }
-
- currentUser=user;
-
- document.getElementById('loginError').textContent='';
- document.getElementById('loginPassword').value='';
- document.getElementById('loginScreen').classList.add('hidden');
- document.getElementById('application').classList.remove('hidden');
-
- document.getElementById('connectedUser').textContent='Utilisateur : '+user.Login;
-
- dossierIsOpen=false;
- setModulesEnabled(false);
- document.getElementById('currentDossier').textContent='Aucun dossier ouvert';
-
- refreshInterface();
- showDossierList();
+function fillDossierCompany(){
+ const companies=getGlobalCompanies(),company=companies[Number(document.getElementById('dossierName').value)];
+ if(!company)return;
+ document.getElementById('dossierAddress').value=company.Adresse||'';
+ document.getElementById('dossierPhone').value=company.Téléphone||'';
+ document.getElementById('dossierICE').value=company.ICE||'';
 }
-
-function clearModuleWindows(){
- document.getElementById('windows').innerHTML='';
- windowStates={};
- activeWindowId='';
- activeModule='';
- selected={};
- moduleWindowCounter=0;
-}
-
-function logout(){
- currentUser=null;
- dossierIsOpen=false;
- clearModuleWindows();
-
- document.getElementById('application').classList.add('hidden');
- document.getElementById('loginScreen').classList.remove('hidden');
-
- setModulesEnabled(false);
- refreshLoginUsers();
-}
-
-function toggleMenu(id){
- if(id!=='menuDossier' && !dossierIsOpen){
-  alert('Veuillez ouvrir un dossier.');
-  return;
- }
-
- document.querySelectorAll('.menu').forEach(m=>{
-  if(m.id!==id)m.style.display='none';
- });
-
- const menu=document.getElementById(id);
-
- if(menu.style.display==='block'){
-  menu.style.display='none';
-  return;
- }
-
- menu.style.display='block';
-
- const buttons=Array.from(document.querySelectorAll('.nav button'));
- const navButton=buttons.find(button=>
-  button.getAttribute('onclick')==="toggleMenu('"+id+"')"
- );
-
- if(navButton){
-  const rect=navButton.getBoundingClientRect();
-  const menuWidth=menu.offsetWidth;
-  const menuHeight=menu.offsetHeight;
-
-  let left=rect.left;
-  let top=rect.bottom+3;
-
-  if(left+menuWidth>window.innerWidth-5){
-   left=window.innerWidth-menuWidth-5;
-  }
-
-  if(top+menuHeight>window.innerHeight-5){
-   top=Math.max(5,rect.top-menuHeight-3);
-  }
-
-  menu.style.left=Math.max(5,left)+'px';
-  menu.style.top=top+'px';
- }
-}
-
-document.addEventListener('click',function(e){
- if(!e.target.closest('.nav') && !e.target.closest('.menu')){
-  document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
- }
-});
-
-function can(module,action){
- if(isAdmin())return true;
- if(!currentUser)return false;
-
- const right=(database['Droits d’accès']||[]).find(r=>
-  r.Utilisateur===currentUser.Login && r.Module===module
- );
-
- if(!right)return false;
-
- return right[action]==='Oui';
-}
-
-function setModulesEnabled(enabled){
- const navButtons=document.querySelectorAll('.nav button');
-
- navButtons.forEach((button,index)=>{
-  if(index===0){
-   button.disabled=false;
-   button.classList.add('dossier-active');
-  }else{
-   button.disabled=!enabled;
-   button.classList.remove('dossier-active');
-  }
- });
-
- document.querySelectorAll('.menu').forEach(menu=>{
-  menu.style.display='none';
- });
-}
-
-function refreshInterface(){
- setModulesEnabled(dossierIsOpen);
-}
-
-function getActiveDossier(){
- return dossiers.find(d=>d.id===activeDossierId)||null;
-}
-
-function getActiveDossierName(){
- const d=getActiveDossier();
- return d?d.name:'Aucun dossier';
-}
-
-function closeDossierModal(){
- document.getElementById('dossierModal').style.display='none';
-}
-
-function getDossierCompanyKey(d){
- if(d.companyKey)return d.companyKey;
-
- const data=safeJSON(localStorage.getItem(dossierStorageKey(d.id)),null);
-
- if(data && Array.isArray(data.Société) && data.Société.length){
-  return companyKey(data.Société[0]);
- }
-
- return '';
-}
-
-function showDossierList(){
+function showNewDossier(){
  document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
-
- syncGlobalCompaniesFromDossiers();
-
- const content=document.getElementById('dossierContent');
- document.getElementById('dossierTitle').textContent='Liste des sociétés';
-
- content.innerHTML=`
-  <div class="toolbar">
-   <button class="action" onclick="showCreateDossier()">+ Nouveau dossier</button>
-  </div>
-  <div id="dossierList" class="dossier-list"></div>`;
-
- const list=document.getElementById('dossierList');
- const companies=getGlobalCompanies();
-
- if(!companies.length){
-  list.innerHTML='<div class="empty">Aucune société enregistrée. Ajoutez une société dans Paramètre → Société.</div>';
- }else{
-  companies.forEach(s=>{
-   const key=companyKey(s);
-   const count=dossiers.filter(d=>getDossierCompanyKey(d)===key).length;
-
-   const item=document.createElement('div');
-   item.className='dossier-item';
-   item.addEventListener('click',()=>{
-    list.querySelectorAll('.dossier-item').forEach(row=>row.classList.remove('selected-row'));
-    item.classList.add('selected-row');
-   });
-
-   const info=document.createElement('div');
-   info.innerHTML='<strong></strong><div class="small"></div>';
-
-   info.querySelector('strong').textContent=(s.Code||'')+' - '+(s['Raison sociale']||'');
-   info.querySelector('.small').textContent=count+' dossier(s)';
-
-   const open=document.createElement('button');
-   open.className='action';
-   open.textContent='Afficher les dossiers';
-   open.onclick=()=>renderDossierItems(key);
-
-   item.append(info,open);
-   list.appendChild(item);
-  });
- }
-
- document.getElementById('dossierModal').style.display='flex';
-}
-
-function renderDossierItems(companyIdKey){
- const content=document.getElementById('dossierContent');
- const company=getGlobalCompanies().find(s=>companyKey(s)===companyIdKey);
-
- const companyName=company
-  ?(company['Raison sociale']||'Société')
-  :'Société';
-
- document.getElementById('dossierTitle').textContent=companyName+' - Liste des dossiers';
-
- content.innerHTML=`
-  <div class="toolbar">
-   <button class="action" onclick="showDossierList()">← Retour aux sociétés</button>
-   <button class="action" onclick="showCreateDossier('${companyIdKey}')">+ Nouveau dossier</button>
-  </div>
-  <div id="dossierList" class="dossier-list"></div>`;
-
- const list=document.getElementById('dossierList');
- const companyDossiers=dossiers.filter(d=>getDossierCompanyKey(d)===companyIdKey);
-
- if(!companyDossiers.length){
-  list.innerHTML='<div class="empty">Aucun dossier pour cette société.</div>';
- }else{
-  companyDossiers.forEach(d=>{
-   const item=document.createElement('div');
-   item.className='dossier-item';
-   item.addEventListener('click',()=>{
-    list.querySelectorAll('.dossier-item').forEach(row=>row.classList.remove('selected-row'));
-    item.classList.add('selected-row');
-   });
-
-   const info=document.createElement('div');
-   info.innerHTML='<strong></strong><div class="small"></div>';
-   info.querySelector('strong').textContent=d.name;
-   info.querySelector('.small').textContent='Année : '+(d.year||'');
-
-   const actions=document.createElement('div');
-   actions.style.display='flex';
-   actions.style.gap='5px';
-
-   const open=document.createElement('button');
-   open.className='action';
-   open.textContent=d.id===activeDossierId && dossierIsOpen?'Dossier ouvert':'Ouvrir';
-   open.onclick=()=>openDossier(d.id);
-
-   const del=document.createElement('button');
-   del.className='action';
-   del.textContent='Supprimer';
-   del.onclick=()=>deleteDossier(d.id);
-
-   actions.append(open,del);
-   item.append(info,actions);
-   list.appendChild(item);
-  });
- }
-
- document.getElementById('dossierModal').style.display='flex';
-}
-
-function showCreateDossier(preselectedKey=''){
- syncGlobalCompaniesFromDossiers();
-
- document.getElementById('dossierTitle').textContent='Nouveau dossier';
-
- document.getElementById('dossierContent').innerHTML=`
-  <div class="field" style="margin-bottom:12px">
-   <label for="dossierName">Nom du dossier *</label>
-   <input id="dossierName" type="text" autocomplete="off" placeholder="Nom du dossier">
-  </div>
-  <div class="field" style="margin-bottom:12px">
-   <label>Société *</label>
-   <select id="dossierCompany" onchange="fillDossierCompany()">
-    <option value="">-- Choisir une société --</option>
-   </select>
-  </div>
-  <div class="field" style="margin-bottom:12px">
-   <label>Année</label>
-   <input id="dossierYear" type="number" value="${new Date().getFullYear()}">
-  </div>
-  <div class="field" style="margin-bottom:12px">
-   <label>Activité</label>
-   <input id="dossierActivity" type="text" placeholder="Activité">
-  </div>
-  <div class="field" style="margin-bottom:12px">
-   <label>Adresse</label>
-   <input id="dossierAddress" type="text">
-  </div>
-  <div class="field" style="margin-bottom:12px">
-   <label>Téléphone</label>
-   <input id="dossierPhone" type="text">
-  </div>
-  <div class="field" style="margin-bottom:12px">
-   <label>ICE</label>
-   <input id="dossierICE" type="text">
-  </div>
-  <button class="primary" onclick="createDossier()">Créer le dossier</button>`;
-
  refreshDossierCompanies();
-
- const companySelect=document.getElementById('dossierCompany');
-
- if(preselectedKey){
-  companySelect.value=preselectedKey;
-  fillDossierCompany();
- }
-
- const modal=document.getElementById('dossierModal');
- modal.style.display='flex';
-
- const nameInput=document.getElementById('dossierName');
- nameInput.disabled=false;
- nameInput.readOnly=false;
- nameInput.style.pointerEvents='auto';
-
- setTimeout(function(){
-  nameInput.focus();
- },100);
+ ['dossierFolderName','dossierActivity','dossierAddress','dossierPhone','dossierICE','dossierPath'].forEach(id=>document.getElementById(id).value='');
+ document.getElementById('dossierName').value='';
+ document.getElementById('dossierYear').value=new Date().getFullYear();
+ document.getElementById('dossierModal').style.display='flex';
+}
+function closeDossierModal(){document.getElementById('dossierModal').style.display='none'}
+async function chooseDossierPath(){
+ if(!window.gestionPro?.chooseDossierPath){alert('Cette fonction est disponible dans la version Windows installée, pas sur GitHub Pages.');return}
+ try{const p=await window.gestionPro.chooseDossierPath();if(p)document.getElementById('dossierPath').value=p}
+ catch(e){alert('Impossible de choisir le chemin : '+e.message)}
+}
+async function createDossier(){
+ const folderName=document.getElementById('dossierFolderName').value.trim();
+ const companyIndex=document.getElementById('dossierName').value;
+ const year=String(document.getElementById('dossierYear').value).trim();
+ const parentPath=document.getElementById('dossierPath').value;
+ const companies=getGlobalCompanies(),companyRecord=companyIndex!==''?companies[Number(companyIndex)]:null;
+ if(!folderName||!companyRecord||!year||!parentPath){alert('Veuillez remplir le nom du dossier, choisir une société, l’année et le chemin.');return}
+ if(!/^\d{4}$/.test(year)){alert('Veuillez saisir une année valide.');return}
+ if(!window.gestionPro?.createDossierFolder){alert('La création de dossier Windows nécessite la version Windows installée.');return}
+ const id='societe_'+Date.now(),fullName=folderName+' '+year;
+ try{
+  const result=await window.gestionPro.createDossierFolder({parentPath,folderName,year});
+  if(!result?.success){alert(result?.message||'Erreur de création du dossier.');return}
+  const company={id,name:fullName,companyName:companyRecord['Raison sociale'],folderName,year,activity:document.getElementById('dossierActivity').value.trim(),address:companyRecord.Adresse||'',phone:companyRecord.Téléphone||'',ice:companyRecord.ICE||'',path:result.folderPath};
+  const newDB=defaultDatabase();newDB.Société=[{...companyRecord}];
+  if(window.gestionPro.saveDossierData){
+   const saved=await window.gestionPro.saveDossierData({folderPath:company.path,database:newDB});
+   if(saved?.success===false)throw new Error(saved.message||'Erreur sauvegarde');
+  }
+  localStorage.setItem(dossierStorageKey(id),JSON.stringify(newDB));dossiers.push(company);saveDossiers();closeDossierModal();
+  alert('Dossier créé avec succès : '+fullName);
+  if(confirm('Voulez-vous ouvrir ce dossier maintenant ?'))await switchDossier(id);
+ }catch(e){alert('Erreur pendant la création : '+e.message)}
 }
 
-function createDossier(){
- const nameInput=document.getElementById('dossierName');
- const name=nameInput.value.trim();
-
- if(!name){
-  alert('Veuillez saisir le nom du dossier.');
-  nameInput.focus();
-  return;
- }
-
- syncGlobalCompaniesFromDossiers();
-
- const selectedCompanyKey=document.getElementById('dossierCompany').value;
-
- if(!selectedCompanyKey){
-  alert('Veuillez choisir une société.');
-  document.getElementById('dossierCompany').focus();
-  return;
- }
-
- const company=getGlobalCompanies().find(
-  s=>companyKey(s)===selectedCompanyKey
- );
-
- if(!company){
-  alert('Société introuvable.');
-  return;
- }
-
- const id='D'+Date.now();
-
- const newDossier={
-  id,
-  name,
-  companyKey:selectedCompanyKey,
-  companyName:company['Raison sociale']||'',
-  year:document.getElementById('dossierYear').value,
-  activity:document.getElementById('dossierActivity').value,
-  address:document.getElementById('dossierAddress').value,
-  phone:document.getElementById('dossierPhone').value,
-  ice:document.getElementById('dossierICE').value
- };
-
- let newDB=defaultDatabase();
- newDB.Société=[{...company}];
-
- dossiers.push(newDossier);
-
- localStorage.setItem(
-  dossierStorageKey(id),
-  JSON.stringify(newDB)
- );
-
- saveDossiers();
- syncGlobalCompaniesFromDossiers();
-
- closeDossierModal();
- openDossier(id);
-}
-
-function openDossier(id){
- const d=dossiers.find(x=>x.id===id);
- if(!d)return;
-
- const stored=safeJSON(localStorage.getItem(dossierStorageKey(id)),null);
-
- if(!stored){
-  alert('Impossible de lire les données du dossier.');
-  return;
- }
-
- database={...defaultDatabase(),...stored};
- if(!Array.isArray(database.TVA))database.TVA=[];
-
- activeDossierId=id;
-
- localStorage.setItem(ACTIVE_DOSSIER_KEY,id);
- localStorage.setItem(STORAGE_KEY,JSON.stringify(database));
-
- dossierIsOpen=true;
- clearModuleWindows();
-
- document.getElementById('currentDossier').textContent='Dossier : '+d.name;
-
- closeDossierModal();
-
- setModulesEnabled(true);
- refreshLoginUsers();
- refreshInterface();
- syncGlobalCompaniesFromDossiers();
-}
-
-function closeDossier(){
- document.querySelectorAll('.menu').forEach(m=>{
-  m.style.display='none';
+/* Liste et ouverture des dossiers */
+function renderDossierChoices(){
+ const area=document.getElementById('dossierChoices');area.innerHTML='';selectedDossierId=null;
+ dossiers.forEach(d=>{
+  const b=document.createElement('button');b.type='button';b.className='dossierChoice';b.dataset.id=d.id;
+  b.innerHTML='<strong>'+escapeHTML(d.name)+'</strong>'+
+   (d.companyName?'<div class="smallmuted">Société : '+escapeHTML(d.companyName)+'</div>':'')+
+   (d.path?'<div class="smallmuted">Chemin : '+escapeHTML(d.path)+'</div>':'<div class="smallmuted">Dossier local existant</div>')+
+   (d.id===activeDossierId?'<div class="smallmuted">DOSSIER ACTUEL</div>':'');
+  b.onclick=()=>{document.querySelectorAll('.dossierChoice').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');selectedDossierId=d.id};
+  area.appendChild(b);
  });
+}
+function openDossier(){
+ document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
+ if(!dossiers.length){alert('Aucun dossier disponible.');return}
+ document.getElementById('openDossierTitle').textContent='OUVRIR UN DOSSIER';
+ const btn=document.getElementById('openDossierButton');btn.textContent='Ouvrir';btn.onclick=confirmOpenDossier;btn.style.display='';
+ renderDossierChoices();document.getElementById('openDossierModal').style.display='flex';
+}
+function closeOpenDossier(){document.getElementById('openDossierModal').style.display='none'}
+async function confirmOpenDossier(){
+ if(!selectedDossierId){alert('Veuillez sélectionner un dossier.');return}
+ const id=selectedDossierId;
+ if(id===activeDossierId&&dossierIsOpen){alert('Ce dossier est déjà ouvert.');return}
+ await switchDossier(id);
+}
+async function switchDossier(id){
+ const dossier=dossiers.find(d=>d.id===id);if(!dossier)return;
+ try{
+  let diskData=null;
+  if(dossier.path&&window.gestionPro?.readDossierData)diskData=await window.gestionPro.readDossierData(dossier.path);
+  if(diskData)localStorage.setItem(dossierStorageKey(id),JSON.stringify(diskData));
+  activeDossierId=id;localStorage.setItem(ACTIVE_DOSSIER_KEY,id);
+  database=loadDatabase();dossierIsOpen=true;selected={};currentUser=null;
+  document.getElementById('windows').innerHTML='';closeOpenDossier();updateDossierLabel();
+  document.getElementById('application').classList.add('hidden');
+  document.getElementById('loginScreen').classList.remove('hidden');
+  document.getElementById('password').value='';document.getElementById('loginError').textContent='';
+  refreshLoginUsers();refreshDossierCompanies();
+  alert('Dossier ouvert : '+dossier.name+'. Veuillez vous connecter.');
+ }catch(e){alert('Impossible d’ouvrir ce dossier : '+e.message)}
+}
 
- if(!dossierIsOpen){
-  showDossierList();
-  return;
- }
-
+/* Fermer dossier : rester dans l'application, sans revenir à Connexion */
+function closeDossier(){
+ document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
+ if(!dossierIsOpen){showDossierList();return}
  if(!confirm('Voulez-vous fermer le dossier actuel ?'))return;
-
- persist();
-
- dossierIsOpen=false;
- clearModuleWindows();
-
+ dossierIsOpen=false;selected={};
+ document.getElementById('windows').innerHTML='';
  document.getElementById('loginScreen').classList.add('hidden');
  document.getElementById('application').classList.remove('hidden');
- document.getElementById('currentDossier').textContent='Aucun dossier ouvert';
-
- setModulesEnabled(false);
  refreshInterface();
  showDossierList();
 }
-
-function switchDossier(){
- if(dossierIsOpen && !confirm('Changer de dossier ? Vous devrez vous reconnecter.'))return;
-
- dossierIsOpen=false;
- currentUser=null;
- clearModuleWindows();
-
- document.getElementById('application').classList.add('hidden');
- document.getElementById('loginScreen').classList.remove('hidden');
-
- closeDossierModal();
- setModulesEnabled(false);
- refreshLoginUsers();
-}
-
-function deleteDossier(id){
- const d=dossiers.find(x=>x.id===id);
- if(!d)return;
-
- if(!confirm('Supprimer le dossier '+d.name+' ?'))return;
-
- if(id===activeDossierId && dossierIsOpen){
-  alert('Fermez d’abord le dossier avant de le supprimer.');
-  return;
- }
-
- const companyKeyForList=getDossierCompanyKey(d);
-
- dossiers=dossiers.filter(x=>x.id!==id);
- localStorage.removeItem(dossierStorageKey(id));
-
- if(id===activeDossierId){
-  activeDossierId='';
-  localStorage.removeItem(ACTIVE_DOSSIER_KEY);
- }
-
- saveDossiers();
- syncGlobalCompaniesFromDossiers();
-
- if(companyKeyForList){
-  renderDossierItems(companyKeyForList);
- }else{
-  showDossierList();
- }
-}
-
-/* نظام النوافذ المتعددة */
-
-function activateWindow(winId){
- const win=document.getElementById(winId);
- if(!win)return;
-
- document.querySelectorAll('.window').forEach(w=>{
-  w.classList.remove('active-window');
- });
-
- win.classList.add('active-window');
- win.style.zIndex=++windowZIndex;
-
- activeWindowId=winId;
-
- const state=windowStates[winId];
-
- if(state){
-  activeModule=state.module;
-  selected=state.selected;
- }
-}
-
-function openModule(module){
+function deleteDossier(){
  document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
-
- if(!dossierIsOpen){
-  alert('Veuillez ouvrir un dossier.');
-  return;
- }
-
- if(!can(module,'Consulter')){
-  alert('Vous n’avez pas le droit de consulter ce module.');
-  return;
- }
-
- renderModule(module);
+ if(dossiers.length<=1){alert('Impossible de supprimer le dernier dossier.');return}
+ renderDossierChoices();
+ document.getElementById('openDossierTitle').textContent='SUPPRIMER UN DOSSIER';
+ const btn=document.getElementById('openDossierButton');btn.textContent='Supprimer';btn.onclick=confirmDeleteDossier;btn.style.display='';
+ document.getElementById('openDossierModal').style.display='flex';
+}
+function confirmDeleteDossier(){
+ if(!selectedDossierId){alert('Sélectionnez un dossier.');return}
+ const d=dossiers.find(x=>x.id===selectedDossierId);if(!d)return;
+ if(d.id===activeDossierId){alert('Fermez ou ouvrez un autre dossier avant de supprimer celui-ci.');return}
+ if(!confirm('Retirer de la liste le dossier '+d.name+' ? Les fichiers Windows ne seront pas effacés.'))return;
+ localStorage.removeItem(dossierStorageKey(d.id));dossiers=dossiers.filter(x=>x.id!==d.id);saveDossiers();closeOpenDossier();
+ alert('Dossier retiré de la liste. Le dossier Windows est conservé.');
+}
+function showDossierList(){
+ document.querySelectorAll('.menu').forEach(m=>m.style.display='none');renderDossierChoices();
+ document.getElementById('openDossierTitle').textContent='LISTE DES DOSSIERS';
+ const btn=document.getElementById('openDossierButton');btn.textContent='Ouvrir';btn.onclick=confirmOpenDossier;btn.style.display='';
+ document.getElementById('openDossierModal').style.display='flex';
 }
 
-function renderModule(module){
- const windows=document.getElementById('windows');
- const winId='moduleWindow_'+(++moduleWindowCounter);
-
- const win=document.createElement('div');
- win.className='window';
- win.id=winId;
-
- const offset=(moduleWindowCounter-1)%8;
- win.style.left=(40+offset*25)+'px';
- win.style.top=(110+offset*25)+'px';
-
- const state={
-  module:module,
-  selected:{},
-  filter:''
- };
-
- windowStates[winId]=state;
-
- const head=document.createElement('div');
- head.className='window-head';
-
- const title=document.createElement('strong');
- title.textContent=module;
-
- const close=document.createElement('button');
- close.textContent='✕';
-
- close.onclick=(e)=>{
-  e.stopPropagation();
-
-  win.remove();
-  delete windowStates[winId];
-
-  if(activeWindowId===winId){
-   activeWindowId='';
-
-   const remaining=windows.querySelectorAll('.window');
-
-   if(remaining.length){
-    activateWindow(remaining[remaining.length-1].id);
-   }else{
-    activeModule='';
-    selected={};
-   }
-  }
- };
-
- head.append(title,close);
-
- const body=document.createElement('div');
- body.className='window-body';
-
- const toolbar=document.createElement('div');
- toolbar.className='toolbar';
-
- const add=document.createElement('button');
- add.className='action';
- add.textContent='+ Ajouter';
- add.disabled=!can(module,'Ajouter');
- add.onclick=()=>{
-  activateWindow(winId);
-  openForm(-1,winId);
- };
-
- const edit=document.createElement('button');
- edit.className='action';
- edit.textContent='Modifier';
- edit.disabled=!can(module,'Modifier');
- edit.onclick=()=>{
-  activateWindow(winId);
-  editSelected(winId);
- };
-
- const del=document.createElement('button');
- del.className='action';
- del.textContent='Supprimer';
- del.disabled=!can(module,'Supprimer');
- del.onclick=()=>{
-  activateWindow(winId);
-  deleteSelected(winId);
- };
-
- const exportBtn=document.createElement('button');
- exportBtn.className='action';
- exportBtn.textContent='Exporter CSV';
- exportBtn.onclick=()=>exportModule(module);
-
- const search=document.createElement('input');
- search.className='search';
- search.placeholder='Recherche...';
-
- search.oninput=()=>{
-  state.filter=search.value;
-  renderTable(module,state.filter,winId);
- };
-
- toolbar.append(add,edit,del,exportBtn,search);
-
- const tableWrap=document.createElement('div');
- tableWrap.id='tableWrap_'+winId;
-
- body.append(toolbar,tableWrap);
- win.append(head,body);
- windows.appendChild(win);
-
- win.addEventListener('mousedown',()=>activateWindow(winId));
-
- makeDraggable(win,head);
- activateWindow(winId);
- renderTable(module,'',winId);
-}
-
-function makeDraggable(element,handle){
- let x=0,y=0,down=false;
-
- handle.addEventListener('mousedown',e=>{
-  if(e.target.tagName==='BUTTON')return;
-
-  activateWindow(element.id);
-
-  down=true;
-  x=e.clientX-element.offsetLeft;
-  y=e.clientY-element.offsetTop;
+/* Connexion et droits */
+function refreshLoginUsers(){
+ const select=document.getElementById('login'),previous=select.value;
+ select.innerHTML='<option value="">-- Choisir un utilisateur --</option>';
+ database.Utilisateurs.filter(u=>String(u.Actif||'').trim().toLowerCase()==='oui').forEach(u=>{
+  const op=document.createElement('option');op.value=u.Login;op.textContent=(u['Nom complet']||u.Login)+' ('+u.Login+')';select.appendChild(op);
  });
-
- document.addEventListener('mousemove',e=>{
-  if(!down)return;
-
-  element.style.left=Math.max(0,e.clientX-x)+'px';
-  element.style.top=Math.max(50,e.clientY-y)+'px';
+ if(database.Utilisateurs.some(u=>u.Login===previous&&String(u.Actif||'').trim().toLowerCase()==='oui'))select.value=previous;
+ else if(database.Utilisateurs.some(u=>String(u.Login||'').toUpperCase()==='ADMIN'))select.value=database.Utilisateurs.find(u=>String(u.Login||'').toUpperCase()==='ADMIN').Login;
+ else if(select.options.length>1)select.selectedIndex=1;
+}
+function isAdmin(){return currentUser&&String(currentUser.Login).toUpperCase()==='ADMIN'}
+function canAccess(module){
+ if(!dossierIsOpen||!currentUser)return false;if(isAdmin())return true;
+ return database['Droits d’accès'].some(r=>r.Utilisateur===currentUser.Login&&r.Module===module&&r.Consulter==='Oui');
+}
+function canAction(module,action){
+ if(!dossierIsOpen||!currentUser)return false;if(isAdmin())return true;if(!canAccess(module))return false;
+ return database['Droits d’accès'].some(r=>r.Utilisateur===currentUser.Login&&r.Module===module&&r.Consulter==='Oui'&&r[action]==='Oui');
+}
+function refreshInterface(){
+ document.querySelectorAll('[data-module]').forEach(el=>{
+  if(!dossierIsOpen){el.style.display='';el.disabled=true;el.classList.add('module-disabled');return}
+  const allowed=isAdmin()||(currentUser&&database['Droits d’accès'].some(r=>r.Utilisateur===currentUser.Login&&r.Module===el.dataset.module&&r.Consulter==='Oui'));
+  el.style.display=allowed?'':'none';el.disabled=false;el.classList.remove('module-disabled');
  });
-
- document.addEventListener('mouseup',()=>down=false);
+}
+function connect(){
+ if(!dossierIsOpen){alert('Veuillez d’abord ouvrir un dossier.');showDossierList();return}
+ const user=document.getElementById('login').value.trim(),pass=document.getElementById('password').value;
+ const found=database.Utilisateurs.find(u=>String(u.Login||'').toLowerCase()===user.toLowerCase()&&u['Mot de passe']===pass&&String(u.Actif||'').trim().toLowerCase()==='oui');
+ if(!found){document.getElementById('loginError').textContent='Login, mot de passe incorrect ou utilisateur inactif.';return}
+ currentUser=found;document.getElementById('currentUser').textContent='Utilisateur : '+found['Nom complet'];
+ document.getElementById('loginScreen').classList.add('hidden');document.getElementById('application').classList.remove('hidden');
+ document.getElementById('loginError').textContent='';
+ const d=dossiers.find(x=>x.id===activeDossierId);
+ document.getElementById('workspace').innerHTML='<h2>Bienvenue dans GESTION PRO</h2><p>Bonjour '+escapeHTML(found['Nom complet'])+', choisissez un module pour commencer.</p><p>Dossier actif : <strong>'+escapeHTML(d?d.name:'')+'</strong></p>';
+ updateDossierLabel();refreshInterface();
+}
+document.getElementById('password').addEventListener('keydown',e=>{if(e.key==='Enter')connect()});
+function logout(){
+ if(!confirm('Voulez-vous quitter votre session ?'))return;
+ currentUser=null;document.getElementById('application').classList.add('hidden');document.getElementById('loginScreen').classList.remove('hidden');
+ document.getElementById('password').value='';refreshLoginUsers();
+ document.querySelectorAll('.menu').forEach(m=>m.style.display='none');document.getElementById('windows').innerHTML='';selected={};
 }
 
-function renderTable(module,filter='',winId=activeWindowId){
- const state=windowStates[winId];
- if(!state)return;
+/* Menus */
+function toggleMenu(id){
+ document.querySelectorAll('.menu').forEach(m=>{if(m.id!==id)m.style.display='none'});
+ const el=document.getElementById(id);if(id==='paramMenu')refreshInterface();
+ el.style.display=el.style.display==='block'?'none':'block';
+}
+document.addEventListener('click',e=>{if(!e.target.closest('nav')&&!e.target.closest('.menu'))document.querySelectorAll('.menu').forEach(m=>m.style.display='none')});
+function key(s){return s.replace(/[^a-zA-Z0-9]/g,'_')}
 
- const fields=definitions[module]||[];
- const rows=database[module]||[];
- const wrap=document.getElementById('tableWrap_'+winId);
-
- if(!wrap)return;
-
- let html='<table><thead><tr><th></th>';
-
- fields.forEach(f=>html+='<th>'+escapeHTML(f)+'</th>');
-
- html+='</tr></thead><tbody>';
-
- const filtered=rows.map((r,i)=>({r,i})).filter(x=>
-  fields.some(f=>String(x.r[f]??'').toLowerCase().includes(filter.toLowerCase()))
- );
-
- if(!filtered.length){
-  html+='<tr><td colspan="'+(fields.length+1)+'" class="empty">Aucune donnée</td></tr>';
+/* Fenêtres des modules */
+function openModule(name){
+ document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
+ if(!dossierIsOpen){alert('Veuillez ouvrir un dossier avant d’utiliser les modules.');showDossierList();return}
+ if(!definitions[name]){alert('Module '+name+' : en préparation.');return}
+ if(!canAccess(name)){alert('Accès refusé : vous ne possédez pas la permission Consulter pour '+name+'.');return}
+ const id='win_'+key(name);
+ if(document.getElementById(id)){const w=document.getElementById(id);w.style.display='flex';w.style.zIndex=++zCounter;return}
+ createWindow(name,id);
+}
+function createWindow(name,id){
+ const win=document.createElement('div');win.className='window';win.id=id;
+ win.style.left=(35+(Object.keys(selected).length%5)*28)+'px';win.style.top=(145+(Object.keys(selected).length%5)*24)+'px';win.style.zIndex=++zCounter;
+ let buttons='';
+ if(name==='Droits d’accès'){
+  buttons+=`<button class="action" onclick="manageAccessRights()">⚙ Gérer les droits</button>`;
  }else{
-  filtered.forEach(({r,i})=>{
-   const isSelected=!!state.selected[i];
-
-   html+='<tr data-index="'+i+'" class="'+(isSelected?'selected-row':'')+'" style="cursor:pointer">';
-   html+='<td><input type="radio" name="rowSelect_'+winId+'" '+(isSelected?'checked':'')+'></td>';
-
-   fields.forEach(f=>html+='<td>'+escapeHTML(r[f]??'')+'</td>');
-
-   html+='</tr>';
-  });
+  if(canAction(name,'Ajouter'))buttons+=`<button class="action" onclick="addRecord('${name}')">＋ Ajouter</button>`;
+  if(canAction(name,'Modifier'))buttons+=`<button class="action" onclick="editRecord('${name}')">✎ Modifier</button>`;
+  if(canAction(name,'Supprimer'))buttons+=`<button class="action" onclick="deleteRecord('${name}')">✖ Supprimer</button>`;
  }
-
- html+='</tbody></table>';
- wrap.innerHTML=html;
-
- wrap.querySelectorAll('tbody tr[data-index]').forEach(row=>{
-  row.addEventListener('click',()=>{
-   selectRow(Number(row.dataset.index),winId);
-  });
-
-  row.addEventListener('dblclick',()=>{
-   const index=Number(row.dataset.index);
-   selectRow(index,winId);
-   openForm(index,winId);
-  });
+ buttons+=`<button class="action" onclick="showAll('${name}')">Tout afficher</button><button class="action" onclick="exportCSV('${name}')">Exporter Excel/CSV</button>`;
+ win.innerHTML=`<div class="titlebar"><span>${escapeHTML(name.toUpperCase())}</span><button onclick="closeWindow('${id}')">✕</button></div>
+ <div class="toolbar">${buttons}</div><div class="searchbar">Recherche : <input id="search_${key(name)}" placeholder="Code, désignation, nom..." oninput="render('${name}')"></div>
+ <div class="tablearea"><table><thead><tr>${definitions[name].map(f=>'<th>'+escapeHTML(f[0])+'</th>').join('')}</tr></thead><tbody id="body_${key(name)}"></tbody></table></div>
+ <div class="status" id="status_${key(name)}">0 enregistrement</div>`;
+ document.getElementById('windows').appendChild(win);makeDraggable(win);win.addEventListener('mousedown',()=>win.style.zIndex=++zCounter);selected[name]=-1;render(name);
+}
+function closeWindow(id){const win=document.getElementById(id);if(win)win.remove()}
+function makeDraggable(win){
+ const bar=win.querySelector('.titlebar');let moving=false,dx=0,dy=0;
+ bar.addEventListener('mousedown',e=>{if(e.target.tagName==='BUTTON')return;moving=true;dx=e.clientX-win.offsetLeft;dy=e.clientY-win.offsetTop});
+ document.addEventListener('mousemove',e=>{if(moving){win.style.left=(e.clientX-dx)+'px';win.style.top=(e.clientY-dy)+'px'}});
+ document.addEventListener('mouseup',()=>moving=false);
+}
+function render(name){
+ const body=document.getElementById('body_'+key(name));if(!body)return;
+ const search=document.getElementById('search_'+key(name)),q=search?search.value.toLowerCase():'';
+ body.innerHTML='';let count=0;
+ database[name].forEach((record,i)=>{
+  const values=definitions[name].map(f=>name==='Utilisateurs'&&f[0]==='Mot de passe'?'********':record[f[0]]||'');
+  if(q&&!values.join(' ').toLowerCase().includes(q))return;count++;
+  const tr=document.createElement('tr');if(selected[name]===i)tr.className='selected';
+  values.forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});
+  tr.onclick=()=>{selected[name]=i;render(name)};body.appendChild(tr);
  });
+ document.getElementById('status_'+key(name)).textContent=count+' enregistrement(s) | Total : '+database[name].length;
 }
+function showAll(name){document.getElementById('search_'+key(name)).value='';selected[name]=-1;render(name)}
 
-function filterTable(value,winId=activeWindowId){
- const state=windowStates[winId];
- if(!state)return;
-
- state.filter=value;
- renderTable(state.module,value,winId);
+/* Ajout et modification */
+function addRecord(name){if(!canAction(name,'Ajouter')){alert('Vous ne possédez pas la permission Ajouter.');return}activeModule=name;editIndex=-1;showForm(name,{})}
+function editRecord(name){
+ if(!canAction(name,'Modifier')){alert('Vous ne possédez pas la permission Modifier.');return}
+ const i=selected[name];if(i===undefined||i<0){alert('Sélectionnez une ligne à modifier.');return}
+ activeModule=name;editIndex=i;showForm(name,database[name][i]);
 }
-
-function selectRow(index,winId=activeWindowId){
- const state=windowStates[winId];
- if(!state)return;
-
- state.selected={};
- state.selected[index]=true;
-
- activateWindow(winId);
- renderTable(state.module,state.filter,winId);
-}
-
-function getSelectedIndex(winId=activeWindowId){
- const state=windowStates[winId];
- if(!state)return -1;
-
- const keys=Object.keys(state.selected);
- return keys.length?Number(keys[0]):-1;
-}
-
-const CODE_MODULES=['Société','Clients','Fournisseurs','Commercial','Famille','Sous-famille','Dépôt','Mode paiement','Ville','Pays','TVA','Articles'];
-
-function getCodeSettings(){
- if(!database.CodeSettings || typeof database.CodeSettings!=='object'){
-  database.CodeSettings={};
- }
- return database.CodeSettings;
-}
-
-function openCodeSettings(){
- const modal=document.getElementById('codeSettingsModal');
- if(!modal)return;
- document.getElementById('codeSettingModule').value='Clients';
- loadCodeSetting();
- modal.style.display='flex';
-}
-
-function closeCodeSettings(){
- document.getElementById('codeSettingsModal').style.display='none';
-}
-
-function loadCodeSetting(){
- const module=document.getElementById('codeSettingModule').value;
- const settings=getCodeSettings();
- document.getElementById('codeSettingStart').value=settings[module]||'';
-}
-
-function saveCodeSetting(){
- const module=document.getElementById('codeSettingModule').value;
- const start=document.getElementById('codeSettingStart').value.trim();
- if(!start){
-  alert('Saisissez le code de départ.');
-  return;
- }
- if(!/^(.*?)(\d+)$/.test(start)){
-  alert('Le code doit se terminer par un chiffre. Exemple : CL001');
-  return;
- }
- const existing=(database[module]||[]).map(r=>String(r.Code||'').trim()).filter(Boolean);
- if(existing.length){
-  const prefix=start.match(/^(.*?)(\d+)$/)[1];
-  const conflict=existing.some(code=>code===start);
-  if(conflict){
-   alert('Ce code existe déjà dans cette liste. Choisissez un autre code de départ.');
-   return;
-  }
-  const otherPrefix=existing.some(code=>{
-   const m=code.match(/^(.*?)(\d+)$/);
-   return m && m[1]!==prefix;
-  });
-  if(otherPrefix && !confirm('Cette liste contient déjà des codes avec un autre préfixe. Voulez-vous quand même enregistrer ce code de départ pour les prochains ajouts ?'))return;
- }
- getCodeSettings()[module]=start;
- persist();
- alert('Paramétrage enregistré pour '+module+'.');
- closeCodeSettings();
-}
-
-function nextAutomaticCode(module){
- const rows=database[module]||[];
- const codes=rows.map(r=>String(r.Code||'').trim()).filter(Boolean);
- const configured=(getCodeSettings()[module]||'').trim();
- if(!codes.length)return configured;
- let prefix='', width=0, max=0;
- if(configured){
-  const cfg=configured.match(/^(.*?)(\d+)$/);
-  if(cfg){
-   prefix=cfg[1];
-   width=cfg[2].length;
-   max=Number(cfg[2])-1;
-  }
- }
- if(!prefix){
-  const last=codes[codes.length-1];
-  const match=last.match(/^(.*?)(\d+)$/);
-  if(!match)return '';
-  prefix=match[1];
-  width=match[2].length;
- }
- codes.forEach(code=>{
-  const m=code.match(/^(.*?)(\d+)$/);
-  if(m && m[1]===prefix)max=Math.max(max,Number(m[2]));
+function showForm(name,record){
+ const saveButton=document.querySelector('#modal .dialogfoot button:last-child');saveButton.textContent='Enregistrer';saveButton.onclick=saveRecord;
+ document.getElementById('modalTitle').textContent=(editIndex<0?'Ajouter : ':'Modifier : ')+name;
+ const area=document.getElementById('formFields');area.innerHTML='';
+ definitions[name].forEach((field,i)=>{
+  const label=document.createElement('label');label.textContent=field[0];area.appendChild(label);let input;
+  if(field[1]==='select'){
+   input=document.createElement('select');let choices=field[2]||[];
+   if(name==='Droits d’accès'&&field[0]==='Utilisateur')choices=database.Utilisateurs.map(u=>u.Login);
+   choices.forEach(v=>{const op=document.createElement('option');op.value=v;op.textContent=v;input.appendChild(op)});
+  }else{input=document.createElement('input');input.type=field[1]}
+  input.id='field_'+i;input.value=record[field[0]]??'';area.appendChild(input);
  });
- return prefix+String(max+1).padStart(width,'0');
-}
-
-function getLinkedSource(module,field){
- const map={
-  'Famille':'Famille','Sous-famille':'Sous-famille','Dépôt':'Dépôt',
-  'Dépôt départ':'Dépôt','Dépôt arrivée':'Dépôt','TVA':'TVA','Article':'Articles',
-  'Client':'Clients','Fournisseur':'Fournisseurs','Commercial':'Commercial',
-  'Mode règlement':'Mode paiement','Ville':'Ville','Pays':'Pays'
- };
- const source=map[field];
- if(!source)return null;
- const eligible=(module==='Articles' && ['Famille','Sous-famille','Dépôt','TVA'].includes(field)) ||
-  (['Inventaire','Mouvements stock'].includes(module) && ['Article','Dépôt'].includes(field)) ||
-  (module==='Transfert dépôt' && ['Article','Dépôt départ','Dépôt arrivée'].includes(field)) ||
-  (['Ventes','Devis','Bons de livraison','Factures vente','Règlements clients','Consultation clients'].includes(module) && ['Client','Mode règlement','Ville','Pays'].includes(field)) ||
-  (['Commandes achat','Réceptions','Factures achat','Règlements fournisseurs'].includes(module) && ['Fournisseur','Mode règlement'].includes(field)) ||
-  (['Société','Clients','Fournisseurs'].includes(module) && ['Ville','Pays'].includes(field)) ||
-  (module==='Ville' && field==='Pays');
- return eligible?source:null;
-}
-
-function createLinkedSelect(field,record,module){
- const source=getLinkedSource(module,field);
- if(!source)return null;
- const select=document.createElement('select');
- select.id='field_'+field;
- select.style.width='100%';
- select.style.padding='8px';
- const empty=document.createElement('option');
- empty.value='';
- empty.textContent='-- Choisir '+field.toLowerCase()+' --';
- select.appendChild(empty);
- (database[source]||[]).forEach(item=>{
-  const option=document.createElement('option');
-  let value='',label='';
-  if(source==='TVA'){
-   value=item.Code||item['Taux TVA']||item.Désignation||'';
-   label=(item.Désignation||'TVA')+' ('+(item['Taux TVA']||'0')+'%)';
-  }else{
-   value=item.Code||item.Désignation||item['Raison sociale']||'';
-   label=(item.Code?item.Code+' - ':'')+(item.Désignation||item['Raison sociale']||value);
-   if(source==='Ville' && item.Pays)label+=' ('+item.Pays+')';
-  }
-  option.value=value;
-  option.textContent=label;
-  select.appendChild(option);
- });
- const current=record[field]||'';
- if(current && !Array.from(select.options).some(o=>o.value===current)){
-  const legacy=document.createElement('option');
-  legacy.value=current; legacy.textContent=current+' (ancienne valeur)';
-  select.appendChild(legacy);
- }
- select.value=current;
- return select;
-}
-
-function openForm(index,winId=activeWindowId){
- if(!windowStates[winId])return;
-
- activateWindow(winId);
- modalWindowId=winId;
-
- activeModule=windowStates[winId].module;
- selected=windowStates[winId].selected;
-
- if(index<0 && !can(activeModule,'Ajouter'))return;
- if(index>=0 && !can(activeModule,'Modifier'))return;
-
- editingIndex=index;
-
- const fields=definitions[activeModule]||[];
- const record=index>=0?(database[activeModule][index]||{}):{};
-
- document.getElementById('modalTitle').textContent=(index>=0?'Modifier ':'Ajouter ')+activeModule;
-
- const container=document.getElementById('formFields');
- container.innerHTML='';
-
- fields.forEach(field=>{
-  const wrapper=document.createElement('div');
-  wrapper.className='field';
-
-  const label=document.createElement('label');
-  label.textContent=field;
-
-  const input=document.createElement('input');
-  input.id='field_'+field;
-  input.value=record[field]??'';
-
-  if(field==='Code' && CODE_MODULES.includes(activeModule)){
-   if(index<0){
-    const generated=nextAutomaticCode(activeModule);
-    if(generated){
-     input.value=generated;
-     input.readOnly=true;
-     input.title='Code généré automatiquement';
-    }else{
-     input.placeholder='Configurer le code de départ dans Option';
-    }
-   }
-  }
-
-  if(field==='Mot de passe')input.type='password';
-  if(field==='Date')input.type='date';
-
-  // Les champs liés utilisent les listes configurées dans Paramètre.
-  const linkedSelect=createLinkedSelect(field,record,activeModule);
-  if(linkedSelect){
-   wrapper.append(label,linkedSelect);
-  }else if(field==='Utilisateur' && activeModule==='Droits d’accès'){
-   const select=document.createElement('select');
-   select.id='field_'+field;
-   const first=document.createElement('option');
-   first.value='';
-   first.textContent='-- Choisir un utilisateur --';
-   select.appendChild(first);
-   (database.Utilisateurs||[]).filter(u=>u.Actif!=='Non').forEach(u=>{
-    const op=document.createElement('option');
-    op.value=u.Login;
-    op.textContent=(u['Nom complet']?u['Nom complet']+' ('+u.Login+')':u.Login);
-    select.appendChild(op);
-   });
-   select.value=record[field]||'';
-   wrapper.append(label,select);
-  }else if(field==='Module' && activeModule==='Droits d’accès'){
-   const select=document.createElement('select');
-   select.id='field_'+field;
-   const first=document.createElement('option');
-   first.value='';
-   first.textContent='-- Choisir un module --';
-   select.appendChild(first);
-   Object.keys(definitions).filter(m=>m!=='Droits d’accès').forEach(m=>{
-    const op=document.createElement('option');
-    op.value=m;
-    op.textContent=m;
-    select.appendChild(op);
-   });
-   select.value=record[field]||'';
-   wrapper.append(label,select);
-  }else if(field==='Actif' || ['Consulter','Ajouter','Modifier','Supprimer'].includes(field)){
-   const select=document.createElement('select');
-   select.id='field_'+field;
-   ['Oui','Non'].forEach(v=>{
-    const op=document.createElement('option');
-    op.value=v;
-    op.textContent=v;
-    select.appendChild(op);
-   });
-   select.value=record[field]||'Oui';
-   wrapper.append(label,select);
-  }else{
-   wrapper.append(label,input);
-  }
-
-  container.appendChild(wrapper);
- });
-
  document.getElementById('modal').style.display='flex';
 }
+function closeModal(){document.getElementById('modal').style.display='none'}
 
-function closeModal(){
- document.getElementById('modal').style.display='none';
- modalWindowId='';
+/* Gestion rapide : toutes les autorisations d'un utilisateur dans un seul tableau */
+function manageAccessRights(){
+ if(!isAdmin()){alert('Seul l’administrateur peut gérer les droits d’accès.');return}
+ const users=database.Utilisateurs.filter(u=>String(u.Actif||'').trim().toLowerCase()==='oui');
+ if(!users.length){alert('Ajoutez d’abord un utilisateur actif.');return}
+ const actions=['Consulter','Ajouter','Modifier','Supprimer'];
+ const area=document.getElementById('formFields');
+ document.getElementById('modalTitle').textContent='GESTION DES DROITS D’ACCÈS';
+ let html='<label for="rightsUserSelect">Utilisateur</label><select id="rightsUserSelect" style="width:100%;padding:8px;border:1px solid #9aaaba">';
+ users.forEach(u=>{html+='<option value="'+escapeHTML(u.Login)+'">'+escapeHTML((u['Nom complet']||u.Login)+' ('+u.Login+')')+'</option>'});
+ html+='</select><p style="margin:10px 0 6px;color:#52677b">Cochez les autorisations nécessaires. Une seule sauvegarde suffit.</p>';
+ html+='<div style="max-height:48vh;overflow:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left">Module</th>';
+ actions.forEach(a=>{html+='<th style="text-align:center;font-size:11px">'+a+'<br><input class="rights-column-toggle" data-action="'+a+'" type="checkbox" title="Tout cocher / décocher"></th>'});
+ html+='</tr></thead><tbody>';
+ modulesPermissions.forEach((m,i)=>{
+  html+='<tr><td style="padding:7px;border-bottom:1px solid #ccd5de">'+escapeHTML(m)+'</td>';
+  actions.forEach(a=>{html+='<td style="text-align:center;padding:7px;border-bottom:1px solid #ccd5de"><input class="rights-check" type="checkbox" data-module="'+escapeHTML(m)+'" data-action="'+a+'" aria-label="'+escapeHTML(a+' '+m)+'"></td>'});
+  html+='</tr>';
+ });
+ html+='</tbody></table></div>';
+ area.innerHTML=html;
+ document.getElementById('rightsUserSelect').addEventListener('change',loadRightsForSelectedUser);
+ document.querySelectorAll('.rights-column-toggle').forEach(ch=>ch.addEventListener('change',()=>toggleRightsColumn(ch.dataset.action,ch.checked)));
+ const footer=document.querySelector('#modal .dialogfoot button:last-child');
+ footer.textContent='Enregistrer les droits';footer.onclick=saveAccessRights;
+ document.getElementById('modal').style.display='flex';
+ loadRightsForSelectedUser();
 }
-
+function loadRightsForSelectedUser(){
+ const user=document.getElementById('rightsUserSelect')?.value;if(!user)return;
+ const rows=database['Droits d’accès'].filter(r=>r.Utilisateur===user);
+ document.querySelectorAll('.rights-check').forEach(ch=>{
+  const row=rows.find(r=>r.Module===ch.dataset.module);
+  ch.checked=!!row&&row[ch.dataset.action]==='Oui';
+ });
+}
+function toggleRightsColumn(action,checked){
+ document.querySelectorAll('.rights-check[data-action="'+action+'"]').forEach(ch=>ch.checked=checked);
+}
+function saveAccessRights(){
+ if(!isAdmin())return;
+ const user=document.getElementById('rightsUserSelect')?.value;
+ if(!user){alert('Choisissez un utilisateur.');return}
+ const rows=[];
+ modulesPermissions.forEach(module=>{
+  const record={Utilisateur:user,Module:module,Consulter:'Non',Ajouter:'Non',Modifier:'Non',Supprimer:'Non'};
+  document.querySelectorAll('.rights-check[data-module="'+CSS.escape(module)+'"]').forEach(ch=>{record[ch.dataset.action]=ch.checked?'Oui':'Non'});
+  if(record.Consulter==='Oui'||record.Ajouter==='Oui'||record.Modifier==='Oui'||record.Supprimer==='Oui')rows.push(record);
+ });
+ database['Droits d’accès']=database['Droits d’accès'].filter(r=>r.Utilisateur!==user).concat(rows);
+ persist();
+ const footer=document.querySelector('#modal .dialogfoot button:last-child');footer.textContent='Enregistrer';footer.onclick=saveRecord;
+ closeModal();render('Droits d’accès');refreshInterface();
+ alert('Les droits de '+user+' ont été enregistrés.');
+}
 function saveRecord(){
- const winId=modalWindowId;
- if(!windowStates[winId])return;
-
- activateWindow(winId);
- activeModule=windowStates[winId].module;
-
- const module=activeModule;
- const fields=definitions[module]||[];
- const record={};
-
- fields.forEach(f=>{
-  const input=document.getElementById('field_'+f);
-  record[f]=input?input.value.trim():'';
- });
-
- if(['Articles','Inventaire','Mouvements stock','Transfert dépôt'].includes(module)){
-  const required=module==='Articles'?['Dépôt']:module==='Inventaire'?['Article','Dépôt']:module==='Mouvements stock'?['Article','Dépôt']:['Article','Dépôt départ','Dépôt arrivée'];
-  for(const field of required){
-   if(!record[field]){
-    alert('Veuillez choisir : '+field+'.');
-    const control=document.getElementById('field_'+field);
-    if(control)control.focus();
-    return;
-   }
-  }
-  if(module==='Transfert dépôt' && record['Dépôt départ']===record['Dépôt arrivée']){
-   alert('Le dépôt de départ et le dépôt d’arrivée doivent être différents.');
-   return;
-  }
+ const name=activeModule,action=editIndex<0?'Ajouter':'Modifier';
+ if(!canAction(name,action)){alert('Vous ne possédez pas la permission '+action+'.');return}
+ const record={};definitions[name].forEach((f,i)=>{record[f[0]]=document.getElementById('field_'+i).value.trim()});
+ const required=definitions[name].filter(f=>f[0].toLowerCase().includes('code')||f[0].toLowerCase().includes('nom')||f[0].toLowerCase().includes('désignation')||f[0]==='Login');
+ const missing=required.find(f=>!record[f[0]]);if(missing){alert('Veuillez remplir le champ : '+missing[0]);return}
+ if(name==='Utilisateurs'){
+  const duplicate=database.Utilisateurs.some((u,i)=>i!==editIndex&&String(u.Login).toLowerCase()===record.Login.toLowerCase());
+  if(duplicate){alert('Ce Login existe déjà.');return}
+  if(!record['Mot de passe']){alert('Veuillez saisir un mot de passe.');return}
+  if(editIndex>=0&&String(database.Utilisateurs[editIndex].Login).toUpperCase()==='ADMIN'&&record.Login.toUpperCase()!=='ADMIN'){alert('Le Login ADMIN ne peut pas être renommé.');return}
  }
-
- if(module==='Utilisateurs'){
-  if(!record.Login){
-   alert('Le login est obligatoire.');
-   return;
-  }
-
-  if(!record['Mot de passe']){
-   alert('Le mot de passe est obligatoire.');
-   return;
-  }
-
-  const duplicate=database.Utilisateurs.some((u,i)=>
-   u.Login.toLowerCase()===record.Login.toLowerCase() && i!==editingIndex
-  );
-
-  if(duplicate){
-   alert('Ce nom utilisateur existe déjà.');
-   return;
-  }
-
-  if(editingIndex>=0 && database.Utilisateurs[editingIndex].Login==='ADMIN' && record.Login!=='ADMIN'){
-   alert('Impossible de modifier le login ADMIN.');
-   return;
-  }
+ if(name==='Droits d’accès'){
+  const duplicate=database['Droits d’accès'].some((r,i)=>i!==editIndex&&r.Utilisateur===record.Utilisateur&&r.Module===record.Module);
+  if(duplicate){alert('Une autorisation existe déjà pour cet utilisateur et ce module. Modifiez la ligne existante.');return}
  }
-
- if(module==='Droits d’accès'){
-  if(!record.Utilisateur || !record.Module){
-   alert('Utilisateur et module obligatoires.');
-   return;
-  }
-
-  const duplicate=database['Droits d’accès'].some((r,i)=>
-   r.Utilisateur===record.Utilisateur && r.Module===record.Module && i!==editingIndex
-  );
-
-  if(duplicate){
-   alert('Ces droits existent déjà.');
-   return;
-  }
- }
-
- if(CODE_MODULES.includes(module) && !record.Code){
-  alert('Aucun code de départ configuré. Allez dans Option > Paramétrage des codes automatiques.');
-  return;
- }
- const linkedRequired={
-  'Articles':['Famille','Sous-famille','Dépôt','TVA'],
-  'Ventes':['Client'],'Devis':['Client'],'Bons de livraison':['Client'],'Factures vente':['Client'],
-  'Règlements clients':['Client','Mode règlement'],
-  'Commandes achat':['Fournisseur'],'Réceptions':['Fournisseur'],'Factures achat':['Fournisseur'],
-  'Règlements fournisseurs':['Fournisseur','Mode règlement'],
-  'Inventaire':['Article','Dépôt'],'Mouvements stock':['Article','Dépôt'],
-  'Transfert dépôt':['Article','Dépôt départ','Dépôt arrivée']
- };
- for(const field of (linkedRequired[module]||[])){
-  const source=getLinkedSource(module,field);
-  if(source && (database[source]||[]).length && !record[field]){
-   alert('Veuillez choisir : '+field+'.');
-   const el=document.getElementById('field_'+field); if(el)el.focus();
-   return;
-  }
- }
- if(module==='Transfert dépôt' && record['Dépôt départ'] && record['Dépôt départ']===record['Dépôt arrivée']){
-  alert('Le dépôt de départ doit être différent du dépôt d’arrivée.');
-  return;
- }
-
- if(!database[module])database[module]=[];
-
- if(editingIndex>=0){
-  database[module][editingIndex]=record;
- }else{
-  database[module].push(record);
- }
-
- persist();
-
- if(module==='Utilisateurs'){
-  refreshLoginUsers();
- }
-
- const state=windowStates[winId];
- state.selected={};
-
- closeModal();
-
- activeModule=module;
- selected=state.selected;
-
- renderTable(module,state.filter,winId);
+ if(editIndex<0){database[name].push(record);selected[name]=database[name].length-1}
+ else{database[name][editIndex]=record;selected[name]=editIndex}
+ persist();if(name==='Utilisateurs')refreshLoginUsers();if(name==='Société')refreshDossierCompanies();
+ closeModal();render(name);if(name==='Droits d’accès')refreshInterface();
 }
-
-function editSelected(winId=activeWindowId){
- const index=getSelectedIndex(winId);
-
- if(index<0){
-  alert('Sélectionnez une ligne.');
-  return;
- }
-
- openForm(index,winId);
-}
-
-function deleteSelected(winId=activeWindowId){
- const state=windowStates[winId];
- if(!state)return;
-
- const module=state.module;
- const index=getSelectedIndex(winId);
-
- if(index<0){
-  alert('Sélectionnez une ligne.');
-  return;
- }
-
- if(!can(module,'Supprimer')){
-  alert('Droit insuffisant.');
-  return;
- }
-
- const record=database[module][index];
-
- if(module==='Utilisateurs' && record.Login==='ADMIN'){
-  alert('Impossible de supprimer ADMIN.');
-  return;
- }
-
+function deleteRecord(name){
+ if(!canAction(name,'Supprimer')){alert('Vous ne possédez pas la permission Supprimer.');return}
+ const i=selected[name];if(i===undefined||i<0){alert('Sélectionnez une ligne à supprimer.');return}
+ if(name==='Utilisateurs'&&String(database[name][i].Login).toUpperCase()==='ADMIN'){alert('Le compte ADMIN principal ne peut pas être supprimé.');return}
  if(!confirm('Confirmer la suppression ?'))return;
-
- database[module].splice(index,1);
- persist();
-
- if(module==='Utilisateurs'){
-  refreshLoginUsers();
- }
-
- state.selected={};
- renderTable(module,state.filter,winId);
+ database[name].splice(i,1);selected[name]=-1;persist();
+ if(name==='Utilisateurs')refreshLoginUsers();if(name==='Société')refreshDossierCompanies();
+ render(name);if(name==='Droits d’accès')refreshInterface();
+}
+function exportCSV(name){
+ if(!canAccess(name)){alert('Accès refusé.');return}
+ const rows=[definitions[name].map(f=>f[0]),...database[name].map(r=>definitions[name].map(f=>name==='Utilisateurs'&&f[0]==='Mot de passe'?'********':r[f[0]]||''))];
+ const csv='\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=name.replaceAll(' ','_')+'.csv';a.click();URL.revokeObjectURL(url);
 }
 
-function exportModule(module){
- const fields=definitions[module]||[];
- const rows=database[module]||[];
-
- if(!rows.length){
-  alert('Aucune donnée à exporter.');
-  return;
- }
-
- const safeFields=fields.filter(f=>f!=='Mot de passe');
- const lines=[safeFields.join(';')];
-
- rows.forEach(row=>{
-  lines.push(safeFields.map(f=>'"'+String(row[f]??'').replace(/"/g,'""')+'"').join(';'));
- });
-
- downloadCSV(lines.join('\n'),module+'.csv');
-}
-
-function exportDatabase(){
- if(!dossierIsOpen){
-  alert('Ouvrez un dossier.');
-  return;
- }
-
- exportModule(activeModule||'Clients');
-}
-
-function downloadCSV(content,filename){
- const blob=new Blob(['\ufeff'+content],{type:'text/csv;charset=utf-8;'});
- const url=URL.createObjectURL(blob);
- const a=document.createElement('a');
-
- a.href=url;
- a.download=filename;
- a.click();
-
- URL.revokeObjectURL(url);
-}
-
-function escapeHTML(value){
- return String(value).replace(/[&<>"']/g,function(c){
-  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
- });
-}
-
-if(activeDossierId && dossiers.some(d=>d.id===activeDossierId)){
- const stored=safeJSON(localStorage.getItem(dossierStorageKey(activeDossierId)),null);
-
- if(stored){
-  database={...defaultDatabase(),...stored};
-  dossierIsOpen=false;
-  localStorage.setItem(STORAGE_KEY,JSON.stringify(database));
- }
-}
-
-syncGlobalCompaniesFromDossiers();
-refreshLoginUsers();
-setModulesEnabled(false);
-refreshInterface();
-
+/* Initialisation */
+refreshLoginUsers();updateDossierLabel();refreshDossierCompanies();
 </script>
 </body>
 </html>
