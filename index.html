@@ -508,6 +508,13 @@ function showForm(name,record){
   input.id='field_'+i;input.value=record[field[0]]??'';area.appendChild(input);
  });
  document.getElementById('modal').style.display='flex';
+ // Restaurer le focus de la fenêtre Windows puis placer le curseur dans le premier champ.
+ window.gestionPro?.focusWindow?.();
+ setTimeout(()=>{const first=document.querySelector('#formFields input:not([readonly]),#formFields select');if(first){first.focus();if(first.select)first.select()}},120);
+}
+function refocusFormField(id){
+ window.gestionPro?.focusWindow?.();
+ setTimeout(()=>{const field=document.getElementById(id);if(field){field.focus();if(field.select)field.select()}},120);
 }
 function closeModal(){document.getElementById('modal').style.display='none'}
 
@@ -571,7 +578,7 @@ function saveRecord(){
  if(!canAction(name,action)){alert('Vous ne possédez pas la permission '+action+'.');return}
  const record={};definitions[name].forEach((f,i)=>{record[f[0]]=document.getElementById('field_'+i).value.trim()});
  const required=definitions[name].filter(f=>f[0].toLowerCase().includes('code')||f[0].toLowerCase().includes('nom')||f[0].toLowerCase().includes('désignation')||f[0]==='Login');
- const missing=required.find(f=>!record[f[0]]);if(missing){alert('Veuillez remplir le champ : '+missing[0]);return}
+ const missing=required.find(f=>!record[f[0]]);if(missing){const fieldIndex=definitions[name].findIndex(f=>f[0]===missing[0]);alert('Veuillez remplir le champ : '+missing[0]);refocusFormField('field_'+fieldIndex);return}
  if(name==='Utilisateurs'){
   const duplicate=database.Utilisateurs.some((u,i)=>i!==editIndex&&String(u.Login).toLowerCase()===record.Login.toLowerCase());
   if(duplicate){alert('Ce Login existe déjà.');return}
