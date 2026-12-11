@@ -39,7 +39,7 @@ tr:hover{background:#e9f3fa}
 .formbody input,.formbody select{width:100%;padding:8px;border:1px solid #9aaaba}
 .dialogfoot{padding:12px;text-align:right;background:#dce5ed}
 footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px solid #879bad;padding:6px;z-index:100}
-#loginScreen{position:fixed;inset:0;z-index:5000;background:#e9eef3;display:flex;align-items:center;justify-content:center;padding:10px}
+#loginScreen{position:fixed;inset:0;z-index:5000;background:radial-gradient(circle at 50% 36%,rgba(18,103,177,.48),transparent 33%),radial-gradient(circle at 15% 80%,rgba(18,74,132,.55),transparent 38%),radial-gradient(circle at 90% 18%,rgba(0,166,255,.24),transparent 28%),linear-gradient(135deg,#06162e 0%,#092e59 48%,#020c1d 100%);display:flex;align-items:center;justify-content:center;padding:10px}
 .loginBox{width:430px;height:174px;max-width:100%;background:rgba(244,247,250,.88);backdrop-filter:blur(5px);border:1px solid rgba(139,146,153,.8);box-shadow:2px 3px 12px #071b3555;border-radius:7px;overflow:hidden;color:#222;font:13px Arial}
 .loginHead{height:34px;background:linear-gradient(#f8f8f8,#d9dfe5);color:#555;padding:9px 12px;font-size:16px;font-weight:normal;border-bottom:2px solid #aab2ba;display:flex;align-items:center;justify-content:space-between}
 .loginClose{border:1px solid #999;background:linear-gradient(#fff,#ddd);width:28px;height:25px;font-size:18px;line-height:18px;color:#333;cursor:pointer}
@@ -63,6 +63,7 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
 .smallmuted{color:#607386;font-size:11px;margin-top:4px}
 .module-disabled{background:#bfc5cb!important;color:#777!important;border-color:#aaa!important;cursor:not-allowed!important;opacity:.65}
 .logoutConfirm{display:none;position:fixed;inset:0;z-index:9000;background:rgba(4,16,32,.48);align-items:center;justify-content:center;padding:15px}.logoutCard{width:340px;max-width:100%;background:rgba(244,247,250,.97);border:1px solid #496783;box-shadow:0 5px 22px #0007;border-radius:7px;overflow:hidden}.logoutCardHead{background:linear-gradient(#3975a8,#19466f);color:white;padding:11px 14px;font-weight:bold}.logoutCardBody{padding:20px 16px;color:#172536}.logoutCardFoot{display:flex;justify-content:flex-end;gap:8px;padding:10px 14px;background:#e2eaf1}.logoutCardFoot button{padding:7px 14px;border:1px solid #8c9eae;border-radius:4px;cursor:pointer}.logoutYes{background:#245780;color:white}.logoutNo{background:#fff;color:#173c68}
+.appConfirm{display:none;position:fixed;inset:0;z-index:9500;background:rgba(4,16,32,.48);align-items:center;justify-content:center;padding:15px}.appConfirmCard{width:360px;max-width:100%;background:rgba(244,247,250,.97);border:1px solid #496783;box-shadow:0 5px 22px #0007;border-radius:7px;overflow:hidden}.appConfirmHead{background:linear-gradient(#3975a8,#19466f);color:white;padding:11px 14px;font-weight:bold}.appConfirmBody{padding:20px 16px;color:#172536;white-space:pre-wrap}.appConfirmFoot{display:flex;justify-content:flex-end;gap:8px;padding:10px 14px;background:#e2eaf1}.appConfirmFoot button{padding:7px 14px;border:1px solid #8c9eae;border-radius:4px;cursor:pointer}
 #appNotice{position:fixed;top:18px;right:18px;z-index:10000;max-width:min(420px,calc(100vw - 36px));padding:12px 18px;background:#173c68;color:#fff;border:1px solid #7894ac;box-shadow:0 3px 12px #0005;border-radius:4px;font:14px Arial;pointer-events:none;display:none;white-space:pre-wrap}
 </style>
 </head>
@@ -86,6 +87,7 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
 </div>
 
 
+<div id="appConfirm" class="appConfirm" role="dialog" aria-modal="true" aria-label="Confirmation"><div class="appConfirmCard"><div class="appConfirmHead">GESTION PRO</div><div id="appConfirmMessage" class="appConfirmBody"></div><div class="appConfirmFoot"><button type="button" onclick="resolveAppConfirm(false)">Annuler</button><button type="button" class="logoutYes" onclick="resolveAppConfirm(true)">Confirmer</button></div></div></div>
 <div id="logoutConfirm" class="logoutConfirm" role="dialog" aria-modal="true" aria-label="Confirmation de déconnexion"><div class="logoutCard"><div class="logoutCardHead">GESTION PRO</div><div class="logoutCardBody">Voulez-vous vraiment vous déconnecter ?</div><div class="logoutCardFoot"><button id="logoutCancel" class="logoutNo" type="button" onclick="cancelLogout()">Annuler</button><button class="logoutYes" type="button" onclick="confirmLogout()">Déconnexion</button></div></div></div>
 
 <div id="application" class="hidden">
@@ -325,7 +327,7 @@ async function createDossier(){
   }
   localStorage.setItem(dossierStorageKey(id),JSON.stringify(newDB));dossiers.push(company);saveDossiers();closeDossierModal();
   alert('Dossier créé avec succès : '+fullName);
-  if(confirm('Voulez-vous ouvrir ce dossier maintenant ?'))await switchDossier(id);
+  if(await askConfirm('Voulez-vous ouvrir ce dossier maintenant ?'))await switchDossier(id);
  }catch(e){alert('Erreur pendant la création : '+e.message)}
 }
 
@@ -374,10 +376,10 @@ async function switchDossier(id){
 }
 
 /* Fermer dossier : rester dans l'application, sans revenir à Connexion */
-function closeDossier(){
+async function closeDossier(){
  document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
  if(!dossierIsOpen){showDossierList();return}
- if(!confirm('Voulez-vous fermer le dossier actuel ?'))return;
+ if(!await askConfirm('Voulez-vous fermer le dossier actuel ?'))return;
  dossierIsOpen=false;selected={};
  document.getElementById('windows').innerHTML='';
  document.getElementById('loginScreen').classList.add('hidden');
@@ -393,11 +395,11 @@ function deleteDossier(){
  const btn=document.getElementById('openDossierButton');btn.textContent='Supprimer';btn.onclick=confirmDeleteDossier;btn.style.display='';
  document.getElementById('openDossierModal').style.display='flex';
 }
-function confirmDeleteDossier(){
+async function confirmDeleteDossier(){
  if(!selectedDossierId){alert('Sélectionnez un dossier.');return}
  const d=dossiers.find(x=>x.id===selectedDossierId);if(!d)return;
  if(d.id===activeDossierId){alert('Fermez ou ouvrez un autre dossier avant de supprimer celui-ci.');return}
- if(!confirm('Retirer de la liste le dossier '+d.name+' ? Les fichiers Windows ne seront pas effacés.'))return;
+ if(!await askConfirm('Retirer de la liste le dossier '+d.name+' ? Les fichiers Windows ne seront pas effacés.'))return;
  localStorage.removeItem(dossierStorageKey(d.id));dossiers=dossiers.filter(x=>x.id!==d.id);saveDossiers();closeOpenDossier();
  alert('Dossier retiré de la liste. Le dossier Windows est conservé.');
 }
@@ -439,6 +441,7 @@ function cancelLogin(){
  document.getElementById('password').value='';
  document.getElementById('loginError').textContent='';
  document.getElementById('login').focus();
+ window.alert('Connexion annulée. Vous pouvez choisir un utilisateur.');
 }
 function connect(){
  if(!dossierIsOpen){alert('Veuillez d’abord ouvrir un dossier.');showDossierList();return}
@@ -453,6 +456,18 @@ function connect(){
  updateDossierLabel();refreshInterface();
 }
 document.getElementById('password').addEventListener('keydown',e=>{if(e.key==='Enter')connect()});
+let appConfirmResolver=null;
+function askConfirm(message){
+ return new Promise(resolve=>{
+  appConfirmResolver=resolve;
+  document.getElementById('appConfirmMessage').textContent=String(message);
+  document.getElementById('appConfirm').style.display='flex';
+ });
+}
+function resolveAppConfirm(answer){
+ document.getElementById('appConfirm').style.display='none';
+ if(appConfirmResolver){const resolve=appConfirmResolver;appConfirmResolver=null;resolve(!!answer);}
+}
 function logout(){
  document.getElementById('logoutConfirm').style.display='flex';
  document.getElementById('logoutCancel').focus();
@@ -630,11 +645,11 @@ function saveRecord(){
  persist();if(name==='Utilisateurs')refreshLoginUsers();if(name==='Société')refreshDossierCompanies();
  closeModal();render(name);if(name==='Droits d’accès')refreshInterface();
 }
-function deleteRecord(name){
+async function deleteRecord(name){
  if(!canAction(name,'Supprimer')){alert('Vous ne possédez pas la permission Supprimer.');return}
  const i=selected[name];if(i===undefined||i<0){alert('Sélectionnez une ligne à supprimer.');return}
  if(name==='Utilisateurs'&&String(database[name][i].Login).toUpperCase()==='ADMIN'){alert('Le compte ADMIN principal ne peut pas être supprimé.');return}
- if(!confirm('Confirmer la suppression ?'))return;
+ if(!await askConfirm('Confirmer la suppression ?'))return;
  database[name].splice(i,1);selected[name]=-1;persist();
  if(name==='Utilisateurs')refreshLoginUsers();if(name==='Société')refreshDossierCompanies();
  render(name);if(name==='Droits d’accès')refreshInterface();
