@@ -40,20 +40,20 @@ tr:hover{background:#e9f3fa}
 .dialogfoot{padding:12px;text-align:right;background:#dce5ed}
 footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px solid #879bad;padding:6px;z-index:100}
 #loginScreen{position:fixed;inset:0;z-index:5000;background:#e9eef3;display:flex;align-items:center;justify-content:center;padding:10px}
-.loginBox{width:520px;height:198px;max-width:100%;background:#f4f4f4;border:2px solid #8b9299;box-shadow:2px 3px 8px #555;border-radius:7px;overflow:hidden;color:#222;font:13px Arial}
+.loginBox{width:430px;height:174px;max-width:100%;background:rgba(244,247,250,.88);backdrop-filter:blur(5px);border:1px solid rgba(139,146,153,.8);box-shadow:2px 3px 12px #071b3555;border-radius:7px;overflow:hidden;color:#222;font:13px Arial}
 .loginHead{height:34px;background:linear-gradient(#f8f8f8,#d9dfe5);color:#555;padding:9px 12px;font-size:16px;font-weight:normal;border-bottom:2px solid #aab2ba;display:flex;align-items:center;justify-content:space-between}
 .loginClose{border:1px solid #999;background:linear-gradient(#fff,#ddd);width:28px;height:25px;font-size:18px;line-height:18px;color:#333;cursor:pointer}
-.loginBody{height:162px;padding:11px 16px;display:grid;grid-template-columns:108px 165px 1fr;grid-template-rows:50px 34px 34px;column-gap:10px;align-items:center;position:relative}
-.loginIntro{grid-column:1/3;grid-row:1;display:flex;align-items:center;gap:10px;font-size:14px;line-height:19px}
+.loginBody{height:138px;padding:7px 13px;display:grid;grid-template-columns:100px 145px 1fr;grid-template-rows:40px 31px 31px;column-gap:8px;align-items:center;position:relative}
+.loginIntro{grid-column:1/3;grid-row:1;display:flex;align-items:center;gap:8px;font-size:12px;line-height:16px}
 .loginSymbol{font-size:25px;line-height:1}
-.loginBody label{font-size:14px;color:#333;margin:0}
+.loginBody label{font-size:12px;color:#333;margin:0}
 .loginBody label[for=login]{grid-column:1;grid-row:2}
 .loginBody #login{grid-column:2;grid-row:2}
 .loginBody label[for=password]{grid-column:1;grid-row:3}
 .loginBody #password{grid-column:2;grid-row:3}
-.loginBody input,.loginBody select{width:100%;height:31px;padding:5px;border:2px solid #b7b7b7;border-radius:0;font:14px Arial;background:#fff;color:#222}
-.loginActions{grid-column:3;grid-row:1/4;display:flex;flex-direction:column;gap:7px;align-items:flex-end;justify-content:center}
-.loginBtn{width:112px;height:31px;background:linear-gradient(#fff,#e3e3e3);border:1px solid #aaa;border-radius:4px;color:#173c68;font-size:15px;text-decoration:underline;cursor:pointer}
+.loginBody input,.loginBody select{width:100%;height:28px;padding:4px;border:1px solid #9ba9b6;border-radius:3px;font:13px Arial;background:rgba(255,255,255,.94);color:#222}
+.loginActions{grid-column:3;grid-row:1/4;display:flex;flex-direction:column;gap:5px;align-items:flex-end;justify-content:center}
+.loginBtn{width:96px;height:28px;background:linear-gradient(#fff,#e3e3e3);border:1px solid #aaa;border-radius:4px;color:#173c68;font-size:13px;cursor:pointer}
 .loginBtn:hover{background:#e8eef5}
 .loginError{position:absolute;left:20px;right:20px;bottom:0;color:#b3261e;min-height:12px;font-size:11px}
 @media(max-width:560px){.loginBox{height:auto;min-height:222px}.loginBody{grid-template-columns:105px minmax(100px,1fr);grid-template-rows:auto 34px 34px auto;height:auto;row-gap:9px}.loginIntro{grid-column:1/3}.loginActions{grid-column:1/3;grid-row:4;flex-direction:row;justify-content:flex-end}.loginError{position:static;grid-column:1/3}}.userInfo{margin-left:auto;padding:8px;color:#244f76}
@@ -62,6 +62,7 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
 .dossierChoice.selected{background:#c8e1f6;border:2px solid #245780}
 .smallmuted{color:#607386;font-size:11px;margin-top:4px}
 .module-disabled{background:#bfc5cb!important;color:#777!important;border-color:#aaa!important;cursor:not-allowed!important;opacity:.65}
+.logoutConfirm{display:none;position:fixed;inset:0;z-index:9000;background:rgba(4,16,32,.48);align-items:center;justify-content:center;padding:15px}.logoutCard{width:340px;max-width:100%;background:rgba(244,247,250,.97);border:1px solid #496783;box-shadow:0 5px 22px #0007;border-radius:7px;overflow:hidden}.logoutCardHead{background:linear-gradient(#3975a8,#19466f);color:white;padding:11px 14px;font-weight:bold}.logoutCardBody{padding:20px 16px;color:#172536}.logoutCardFoot{display:flex;justify-content:flex-end;gap:8px;padding:10px 14px;background:#e2eaf1}.logoutCardFoot button{padding:7px 14px;border:1px solid #8c9eae;border-radius:4px;cursor:pointer}.logoutYes{background:#245780;color:white}.logoutNo{background:#fff;color:#173c68}
 #appNotice{position:fixed;top:18px;right:18px;z-index:10000;max-width:min(420px,calc(100vw - 36px));padding:12px 18px;background:#173c68;color:#fff;border:1px solid #7894ac;box-shadow:0 3px 12px #0005;border-radius:4px;font:14px Arial;pointer-events:none;display:none;white-space:pre-wrap}
 </style>
 </head>
@@ -83,6 +84,9 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
   </div>
  </div>
 </div>
+
+
+<div id="logoutConfirm" class="logoutConfirm" role="dialog" aria-modal="true" aria-label="Confirmation de déconnexion"><div class="logoutCard"><div class="logoutCardHead">GESTION PRO</div><div class="logoutCardBody">Voulez-vous vraiment vous déconnecter ?</div><div class="logoutCardFoot"><button id="logoutCancel" class="logoutNo" type="button" onclick="cancelLogout()">Annuler</button><button class="logoutYes" type="button" onclick="confirmLogout()">Déconnexion</button></div></div></div>
 
 <div id="application" class="hidden">
  <header>GESTION PRO</header>
@@ -450,9 +454,14 @@ function connect(){
 }
 document.getElementById('password').addEventListener('keydown',e=>{if(e.key==='Enter')connect()});
 function logout(){
- if(!confirm('Voulez-vous quitter votre session ?'))return;
+ document.getElementById('logoutConfirm').style.display='flex';
+ document.getElementById('logoutCancel').focus();
+}
+function cancelLogout(){document.getElementById('logoutConfirm').style.display='none'}
+function confirmLogout(){
+ document.getElementById('logoutConfirm').style.display='none';
  currentUser=null;document.getElementById('application').classList.add('hidden');document.getElementById('loginScreen').classList.remove('hidden');
- document.getElementById('password').value='';refreshLoginUsers();
+ document.getElementById('password').value='';document.getElementById('loginError').textContent='';refreshLoginUsers();
  document.querySelectorAll('.menu').forEach(m=>m.style.display='none');document.getElementById('windows').innerHTML='';selected={};
  requestAnimationFrame(()=>document.getElementById('password').focus());
 }
