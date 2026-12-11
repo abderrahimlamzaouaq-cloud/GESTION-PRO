@@ -74,7 +74,7 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
   <div class="loginBody">
    <div class="loginIntro"><span class="loginSymbol" aria-hidden="true"><svg viewBox="0 0 48 48" width="30" height="30" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="13" width="38" height="28" rx="4" fill="#245780"/><path d="M17 13V9a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4" fill="none" stroke="#245780" stroke-width="3"/><path d="M5 23h38M21 22v5h6v-5" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg></span><span>Veuillez choisir un nom d'utilisateur et saisir<br>un mot de passe valide.</span></div>
    <label for="login">Nom :</label>
-   <input id="login" type="hidden" value="ADMIN"><div class="loginSelectWrap" id="loginSelectWrap"><button type="button" class="loginSelectButton" id="loginSelectButton" onclick="toggleLoginDropdown()" aria-haspopup="listbox" aria-expanded="false">Administrateur (ADMIN) ▾</button><div class="loginSelectMenu" id="loginSelectMenu" role="listbox"></div></div>
+   <select id="login" aria-hidden="true" tabindex="-1"><option value="ADMIN" selected>Administrateur (ADMIN)</option></select><div class="loginSelectWrap" id="loginSelectWrap"><button type="button" class="loginSelectButton" id="loginSelectButton" onclick="toggleLoginDropdown()" aria-haspopup="listbox" aria-expanded="false">Administrateur (ADMIN) ▾</button><div class="loginSelectMenu" id="loginSelectMenu" role="listbox"></div></div>
    <label for="password">Mot de passe :</label>
    <input id="password" type="password" autocomplete="current-password">
    <div class="loginActions">
@@ -495,16 +495,24 @@ function cancelLogin(){
  window.alert('Connexion annulée. Vous pouvez choisir un utilisateur.');
 }
 function connect(){
- if(!dossierIsOpen){alert('Veuillez d’abord ouvrir un dossier.');showDossierList();return}
- const user=document.getElementById('login').value.trim(),pass=document.getElementById('password').value;
- const found=database.Utilisateurs.find(u=>String(u.Login||'').toLowerCase()===user.toLowerCase()&&u['Mot de passe']===pass&&String(u.Actif||'').trim().toLowerCase()==='oui');
- if(!found){document.getElementById('loginError').textContent='Login, mot de passe incorrect ou utilisateur inactif.';return}
- currentUser=found;document.getElementById('currentUser').textContent='Utilisateur : '+found['Nom complet'];
- document.getElementById('loginScreen').classList.add('hidden');document.getElementById('application').classList.remove('hidden');
- document.getElementById('loginError').textContent='';
- const d=dossiers.find(x=>x.id===activeDossierId);
- document.getElementById('workspace').innerHTML='<h2>Bienvenue dans GESTION PRO</h2><p>Bonjour '+escapeHTML(found['Nom complet'])+', choisissez un module pour commencer.</p><p>Dossier actif : <strong>'+escapeHTML(d?d.name:'')+'</strong></p>';
- updateDossierLabel();refreshInterface();
+ const error=document.getElementById('loginError');
+ try{
+  if(!dossierIsOpen){error.textContent='Veuillez d’abord ouvrir un dossier.';return}
+  const user=String(document.getElementById('login')?.value||'').trim();
+  const pass=document.getElementById('password')?.value||'';
+  if(!user){error.textContent='Veuillez choisir un nom d’utilisateur.';return}
+  const found=database.Utilisateurs.find(u=>String(u.Login||'').trim().toLowerCase()===user.toLowerCase()&&String(u['Mot de passe']??'')===pass&&String(u.Actif??'Oui').trim().toLowerCase()==='oui');
+  if(!found){error.textContent='Login, mot de passe incorrect ou utilisateur inactif.';return}
+  currentUser=found;document.getElementById('currentUser').textContent='Utilisateur : '+found['Nom complet'];
+  document.getElementById('loginScreen').classList.add('hidden');document.getElementById('application').classList.remove('hidden');
+  error.textContent='';
+  const d=dossiers.find(x=>x.id===activeDossierId);
+  document.getElementById('workspace').innerHTML='<h2>Bienvenue dans GESTION PRO</h2><p>Bonjour '+escapeHTML(found['Nom complet'])+', choisissez un module pour commencer.</p><p>Dossier actif : <strong>'+escapeHTML(d?d.name:'')+'</strong></p>';
+  updateDossierLabel();refreshInterface();
+ }catch(err){
+  console.error('Erreur connexion GESTION PRO:',err);
+  error.textContent='Erreur de connexion : '+String(err?.message||err);
+ }
 }
 document.getElementById('password').addEventListener('keydown',e=>{if(e.key==='Enter')connect()});
 let appConfirmResolver=null;
