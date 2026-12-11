@@ -62,6 +62,7 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
 .dossierChoice.selected{background:#c8e1f6;border:2px solid #245780}
 .smallmuted{color:#607386;font-size:11px;margin-top:4px}
 .module-disabled{background:#bfc5cb!important;color:#777!important;border-color:#aaa!important;cursor:not-allowed!important;opacity:.65}
+#appNotice{position:fixed;top:18px;right:18px;z-index:10000;max-width:min(420px,calc(100vw - 36px));padding:12px 18px;background:#173c68;color:#fff;border:1px solid #7894ac;box-shadow:0 3px 12px #0005;border-radius:4px;font:14px Arial;pointer-events:none;display:none;white-space:pre-wrap}
 </style>
 </head>
 <body>
@@ -165,6 +166,24 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
 </div>
 
 <script>
+/* Messages non bloquants : ne pas voler le focus du champ actif dans Electron. */
+(function(){
+ let noticeTimer=null;
+ window.alert=function(message){
+  let notice=document.getElementById('appNotice');
+  if(!notice){
+   notice=document.createElement('div');
+   notice.id='appNotice';
+   notice.setAttribute('role','status');
+   notice.setAttribute('aria-live','polite');
+   document.body.appendChild(notice);
+  }
+  notice.textContent=String(message??'');
+  notice.style.display='block';
+  if(noticeTimer)clearTimeout(noticeTimer);
+  noticeTimer=setTimeout(()=>{notice.style.display='none'},5000);
+ };
+})();
 const STORAGE_KEY='GESTION_PRO_DATABASE_V3';
 const DOSSIERS_KEY='GESTION_PRO_DOSSIERS_V1';
 const ACTIVE_DOSSIER_KEY='GESTION_PRO_ACTIVE_DOSSIER';
