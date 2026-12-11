@@ -3,17 +3,6 @@ const { app, BrowserWindow, Menu, ipcMain, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs/promises');
 
-// Redonner le focus à la fenêtre Electron après une validation ou une boîte de dialogue.
-ipcMain.handle('app:focus-window', (event) => {
-  const win = BrowserWindow.fromWebContents(event.sender);
-  if (win) {
-    if (win.isMinimized()) win.restore();
-    win.show();
-    win.focus();
-  }
-  return true;
-});
-
 function createWindow() {
   const win = new BrowserWindow({
     width: 1280,
