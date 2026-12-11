@@ -31,6 +31,11 @@ function createWindow() {
     }
   });
 
+  // Assurer que le contenu Electron reçoit le focus clavier lorsque la fenêtre revient au premier plan.
+  win.on('focus', () => {
+    if (!win.webContents.isDestroyed()) win.webContents.focus();
+  });
+
   win.loadFile(path.join(__dirname, 'index.html'));
 }
 
