@@ -414,29 +414,38 @@ function showDossierList(){
 function refreshLoginUsers(){
  const select=document.getElementById('login');
  if(!select)return;
- const previous=select.value;
- if(!database||!Array.isArray(database.Utilisateurs))database.Utilisateurs=[];
- let admin=database.Utilisateurs.find(u=>String(u.Login||'').trim().toUpperCase()==='ADMIN');
- if(!admin){
-  admin={'Code utilisateur':'U001','Nom complet':'Administrateur','Login':'ADMIN','Mot de passe':'1234','Fonction':'Administrateur','Actif':'Oui'};
-  database.Utilisateurs.unshift(admin);
- }else{
-  admin.Actif='Oui';
+ const previous=String(select.value||'');
+ try{
+  if(!database||typeof database!=='object')database={};
+  if(!Array.isArray(database.Utilisateurs))database.Utilisateurs=[];
+  database.Utilisateurs=database.Utilisateurs.filter(u=>u&&typeof u==='object');
+  let admin=database.Utilisateurs.find(u=>String(u.Login||'').trim().toUpperCase()==='ADMIN');
+  if(!admin){
+   admin={'Code utilisateur':'U001','Nom complet':'Administrateur','Login':'ADMIN','Mot de passe':'1234','Fonction':'Administrateur','Actif':'Oui'};
+   database.Utilisateurs.unshift(admin);
+  }else{
+   admin.Login='ADMIN';
+   admin.Actif='Oui';
+  }
+  select.options.length=0;
+  select.add(new Option('-- Choisir un utilisateur --',''));
+  database.Utilisateurs.forEach(u=>{
+   const login=String(u.Login||'').trim();
+   if(!login)return;
+   const active=String(u.Actif??'Oui').trim().toLowerCase();
+   const inactive=['non','no','0','false','inactif','désactivé','desactive'].includes(active);
+   const label=String(u['Nom complet']||login).trim()+' ('+login+')'+(inactive?' - Inactif':'');
+   select.add(new Option(label,login));
+  });
+  if([...select.options].some(o=>o.value===previous))select.value=previous;
+  else select.value='ADMIN';
+  if(select.options.length<2)select.add(new Option('Administrateur (ADMIN)','ADMIN'));
+ }catch(err){
+  console.error('Erreur liste utilisateurs:',err);
+  select.innerHTML='';
+  select.add(new Option('-- Choisir un utilisateur --',''));
+  select.add(new Option('Administrateur (ADMIN)','ADMIN'));
  }
- select.innerHTML='<option value="">-- Choisir un utilisateur --</option>';
- database.Utilisateurs.forEach(u=>{
-  const login=String(u.Login||'').trim();
-  if(!login)return;
-  const active=String(u.Actif??'Oui').trim().toLowerCase();
-  if(['non','no','0','false','inactif','désactivé','desactive'].includes(active))return;
-  const op=document.createElement('option');
-  op.value=login;
-  op.textContent=(String(u['Nom complet']||login).trim())+' ('+login+')';
-  select.appendChild(op);
- });
- if([...select.options].some(o=>o.value===previous))select.value=previous;
- else if([...select.options].some(o=>o.value===admin.Login))select.value=admin.Login;
- else if(select.options.length>1)select.selectedIndex=1;
 }
 function isAdmin(){return currentUser&&String(currentUser.Login).toUpperCase()==='ADMIN'}
 function canAccess(module){
@@ -722,7 +731,7 @@ function exportCSV(name){
 }
 
 /* Initialisation */
-refreshLoginUsers();updateDossierLabel();refreshDossierCompanies();
+refreshLoginUsers();window.addEventListener('load',refreshLoginUsers);updateDossierLabel();refreshDossierCompanies();
 </script>
 </body>
 </html>
