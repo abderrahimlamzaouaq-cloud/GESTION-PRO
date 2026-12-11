@@ -2,6 +2,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('gestionPro', {
+  focusWindow: () => ipcRenderer.invoke('app:focus-window'),
   chooseDossierPath: () =>
     ipcRenderer.invoke('dossier:choose-path'),
 
