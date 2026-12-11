@@ -426,6 +426,8 @@ function logout(){
  currentUser=null;document.getElementById('application').classList.add('hidden');document.getElementById('loginScreen').classList.remove('hidden');
  document.getElementById('password').value='';refreshLoginUsers();
  document.querySelectorAll('.menu').forEach(m=>m.style.display='none');document.getElementById('windows').innerHTML='';selected={};
+ window.gestionPro?.focusWindow?.();
+ setTimeout(()=>document.getElementById('password').focus(),150);
 }
 
 /* Menus */
