@@ -3,6 +3,9 @@ name: Build GESTION PRO Windows
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
 
 jobs:
   build:
