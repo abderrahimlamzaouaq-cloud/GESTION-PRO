@@ -518,12 +518,10 @@ function showForm(name,record){
   input.id='field_'+i;input.value=record[field[0]]??'';area.appendChild(input);
  });
  document.getElementById('modal').style.display='flex';
- // Restaurer le focus de la fenêtre Windows puis placer le curseur dans le premier champ.
- window.gestionPro?.focusWindow?.();
+ // Placer directement le curseur dans le premier champ.
  setTimeout(()=>{const first=document.querySelector('#formFields input:not([readonly]),#formFields select');if(first){first.focus();if(first.select)first.select()}},120);
 }
 function refocusFormField(id){
- window.gestionPro?.focusWindow?.();
  setTimeout(()=>{const field=document.getElementById(id);if(field){field.focus();if(field.select)field.select()}},120);
 }
 function closeModal(){document.getElementById('modal').style.display='none'}
