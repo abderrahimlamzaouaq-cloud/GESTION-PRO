@@ -17,7 +17,7 @@ nav button:disabled{background:#bfc5cb!important;color:#777!important;border-col
 .menu{display:none;position:absolute;z-index:1000;background:#edf2f7;border:1px solid #71869a;box-shadow:2px 3px 8px #777;min-width:210px}
 .menu button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #ccd5de}
 #workspace{padding:22px;position:relative;z-index:1}
-.company-title{text-align:center;margin:38px 0 14px;font-size:30px;font-weight:bold;color:#183d65;letter-spacing:1px;text-transform:uppercase}.workspace-welcome{text-align:center;color:#52677b;font-size:15px}
+.company-title{text-align:center;margin:38px 0 8px;font-size:30px;font-weight:bold;color:#183d65;letter-spacing:1px;text-transform:uppercase}.workspace-license-number{text-align:center;margin:0 0 18px;color:#52677b;font-size:14px;font-weight:bold}.workspace-welcome{text-align:center;color:#52677b;font-size:15px}
 .window{position:absolute;top:155px;left:65px;width:850px;height:440px;min-width:520px;min-height:300px;background:rgba(237,242,247,.97);border:2px solid #55728d;box-shadow:3px 4px 12px #687989;resize:both;overflow:hidden;display:flex;flex-direction:column;z-index:10}
 .titlebar{background:linear-gradient(#3975a8,#19466f);color:white;padding:9px;font-weight:bold;cursor:move;display:flex;justify-content:space-between}
 .titlebar button{background:#dce8f1;border:1px solid #7894ac;cursor:pointer}.window-controls{display:flex;gap:5px;align-items:center;margin-left:auto}.window-controls .window-control{width:30px;height:25px;padding:0;border:0;border-radius:2px;background:transparent;color:inherit;font-size:18px;line-height:1;cursor:pointer}.window-controls .window-control:hover{background:#ffffff33}.window-controls .window-close:hover{background:#d93025;color:#fff}
@@ -522,12 +522,13 @@ function cancelLogin(){
  window.alert('Connexion annulée. Vous pouvez choisir un utilisateur.');
 }
 function getActiveCompanyName(){
- const company=(database.Société||[]).find(s=>String(s['Raison sociale']||'').trim());
- return String(company?.['Raison sociale']||'GESTION PRO').trim();
+ return String(currentLicenseInfo?.company_name||'GESTION PRO').trim();
 }
 function refreshWorkspaceCompanyTitle(){
  const title=document.getElementById('workspaceCompanyTitle');
+ const number=document.getElementById('workspaceLicenseNumber');
  if(title)title.textContent=getActiveCompanyName();
+ if(number)number.textContent=currentLicenseInfo?.license_number?'Licence : '+currentLicenseInfo.license_number:'';
 }
 function connect(){
  const error=document.getElementById('loginError');
@@ -542,7 +543,7 @@ function connect(){
   document.getElementById('loginScreen').classList.add('hidden');document.getElementById('application').classList.remove('hidden');
   error.textContent='';
   const d=dossiers.find(x=>x.id===activeDossierId);
-  document.getElementById('workspace').innerHTML='<h2 id="workspaceCompanyTitle" class="company-title">'+escapeHTML(getActiveCompanyName())+'</h2><p class="workspace-welcome">Bonjour '+escapeHTML(found['Nom complet'])+', choisissez un module pour commencer.</p><p style="text-align:center">Dossier actif : <strong>'+escapeHTML(d?d.name:'')+'</strong></p>';
+  document.getElementById('workspace').innerHTML='<h2 id="workspaceCompanyTitle" class="company-title">'+escapeHTML(getActiveCompanyName())+'</h2><p id="workspaceLicenseNumber" class="workspace-license-number">'+(currentLicenseInfo?.license_number?'Licence : '+escapeHTML(currentLicenseInfo.license_number):'')+'</p><p class="workspace-welcome">Bonjour '+escapeHTML(found['Nom complet'])+', choisissez un module pour commencer.</p><p style="text-align:center">Dossier actif : <strong>'+escapeHTML(d?d.name:'')+'</strong></p>';
   updateDossierLabel();refreshInterface();
  }catch(err){
   console.error('Erreur connexion GESTION PRO:',err);
@@ -751,12 +752,12 @@ async function refreshLicenseState(){
 function isLicenseActivated(){return licenseActivated}
 function articleDemoLimitReached(){return !isLicenseActivated()&&(database.Articles||[]).length>=DEMO_ARTICLE_LIMIT}
 function updateLicenseStatus(){
- const el=document.getElementById('licenseStatus');if(!el)return;
- if(licenseActivated){
-  el.textContent='Licence activée : '+(currentLicenseInfo?.company_name||'version complète')+'.';
- }else{
-  el.textContent='Version DEMO : '+(database.Articles||[]).length+' / '+DEMO_ARTICLE_LIMIT+' articles créés.';
+ const el=document.getElementById('licenseStatus');
+ if(el){
+  if(licenseActivated)el.textContent='Licence activée : '+(currentLicenseInfo?.company_name||'version complète')+'.';
+  else el.textContent='Version DEMO : '+(database.Articles||[]).length+' / '+DEMO_ARTICLE_LIMIT+' articles créés.';
  }
+ refreshWorkspaceCompanyTitle();
 }
 function openLicense(){
  document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
