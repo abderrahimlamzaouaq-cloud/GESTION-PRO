@@ -555,11 +555,18 @@ function openModule(name){
  document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
  if(!dossierIsOpen){alert('Veuillez ouvrir un dossier avant d’utiliser les modules.');showDossierList();return}
  if(!canAccess(name)){alert('Accès refusé : vous ne possédez pas la permission Consulter pour '+name+'.');return}
- if(name==='Vente'){openDevisList();return}
+ if(name==='Vente'){openVenteMenu();return}
  if(!definitions[name]){alert('Module '+name+' : en préparation.');return}
  const id='win_'+key(name);
  if(document.getElementById(id)){const w=document.getElementById(id);w.style.display='flex';w.style.zIndex=++zCounter;return}
  createWindow(name,id);
+}
+function openVenteMenu(){
+ let w=document.getElementById('win_Vente_Menu');
+ if(w){w.style.display='flex';w.style.zIndex=++zCounter;return}
+ w=document.createElement('div');w.className='window';w.id='win_Vente_Menu';w.style.width='420px';w.style.height='250px';w.style.left='180px';w.style.top='170px';w.style.zIndex=++zCounter;
+ w.innerHTML='<div class="titlebar"><span>VENTE - DOCUMENTS</span><button onclick="closeWindow(\'win_Vente_Menu\')">✕</button></div><div class="toolbar"><span>Choisissez un document :</span></div><div class="tablearea"><table><thead><tr><th>Document</th><th>État</th></tr></thead><tbody><tr style="cursor:pointer" onclick="closeWindow(\'win_Vente_Menu\');openDevisList()"><td>Devis</td><td>Disponible</td></tr></tbody></table></div><div class="status">Sélectionnez Devis pour afficher la liste des devis.</div>';
+ document.getElementById('windows').appendChild(w);makeDraggable(w);w.addEventListener('mousedown',()=>w.style.zIndex=++zCounter);
 }
 function devisRows(){if(!Array.isArray(database.Devis))database.Devis=[];return database.Devis}
 function devisNext(){return devisRows().reduce((m,d)=>Math.max(m,Number(d.number)||0),0)+1}
@@ -590,13 +597,38 @@ function showDevisEditor(d){
 }
 function closeDevisEditor(){document.getElementById('devisEditor')?.remove()}
 function devisClientChanged(){const x=database.Clients.find(c=>String(c['Code client'])===document.getElementById('dvClient').value);if(x){document.getElementById('dvClientName').value=x['Nom client']||'';document.getElementById('dvContact').value=x.Téléphone||''}}
-function renderDevisLines(){const b=document.getElementById('devisLinesBody');if(!b)return;b.innerHTML='';devisLines.forEach((l,i)=>{const tr=document.createElement('tr');[['code','text'],['label','text'],['qty','number'],['coeff','number'],['unit','text'],['price','number'],['discount','number']].forEach(([k,t])=>{const td=document.createElement('td'),x=document.createElement('input');x.type=t;x.value=l[k]??'';if(t==='number')x.step='any';x.oninput=()=>{l[k]=t==='number'?(Number(x.value)||0):x.value;calculateDevisTotals()};td.appendChild(x);tr.appendChild(td)});const total=document.createElement('td');total.className='dvLineTotal';total.textContent=devisFmt(l.qty*l.coeff*l.price*(1-l.discount/100));tr.appendChild(total);const td=document.createElement('td'),btn=document.createElement('button');btn.textContent='×';btn.onclick=()=>{devisLines.splice(i,1);if(!devisLines.length)devisLines.push(emptyDevisLine());renderDevisLines();calculateDevisTotals()};td.appendChild(btn);tr.appendChild(td);b.appendChild(tr)})}
+function renderDevisLines(){
+ const b=document.getElementById('devisLinesBody');if(!b)return;b.innerHTML='';
+ devisLines.forEach((l,i)=>{
+  const tr=document.createElement('tr');
+  const codeCell=document.createElement('td'),codeInput=document.createElement('input');codeInput.type='text';codeInput.value=l.code||'';codeInput.placeholder='Code';codeInput.oninput=()=>{l.code=codeInput.value};codeCell.appendChild(codeInput);
+  const articleSelect=document.createElement('select');articleSelect.style.width='100%';articleSelect.style.maxWidth='150px';
+  const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Choisir article';articleSelect.appendChild(placeholder);
+  (database.Articles||[]).forEach(article=>{const code=String(article['Code article']||'');if(!code)return;const op=document.createElement('option');op.value=code;op.textContent=code+' - '+String(article['Désignation']||'');articleSelect.appendChild(op)});
+  articleSelect.value=String(l.code||'');
+  articleSelect.onchange=()=>{const article=(database.Articles||[]).find(x=>String(x['Code article']||'')===articleSelect.value);if(!article)return;l.code=String(article['Code article']||'');l.label=String(article['Désignation']||'');l.unit=String(article['Unité']||'U');l.price=Number(article['Prix vente'])||0;renderDevisLines();calculateDevisTotals()};
+  codeCell.appendChild(articleSelect);tr.appendChild(codeCell);
+  [['label','text'],['qty','number'],['coeff','number'],['unit','text'],['price','number'],['discount','number']].forEach(([k,t])=>{
+   const td=document.createElement('td'),x=document.createElement('input');x.type=t;x.value=l[k]??'';if(t==='number')x.step='any';
+   x.oninput=()=>{l[k]=t==='number'?(Number(x.value)||0):x.value;calculateDevisTotals()};td.appendChild(x);tr.appendChild(td)
+  });
+  const total=document.createElement('td');total.className='dvLineTotal';total.textContent=devisFmt(l.qty*l.coeff*l.price*(1-l.discount/100));tr.appendChild(total);
+  const td=document.createElement('td'),btn=document.createElement('button');btn.textContent='×';btn.onclick=()=>{devisLines.splice(i,1);if(!devisLines.length)devisLines.push(emptyDevisLine());renderDevisLines();calculateDevisTotals()};td.appendChild(btn);tr.appendChild(td);b.appendChild(tr)
+ })
+}
 function addDevisLine(){devisLines.push(emptyDevisLine());renderDevisLines()}
 function removeDevisLine(){if(devisLines.length>1)devisLines.pop();renderDevisLines();calculateDevisTotals()}
 function calculateDevisTotals(){let ttc=0;devisLines.forEach(l=>ttc+=(Number(l.qty)||0)*(Number(l.coeff)||0)*(Number(l.price)||0)*(1-(Number(l.discount)||0)/100));const ht=ttc/1.2,rate=Math.max(0,Math.min(100,Number(document.getElementById('dvDiscountRate')?.value)||0)),rem=ht*rate/100,net=ht-rem,tva=net*.2;const put=(id,n)=>{const e=document.getElementById(id);if(e)e.value=devisFmt(n)};put('dvGrossHT',ht);put('dvDiscountAmount',rem);put('dvTotalHT',net);put('dvVAT',tva);put('dvTotalTTC',net+tva);document.querySelectorAll('.dvLineTotal').forEach((e,i)=>{const l=devisLines[i];e.textContent=devisFmt((Number(l.qty)||0)*(Number(l.coeff)||0)*(Number(l.price)||0)*(1-(Number(l.discount)||0)/100))})}
 function collectDevis(){const number=Number(document.getElementById('dvNumber').value),clientCode=document.getElementById('dvClient').value;if(!number){alert('Veuillez saisir le numéro du devis.');return null}if(!clientCode){alert('Veuillez choisir un client.');return null}const val=id=>document.getElementById(id).value;return {number,date:val('dvDate'),type:val('dvType'),attention:val('dvAttention'),commercial:val('dvCommercial'),clientCode,clientName:val('dvClientName'),contact:val('dvContact'),affaire:val('dvAffaire'),observation:val('dvObservation'),discountRate:Number(val('dvDiscountRate'))||0,discountAmount:Number(val('dvDiscountAmount'))||0,totalHT:Number(val('dvTotalHT'))||0,vat:Number(val('dvVAT'))||0,totalTTC:Number(val('dvTotalTTC'))||0,status:'En cours',lines:devisLines.map(x=>({...x}))}}
 function saveDevis(){const action=devisEditing===null?'Ajouter':'Modifier';if(!canAction('Vente',action)){alert('Action non autorisée.');return}const d=collectDevis();if(!d)return;const dup=devisRows().findIndex((x,i)=>Number(x.number)===d.number&&i!==devisEditing);if(dup>=0){alert('Ce numéro de devis existe déjà.');return}if(devisEditing===null){devisRows().push(d);devisSelected=devisRows().length-1}else{devisRows()[devisEditing]={...devisRows()[devisEditing],...d};devisSelected=devisEditing}persist();closeDevisEditor();renderDevisList()}
-function applyDevisStatus(status){if(devisEditing===null){alert('Enregistrez le devis avant de le valider.');return}const d=collectDevis();if(!d)return;d.status=status;devisRows()[devisEditing]={...devisRows()[devisEditing],...d};persist();renderDevisList();alert('Statut : '+status)}
+async function applyDevisStatus(status){
+ if(devisEditing===null){alert('Enregistrez le devis avant de le valider.');return}
+ if(!canAction('Vente','Modifier')){alert('Action Modifier non autorisée.');return}
+ const d=collectDevis();if(!d)return;
+ if(status==='Validé'&&!await askConfirm('Confirmer la validation du devis N° '+d.number+' ?'))return;
+ d.status=status;devisRows()[devisEditing]={...devisRows()[devisEditing],...d};persist();renderDevisList();
+ alert(status==='Validé'?'Le devis N° '+d.number+' est validé.':'Le devis N° '+d.number+' est dévalidé.');
+}
 function validateDevis(){applyDevisStatus('Validé')}
 function unvalidateDevis(){applyDevisStatus('En cours')}
 async function deleteSelectedDevis(){if(!canAction('Vente','Supprimer')){alert('Action Supprimer non autorisée.');return}if(devisSelected<0){alert('Sélectionnez un devis.');return}if(!await askConfirm('Supprimer le devis N° '+devisRows()[devisSelected].number+' ?'))return;devisRows().splice(devisSelected,1);devisSelected=-1;persist();renderDevisList()}
