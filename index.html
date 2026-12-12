@@ -526,9 +526,7 @@ function getActiveCompanyName(){
 }
 function refreshWorkspaceCompanyTitle(){
  const title=document.getElementById('workspaceCompanyTitle');
- const number=document.getElementById('workspaceLicenseNumber');
  if(title)title.textContent=getActiveCompanyName();
- if(number)number.textContent=currentLicenseInfo?.license_number?'Licence : '+currentLicenseInfo.license_number:'';
 }
 function connect(){
  const error=document.getElementById('loginError');
@@ -543,7 +541,7 @@ function connect(){
   document.getElementById('loginScreen').classList.add('hidden');document.getElementById('application').classList.remove('hidden');
   error.textContent='';
   const d=dossiers.find(x=>x.id===activeDossierId);
-  document.getElementById('workspace').innerHTML='<h2 id="workspaceCompanyTitle" class="company-title">'+escapeHTML(getActiveCompanyName())+'</h2><p id="workspaceLicenseNumber" class="workspace-license-number">'+(currentLicenseInfo?.license_number?'Licence : '+escapeHTML(currentLicenseInfo.license_number):'')+'</p><p class="workspace-welcome">Bonjour '+escapeHTML(found['Nom complet'])+', choisissez un module pour commencer.</p><p style="text-align:center">Dossier actif : <strong>'+escapeHTML(d?d.name:'')+'</strong></p>';
+  document.getElementById('workspace').innerHTML='<h2 id="workspaceCompanyTitle" class="company-title">'+escapeHTML(getActiveCompanyName())+'</h2><p class="workspace-welcome">Bonjour '+escapeHTML(found['Nom complet'])+', choisissez un module pour commencer.</p><p style="text-align:center">Dossier actif : <strong>'+escapeHTML(d?d.name:'')+'</strong></p>';
   updateDossierLabel();refreshInterface();
  }catch(err){
   console.error('Erreur connexion GESTION PRO:',err);
