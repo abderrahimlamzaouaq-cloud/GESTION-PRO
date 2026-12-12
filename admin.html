@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GESTION PRO — Administration des licences</title>
+<style>
+:root{font-family:Arial,sans-serif;color:#172536;background:#edf2f7}*{box-sizing:border-box}body{margin:0}header{background:linear-gradient(120deg,#183d65,#3975a8);color:#fff;padding:20px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header h1{font-size:22px;margin:0}header p{margin:5px 0 0;color:#dbe9f5}.wrap{max-width:1100px;margin:24px auto;padding:0 16px}.panel{background:#fff;border:1px solid #c7d3df;border-radius:10px;padding:20px;margin-bottom:18px;box-shadow:0 3px 12px #17324a0c}.panel h2{font-size:18px;margin:0 0 16px}.login{max-width:420px;margin:9vh auto}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.field label{display:block;font-size:13px;font-weight:bold;margin:0 0 6px}.field input{width:100%;padding:10px;border:1px solid #aab9c8;border-radius:6px;font-size:14px}.btn{border:0;border-radius:6px;background:#245780;color:white;padding:10px 15px;cursor:pointer;font-weight:bold}.btn:hover{background:#183d65}.btn.secondary{background:#e2eaf1;color:#173c5e;border:1px solid #b7c5d2}.btn.danger{background:#a83232}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.muted{color:#64788a;font-size:13px}.message{padding:10px 12px;border-radius:6px;margin:12px 0;white-space:pre-wrap}.error{background:#fff0ef;color:#9b2520}.success{background:#eaf7ee;color:#176534}.hidden{display:none!important}.toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.toolbar input{padding:9px;border:1px solid #aab9c8;border-radius:6px;min-width:240px}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:10px;border-bottom:1px solid #e1e7ed;text-align:left;vertical-align:middle}th{background:#f3f6f9;color:#42586b}td .btn{padding:6px 9px;font-size:12px}.status{font-weight:bold}.active{color:#18733b}.suspended{color:#a83232}.expired{color:#9a6412}.table-scroll{overflow-x:auto}.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}@media(max-width:700px){.grid{grid-template-columns:1fr}header{padding:16px}.panel{padding:15px}th,td{padding:8px}}
+</style>
+</head>
+<body>
+<header><div><h1>GESTION PRO</h1><p>Administration des licences</p></div><button id="logout" class="btn secondary hidden">Déconnexion</button></header>
+<main class="wrap">
+<section id="loginPanel" class="panel login">
+<h2>Connexion administrateur</h2>
+<p class="muted">Connectez-vous avec le compte administrateur Supabase autorisé.</p>
+<form id="loginForm">
+<div class="field"><label for="email">Adresse e-mail</label><input id="email" type="email" autocomplete="username" required></div>
+<div class="field" style="margin-top:12px"><label for="password">Mot de passe</label><input id="password" type="password" autocomplete="current-password" required></div>
+<div class="actions"><button class="btn" type="submit">Se connecter</button></div>
+</form><div id="loginMessage"></div>
+</section>
+<section id="dashboard" class="hidden">
+<div class="panel">
+<h2>Créer une licence</h2>
+<form id="createForm">
+<div class="grid">
+<div class="field"><label for="company">Nom de la société</label><input id="company" maxlength="150" required placeholder="Ex. Société ABC"></div>
+<div class="field"><label for="devices">Nombre d'appareils autorisés</label><input id="devices" type="number" min="1" max="100" value="1" required></div>
+<div class="field"><label for="days">Durée (jours)</label><input id="days" type="number" min="1" max="3650" value="365" required></div>
+</div>
+<div class="actions"><button class="btn" type="submit">Créer la licence</button></div>
+</form>
+<div id="createMessage"></div>
+</div>
+<div class="panel">
+<div class="toolbar"><h2 style="margin:0">Licences enregistrées</h2><div class="actions" style="margin:0"><input id="search" type="search" placeholder="Rechercher société ou numéro"><button id="refresh" class="btn secondary" type="button">Actualiser</button></div></div>
+<div id="listMessage"></div>
+<div class="table-scroll"><table><thead><tr><th>Société</th><th>N° licence</th><th>Expiration</th><th>Appareils</th><th>Statut</th><th>Action</th></tr></thead><tbody id="licenseRows"><tr><td colspan="6">Chargement…</td></tr></tbody></table></div>
+</div>
+</section>
+</main>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+const SUPABASE_URL = "https://ihyvzuakoeouieilxwxc.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_aPp-4aJIhsqRapjCrQWIvg_YMLejQiF";
+const FUNCTION_URL = SUPABASE_URL + "/functions/v1/rapid-action";
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let licenses = [];
+
+const $ = (id) => document.getElementById(id);
+function showMessage(id, text, kind = "error") {
+  const el = $(id);
+  el.className = "message " + kind;
+  el.textContent = text;
+}
+function clearMessage(id) {
+  $(id).className = "";
+  $(id).textContent = "";
+}
+async function callFunction(action, payload = {}) {
+  const { data: { session } } = await supabase.auth.getSession();
+  const headers = { "Content-Type": "application/json", "apikey": SUPABASE_PUBLISHABLE_KEY };
+  if (session?.access_token) headers.Authorization = "Bearer " + session.access_token;
+  const response = await fetch(FUNCTION_URL, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ action, ...payload })
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || result.error) throw new Error(result.error || ("HTTP " + response.status));
+  return result;
+}
+function showDashboard() {
+  $("loginPanel").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+  $("logout").classList.remove("hidden");
+  loadLicenses();
+}
+function showLogin() {
+  $("loginPanel").classList.remove("hidden");
+  $("dashboard").classList.add("hidden");
+  $("logout").classList.add("hidden");
+}
+$("loginForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  clearMessage("loginMessage");
+  const button = event.submitter;
+  button.disabled = true;
+  try {
+    const { error } = await supabase.auth.signInWithPassword({
+      email: $("email").value.trim(),
+      password: $("password").value
+    });
+    if (error) throw error;
+    showDashboard();
+  } catch (error) {
+    showMessage("loginMessage", error.message || "Échec de connexion.");
+  } finally {
+    button.disabled = false;
+  }
+});
+$("logout").addEventListener("click", async () => {
+  await supabase.auth.signOut();
+  showLogin();
+});
+$("createForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  clearMessage("createMessage");
+  const button = event.submitter;
+  button.disabled = true;
+  try {
+    const result = await callFunction("create_license", {
+      company_name: $("company").value.trim(),
+      max_devices: Number($("devices").value),
+      validity_days: Number($("days").value)
+    });
+    showMessage("createMessage",
+      "Licence créée.\nSociété : " + result.company_name +
+      "\nNuméro : " + result.license_number +
+      "\nCode d'activation : " + result.activation_code +
+      "\nExpiration : " + new Date(result.expires_at).toLocaleDateString("fr-FR") +
+      "\n\nCopiez et conservez le code d'activation : il ne sera plus affiché.",
+      "success");
+    $("createForm").reset();
+    $("devices").value = 1;
+    $("days").value = 365;
+    await loadLicenses();
+  } catch (error) {
+    showMessage("createMessage", error.message || "Impossible de créer la licence.");
+  } finally {
+    button.disabled = false;
+  }
+});
+function formatDate(value) {
+  return value ? new Date(value).toLocaleDateString("fr-FR") : "—";
+}
+function renderLicenses() {
+  const term = $("search").value.trim().toLowerCase();
+  const rows = licenses.filter(item => {
+    const company = item.gp_companies?.company_name || "";
+    return company.toLowerCase().includes(term) || String(item.license_number || "").toLowerCase().includes(term);
+  });
+  const tbody = $("licenseRows");
+  tbody.replaceChildren();
+  if (!rows.length) {
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.colSpan = 6;
+    td.textContent = licenses.length ? "Aucun résultat." : "Aucune licence enregistrée.";
+    tr.append(td); tbody.append(tr); return;
+  }
+  for (const item of rows) {
+    const tr = document.createElement("tr");
+    const values = [
+      item.gp_companies?.company_name || "—",
+      item.license_number || "—",
+      formatDate(item.expires_at),
+      String(item.max_devices ?? "—"),
+      item.status || "—"
+    ];
+    for (let i = 0; i < values.length; i++) {
+      const td = document.createElement("td");
+      td.textContent = values[i];
+      if (i === 4) td.className = "status " + values[i];
+      tr.append(td);
+    }
+    const actionCell = document.createElement("td");
+    const button = document.createElement("button");
+    button.className = "btn " + (item.status === "active" ? "danger" : "secondary");
+    button.textContent = item.status === "active" ? "Suspendre" : "Réactiver";
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      try {
+        const nextStatus = item.status === "active" ? "suspended" : "active";
+        await callFunction("set_status", { license_id: item.id, status: nextStatus });
+        await loadLicenses();
+      } catch (error) {
+        showMessage("listMessage", error.message || "Impossible de modifier le statut.");
+      } finally {
+        button.disabled = false;
+      }
+    });
+    actionCell.append(button); tr.append(actionCell); tbody.append(tr);
+  }
+}
+async function loadLicenses() {
+  clearMessage("listMessage");
+  $("licenseRows").innerHTML = '<tr><td colspan="6">Chargement…</td></tr>';
+  try {
+    const result = await callFunction("list_licenses");
+    licenses = result.licenses || [];
+    renderLicenses();
+  } catch (error) {
+    licenses = [];
+    $("licenseRows").innerHTML = '<tr><td colspan="6">Impossible de charger les licences.</td></tr>';
+    showMessage("listMessage", error.message || "Erreur de chargement.");
+  }
+}
+$("refresh").addEventListener("click", loadLicenses);
+$("search").addEventListener("input", renderLicenses);
+
+const { data: { session } } = await supabase.auth.getSession();
+if (session) showDashboard(); else showLogin();
+</script>
+</body>
+</html>
