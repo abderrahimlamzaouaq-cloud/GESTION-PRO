@@ -97,7 +97,7 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
  <nav>
   <button onclick="toggleMenu('dossierMenu')">Dossier ▾</button>
   <button id="paramButton" onclick="toggleMenu('paramMenu')">Paramètre ▾</button>
-  <button data-module="Vente" onclick="openModule('Vente')">Vente</button>
+  <button onclick="toggleMenu('venteMenu')">Vente ▾</button>
   <button data-module="Achat" onclick="openModule('Achat')">Achat</button>
   <button data-module="Stock" onclick="openModule('Stock')">Stock</button>
   <button data-module="Consultation" onclick="openModule('Consultation')">Consultation</button>
@@ -124,7 +124,9 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
   <button data-module="Sous-famille" onclick="openModule('Sous-famille')">Sous-famille</button>
   <button data-module="Dépôt" onclick="openModule('Dépôt')">Dépôt</button>
   <button data-module="Articles" onclick="openModule('Articles')">Articles</button>
+  <button data-module="TVA" onclick="openModule('TVA')">TVA</button>
  </div>
+ <div class="menu" id="venteMenu" style="left:190px;top:105px"><button data-module="Vente" onclick="openDevisList();document.querySelectorAll('.menu').forEach(m=>m.style.display='none')">Devis</button></div>
  <div class="menu" id="optionMenu" style="left:530px;top:105px">
   <button onclick="alert('Configuration en préparation')">Configuration</button>
   <button onclick="alert('Aide GESTION PRO')">Aide</button>
@@ -195,7 +197,7 @@ const STORAGE_KEY='GESTION_PRO_DATABASE_V3';
 const DOSSIERS_KEY='GESTION_PRO_DOSSIERS_V1';
 const ACTIVE_DOSSIER_KEY='GESTION_PRO_ACTIVE_DOSSIER';
 
-const modulesPermissions=['Société','Utilisateurs','Droits d’accès','Clients','Fournisseurs','Commercial','Famille','Sous-famille','Dépôt','Articles','Vente','Achat','Stock','Consultation'];
+const modulesPermissions=['Société','Utilisateurs','Droits d’accès','Clients','Fournisseurs','Commercial','Famille','Sous-famille','Dépôt','Articles','TVA','Vente','Achat','Stock','Consultation'];
 
 const definitions={
 'Société':[['Code','text'],['Raison sociale','text'],['Adresse','text'],['Ville','text'],['Téléphone','text'],['Email','email'],['Identifiant fiscal','text'],['ICE','text']],
@@ -207,11 +209,13 @@ const definitions={
 'Famille':[['Code famille','text'],['Désignation','text'],['Description','text']],
 'Sous-famille':[['Code sous-famille','text'],['Désignation','text'],['Famille','text'],['Description','text']],
 'Dépôt':[['Code dépôt','text'],['Désignation','text'],['Adresse','text'],['Ville','text'],['Responsable','text']],
-'Articles':[['Code article','text'],['Désignation','text'],['Famille','text'],['Sous-famille','text'],['Unité','text'],['Prix achat','number'],['Prix vente','number'],['Stock minimum','number'],['Code-barres','text']]
+'Articles':[['Code article','text'],['Désignation','text'],['Famille','text'],['Sous-famille','text'],['Unité','text'],['Prix achat','number'],['Prix vente','number'],['Stock minimum','number'],['Code-barres','text']],
+'TVA':[['Code TVA','text'],['Désignation','text'],['Taux (%)','number'],['Actif','select',['Oui','Non']]]
 };
 
 function defaultDatabase(){
  const d={};Object.keys(definitions).forEach(m=>d[m]=[]);
+ d.TVA.push({'Code TVA':'TVA20','Désignation':'TVA 20%','Taux (%)':'20','Actif':'Oui'});
  d.Clients.push({'Code client':'C001','Nom client':'AU COMPTANT','Adresse':'','Ville':'Casablanca','Téléphone':'','Email':'','ICE':'','Plafond crédit':'0','Solde initial':'0'});
  d.Utilisateurs.push({'Code utilisateur':'U001','Nom complet':'Administrateur','Login':'ADMIN','Mot de passe':'1234','Fonction':'Administrateur','Actif':'Oui'});
  return d;
@@ -237,6 +241,7 @@ function loadDatabase(){
  let parsed;try{const saved=localStorage.getItem(dossierStorageKey(activeDossierId));parsed=saved?JSON.parse(saved):defaultDatabase()}catch(e){parsed=defaultDatabase()}
  if(!parsed||typeof parsed!=='object')parsed=defaultDatabase();
  Object.keys(definitions).forEach(m=>{if(!Array.isArray(parsed[m]))parsed[m]=[]});
+ if(!parsed.TVA.length)parsed.TVA.push({'Code TVA':'TVA20','Désignation':'TVA 20%','Taux (%)':'20','Actif':'Oui'});
  let admin=parsed.Utilisateurs.find(u=>String(u.Login||'').toUpperCase()==='ADMIN');
  if(!admin)parsed.Utilisateurs.push({'Code utilisateur':'U001','Nom complet':'Administrateur','Login':'ADMIN','Mot de passe':'1234','Fonction':'Administrateur','Actif':'Oui'});
  else admin.Actif='Oui';
@@ -555,7 +560,7 @@ function openModule(name){
  document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
  if(!dossierIsOpen){alert('Veuillez ouvrir un dossier avant d’utiliser les modules.');showDossierList();return}
  if(!canAccess(name)){alert('Accès refusé : vous ne possédez pas la permission Consulter pour '+name+'.');return}
- if(name==='Vente'){openVenteMenu();return}
+ if(name==='Vente'){openDevisList();return}
  if(!definitions[name]){alert('Module '+name+' : en préparation.');return}
  const id='win_'+key(name);
  if(document.getElementById(id)){const w=document.getElementById(id);w.style.display='flex';w.style.zIndex=++zCounter;return}
@@ -632,7 +637,8 @@ function chooseDevisArticle(index){
  closeDevisArticlePicker();renderDevisLines();calculateDevisTotals();
 }
 function closeDevisArticlePicker(){document.getElementById('devisArticlePicker')?.remove()}
-function calculateDevisTotals(){let ttc=0;devisLines.forEach(l=>ttc+=(Number(l.qty)||0)*(Number(l.coeff)||0)*(Number(l.price)||0)*(1-(Number(l.discount)||0)/100));const ht=ttc/1.2,rate=Math.max(0,Math.min(100,Number(document.getElementById('dvDiscountRate')?.value)||0)),rem=ht*rate/100,net=ht-rem,tva=net*.2;const put=(id,n)=>{const e=document.getElementById(id);if(e)e.value=devisFmt(n)};put('dvGrossHT',ht);put('dvDiscountAmount',rem);put('dvTotalHT',net);put('dvVAT',tva);put('dvTotalTTC',net+tva);document.querySelectorAll('.dvLineTotal').forEach((e,i)=>{const l=devisLines[i];e.textContent=devisFmt((Number(l.qty)||0)*(Number(l.coeff)||0)*(Number(l.price)||0)*(1-(Number(l.discount)||0)/100))})}
+function getActiveTVARate(){const rows=database.TVA||[],active=rows.find(x=>String(x.Actif||'Oui').toLowerCase()==='oui');const rate=Number(active?.['Taux (%)']);return Number.isFinite(rate)&&rate>=0&&rate<=100?rate:20}
+function calculateDevisTotals(){const tvaRate=getActiveTVARate()/100;let ttc=0;devisLines.forEach(l=>ttc+=(Number(l.qty)||0)*(Number(l.coeff)||0)*(Number(l.price)||0)*(1-(Number(l.discount)||0)/100));const ht=ttc/(1+tvaRate),rate=Math.max(0,Math.min(100,Number(document.getElementById('dvDiscountRate')?.value)||0)),rem=ht*rate/100,net=ht-rem,tva=net*tvaRate;const put=(id,n)=>{const e=document.getElementById(id);if(e)e.value=devisFmt(n)};put('dvGrossHT',ht);put('dvDiscountAmount',rem);put('dvTotalHT',net);put('dvVAT',tva);put('dvTotalTTC',net+tva);document.querySelectorAll('.dvLineTotal').forEach((e,i)=>{const l=devisLines[i];e.textContent=devisFmt((Number(l.qty)||0)*(Number(l.coeff)||0)*(Number(l.price)||0)*(1-(Number(l.discount)||0)/100))})}
 function collectDevis(){const number=Number(document.getElementById('dvNumber').value),clientCode=document.getElementById('dvClient').value;if(!number){alert('Veuillez saisir le numéro du devis.');return null}if(!clientCode){alert('Veuillez choisir un client.');return null}const val=id=>document.getElementById(id).value;return {number,date:val('dvDate'),type:val('dvType'),attention:val('dvAttention'),commercial:val('dvCommercial'),clientCode,clientName:val('dvClientName'),contact:val('dvContact'),affaire:val('dvAffaire'),observation:val('dvObservation'),discountRate:Number(val('dvDiscountRate'))||0,discountAmount:Number(val('dvDiscountAmount'))||0,totalHT:Number(val('dvTotalHT'))||0,vat:Number(val('dvVAT'))||0,totalTTC:Number(val('dvTotalTTC'))||0,status:'En cours',lines:devisLines.map(x=>({...x}))}}
 function saveDevis(){const action=devisEditing===null?'Ajouter':'Modifier';if(!canAction('Vente',action)){alert('Action non autorisée.');return}const d=collectDevis();if(!d)return;const dup=devisRows().findIndex((x,i)=>Number(x.number)===d.number&&i!==devisEditing);if(dup>=0){alert('Ce numéro de devis existe déjà.');return}if(devisEditing===null){devisRows().push(d);devisSelected=devisRows().length-1}else{devisRows()[devisEditing]={...devisRows()[devisEditing],...d};devisSelected=devisEditing}persist();closeDevisEditor();renderDevisList()}
 async function applyDevisStatus(status){
@@ -799,7 +805,7 @@ function saveRecord(){
  }
  if(editIndex<0){database[name].push(record);selected[name]=database[name].length-1}
  else{database[name][editIndex]=record;selected[name]=editIndex}
- persist();if(name==='Utilisateurs')refreshLoginUsers();if(name==='Société')refreshDossierCompanies();
+ persist();if(name==='Utilisateurs')refreshLoginUsers();if(name==='Société')refreshDossierCompanies();if(name==='TVA'){document.querySelectorAll('#devisEditor').forEach(()=>calculateDevisTotals())}
  closeModal();render(name);if(name==='Droits d’accès')refreshInterface();
 }
 async function deleteRecord(name){
