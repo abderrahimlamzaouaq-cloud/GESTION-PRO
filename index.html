@@ -19,7 +19,7 @@ nav button:disabled{background:#bfc5cb!important;color:#777!important;border-col
 #workspace{padding:22px;position:relative;z-index:1}
 .window{position:absolute;top:155px;left:65px;width:850px;height:440px;min-width:520px;min-height:300px;background:rgba(237,242,247,.97);border:2px solid #55728d;box-shadow:3px 4px 12px #687989;resize:both;overflow:hidden;display:flex;flex-direction:column;z-index:10}
 .titlebar{background:linear-gradient(#3975a8,#19466f);color:white;padding:9px;font-weight:bold;cursor:move;display:flex;justify-content:space-between}
-.titlebar button{background:#dce8f1;border:1px solid #7894ac;cursor:pointer}
+.titlebar button{background:#dce8f1;border:1px solid #7894ac;cursor:pointer}.window-controls{display:flex;gap:5px;align-items:center;margin-left:auto}.window-controls .window-control{width:30px;height:25px;padding:0;border:0;border-radius:2px;background:transparent;color:inherit;font-size:18px;line-height:1;cursor:pointer}.window-controls .window-control:hover{background:#ffffff33}.window-controls .window-close:hover{background:#d93025;color:#fff}
 .toolbar{padding:8px;background:#dce5ed;border-bottom:1px solid #a8b6c3;display:flex;gap:5px;flex-wrap:wrap}
 .action{border:1px solid #8c9eae;background:linear-gradient(white,#d4dfe8);padding:6px 10px;color:#172536;cursor:pointer}
 .searchbar{padding:9px;background:#f4f6f8;border-bottom:1px solid #c3cbd2}
@@ -667,9 +667,19 @@ function createWindow(name,id){
 }
 function closeWindow(id){const win=document.getElementById(id);if(win)win.remove()}
 function makeDraggable(win){
- const bar=win.querySelector('.titlebar');let moving=false,dx=0,dy=0;
- bar.addEventListener('mousedown',e=>{if(e.target.tagName==='BUTTON')return;moving=true;dx=e.clientX-win.offsetLeft;dy=e.clientY-win.offsetTop});
- document.addEventListener('mousemove',e=>{if(moving){win.style.left=(e.clientX-dx)+'px';win.style.top=(e.clientY-dy)+'px'}});
+ const bar=win.querySelector('.titlebar');if(!bar||bar.dataset.controlsReady)return;bar.dataset.controlsReady='1';
+ const oldClose=bar.querySelector('button');const closeAction=oldClose?.getAttribute('onclick')||"closeWindow('"+win.id+"')";
+ if(oldClose)oldClose.remove();
+ const controls=document.createElement('div');controls.className='window-controls';
+ const min=document.createElement('button');min.type='button';min.className='window-control';min.textContent='—';min.title='Minimiser';
+ const max=document.createElement('button');max.type='button';max.className='window-control';max.textContent='□';max.title='Agrandir';
+ const close=document.createElement('button');close.type='button';close.className='window-control window-close';close.textContent='×';close.title='Fermer';close.onclick=()=>{try{(new Function(closeAction))()}catch(e){console.error(e)}};
+ controls.append(min,max,close);bar.appendChild(controls);
+ let moving=false,dx=0,dy=0,minimized=false,maximized=false,previous=null;
+ min.onclick=()=>{if(!minimized){win.dataset.oldHeight=win.style.height||'';win.dataset.oldMinHeight=win.style.minHeight||'';Array.from(win.children).forEach(c=>{if(c!==bar)c.style.display='none'});win.style.height='auto';win.style.minHeight='0';minimized=true;min.title='Restaurer'}else{Array.from(win.children).forEach(c=>{if(c!==bar)c.style.display=''});win.style.height=win.dataset.oldHeight;win.style.minHeight=win.dataset.oldMinHeight;minimized=false;min.title='Minimiser'}};
+ max.onclick=()=>{if(!maximized){previous={left:win.style.left,top:win.style.top,width:win.style.width,height:win.style.height};win.style.left='8px';win.style.top='8px';win.style.width='calc(100% - 16px)';win.style.height='calc(100% - 16px)';win.style.maxWidth='none';win.style.maxHeight='none';max.textContent='❐';max.title='Restaurer';maximized=true}else{if(previous){Object.assign(win.style,previous)}max.textContent='□';max.title='Agrandir';maximized=false}};
+ bar.addEventListener('mousedown',e=>{if(e.target.closest('button')||maximized||minimized)return;moving=true;dx=e.clientX-win.offsetLeft;dy=e.clientY-win.offsetTop});
+ document.addEventListener('mousemove',e=>{if(moving){win.style.left=Math.max(0,e.clientX-dx)+'px';win.style.top=Math.max(0,e.clientY-dy)+'px'}});
  document.addEventListener('mouseup',()=>moving=false);
 }
 function render(name){
