@@ -726,25 +726,56 @@ function render(name){
 }
 function showAll(name){document.getElementById('search_'+key(name)).value='';selected[name]=-1;render(name)}
 
-/* Licence : activation locale de la version complète */
-const LICENSE_STORAGE_KEY='GESTION_PRO_LICENSE_V1';
+/* Licence : activation Supabase et vérification locale hors ligne */
 const DEMO_ARTICLE_LIMIT=5;
-const DEMO_ACTIVATION_CODE='GPRO-2026-PRO-5X9K';
-function isLicenseActivated(){return localStorage.getItem(LICENSE_STORAGE_KEY)==='ACTIVE'}
+let licenseActivated=false;
+let currentLicenseInfo=null;
+async function refreshLicenseState(){
+ try{
+  const status=await window.gestionPro.getLicenseStatus();
+  licenseActivated=!!status?.activated;
+  currentLicenseInfo=status?.license||null;
+ }catch(error){licenseActivated=false;currentLicenseInfo=null;console.error('Licence:',error)}
+ updateLicenseStatus();
+ return licenseActivated;
+}
+function isLicenseActivated(){return licenseActivated}
 function articleDemoLimitReached(){return !isLicenseActivated()&&(database.Articles||[]).length>=DEMO_ARTICLE_LIMIT}
+function updateLicenseStatus(){
+ const el=document.getElementById('licenseStatus');if(!el)return;
+ if(licenseActivated){
+  el.textContent='Licence activée : '+(currentLicenseInfo?.company_name||'version complète')+'.';
+ }else{
+  el.textContent='Version DEMO : '+(database.Articles||[]).length+' / '+DEMO_ARTICLE_LIMIT+' articles créés.';
+ }
+}
 function openLicense(){
  document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
- document.getElementById('licenseStatus').textContent=isLicenseActivated()?'Licence activée : version complète.':'Version DEMO : '+(database.Articles||[]).length+' / '+DEMO_ARTICLE_LIMIT+' articles créés.';
+ updateLicenseStatus();
  document.getElementById('licenseCodeInput').value='';
  document.getElementById('licenseModal').style.display='flex';
+ refreshLicenseState();
 }
 function closeLicense(){document.getElementById('licenseModal').style.display='none'}
-function activateLicense(){
- const code=String(document.getElementById('licenseCodeInput').value||'').trim().toUpperCase();
- if(code!==DEMO_ACTIVATION_CODE){alert('Code Licence invalide.');return}
- localStorage.setItem(LICENSE_STORAGE_KEY,'ACTIVE');
- closeLicense();
- alert('Licence activée avec succès. La limite des articles est levée.');
+async function activateLicense(){
+ const input=document.getElementById('licenseCodeInput');
+ const code=String(input.value||'').trim().toUpperCase();
+ const buttons=document.querySelectorAll('#licenseModal .dialogfoot button');
+ const activateButton=buttons[1];
+ if(!code){alert('Veuillez saisir le code d’activation.');return}
+ if(activateButton)activateButton.disabled=true;
+ document.getElementById('licenseStatus').textContent='Vérification de la licence en cours...';
+ try{
+  const result=await window.gestionPro.activateLicense(code);
+  if(!result?.success)throw new Error(result?.message||'Activation impossible.');
+  licenseActivated=true;currentLicenseInfo=result.license||null;
+  updateLicenseStatus();closeLicense();
+  alert('Licence activée avec succès. La limite des articles est levée.');
+ }catch(error){
+  document.getElementById('licenseStatus').textContent=error.message||'Erreur pendant l’activation.';
+ }finally{
+  if(activateButton)activateButton.disabled=false;
+ }
 }
  
 /* Ajout et modification */
@@ -883,7 +914,7 @@ document.getElementById("loginSelectButton")?.addEventListener("click",toggleLog
 document.getElementById("loginOkButton")?.addEventListener("click",connect);
 document.getElementById("loginCancelButton")?.addEventListener("click",cancelLogin);
 document.getElementById("loginCloseButton")?.addEventListener("click",cancelLogin);
-refreshLoginUsers();window.addEventListener("load",refreshLoginUsers);updateDossierLabel();refreshDossierCompanies();
+refreshLoginUsers();window.addEventListener("load",refreshLoginUsers);updateDossierLabel();refreshDossierCompanies();refreshLicenseState();
 </script>
 </body>
 </html>
