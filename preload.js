@@ -12,5 +12,11 @@ contextBridge.exposeInMainWorld('gestionPro', {
     ipcRenderer.invoke('dossier:read-data', folderPath),
 
   saveDossierData: (data) =>
-    ipcRenderer.invoke('dossier:save-data', data)
+    ipcRenderer.invoke('dossier:save-data', data),
+
+  getLicenseStatus: () =>
+    ipcRenderer.invoke('license:get-status'),
+
+  activateLicense: (code) =>
+    ipcRenderer.invoke('license:activate', code)
 });
