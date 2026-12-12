@@ -129,6 +129,7 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
  <div class="menu" id="venteMenu" style="left:190px;top:105px"><button data-module="Vente" onclick="openModule('Vente')">Devis</button></div>
  <div class="menu" id="optionMenu" style="left:530px;top:105px">
   <button onclick="alert('Configuration en préparation')">Configuration</button>
+  <button onclick="openLicense()">Licence / Activation</button>
   <button onclick="alert('Aide GESTION PRO')">Aide</button>
   <button onclick="logout()">Déconnexion</button>
  </div>
@@ -163,6 +164,22 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
   <div class="dialoghead" id="openDossierTitle">OUVRIR UN DOSSIER</div>
   <div class="formbody"><p>Sélectionnez le dossier :</p><div id="dossierChoices"></div></div>
   <div class="dialogfoot"><button class="action" onclick="closeOpenDossier()">Annuler</button><button class="action" id="openDossierButton" onclick="confirmOpenDossier()">Ouvrir</button></div>
+ </div>
+</div>
+
+<div class="modal" id="licenseModal">
+ <div class="dialog">
+  <div class="dialoghead">LICENCE GESTION PRO</div>
+  <div class="formbody">
+   <p id="licenseStatus">Version DEMO : création limitée à 5 articles par dossier.</p>
+   <label>Code d’activation</label>
+   <input id="licenseCodeInput" type="text" autocomplete="off" placeholder="Saisir le code Licence">
+   <p class="smallmuted">Après activation, la limite de création des articles sera levée.</p>
+  </div>
+  <div class="dialogfoot">
+   <button class="action" onclick="closeLicense()">Fermer</button>
+   <button class="action" onclick="activateLicense()">Activer</button>
+  </div>
  </div>
 </div>
 
@@ -709,8 +726,33 @@ function render(name){
 }
 function showAll(name){document.getElementById('search_'+key(name)).value='';selected[name]=-1;render(name)}
 
+/* Licence : activation locale de la version complète */
+const LICENSE_STORAGE_KEY='GESTION_PRO_LICENSE_V1';
+const DEMO_ARTICLE_LIMIT=5;
+const DEMO_ACTIVATION_CODE='GPRO-2026-PRO-5X9K';
+function isLicenseActivated(){return localStorage.getItem(LICENSE_STORAGE_KEY)==='ACTIVE'}
+function articleDemoLimitReached(){return !isLicenseActivated()&&(database.Articles||[]).length>=DEMO_ARTICLE_LIMIT}
+function openLicense(){
+ document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
+ document.getElementById('licenseStatus').textContent=isLicenseActivated()?'Licence activée : version complète.':'Version DEMO : '+(database.Articles||[]).length+' / '+DEMO_ARTICLE_LIMIT+' articles créés.';
+ document.getElementById('licenseCodeInput').value='';
+ document.getElementById('licenseModal').style.display='flex';
+}
+function closeLicense(){document.getElementById('licenseModal').style.display='none'}
+function activateLicense(){
+ const code=String(document.getElementById('licenseCodeInput').value||'').trim().toUpperCase();
+ if(code!==DEMO_ACTIVATION_CODE){alert('Code Licence invalide.');return}
+ localStorage.setItem(LICENSE_STORAGE_KEY,'ACTIVE');
+ closeLicense();
+ alert('Licence activée avec succès. La limite des articles est levée.');
+}
+ 
 /* Ajout et modification */
-function addRecord(name){if(!canAction(name,'Ajouter')){alert('Vous ne possédez pas la permission Ajouter.');return}activeModule=name;editIndex=-1;showForm(name,{})}
+function addRecord(name){
+ if(!canAction(name,'Ajouter')){alert('Vous ne possédez pas la permission Ajouter.');return}
+ if(name==='Articles'&&articleDemoLimitReached()){alert('Version DEMO : vous avez atteint la limite de 5 articles. Activez votre Licence pour ajouter davantage d’articles.');openLicense();return}
+ activeModule=name;editIndex=-1;showForm(name,{})
+}
 function editRecord(name){
  if(!canAction(name,'Modifier')){alert('Vous ne possédez pas la permission Modifier.');return}
  const i=selected[name];if(i===undefined||i<0){alert('Sélectionnez une ligne à modifier.');return}
@@ -796,6 +838,11 @@ function saveAccessRights(){
 function saveRecord(){
  const name=activeModule,action=editIndex<0?'Ajouter':'Modifier';
  if(!canAction(name,action)){alert('Vous ne possédez pas la permission '+action+'.');return}
+ if(name==='Articles'&&editIndex<0&&articleDemoLimitReached()){
+  closeModal();
+  alert('Version DEMO : vous avez atteint la limite de 5 articles. Activez votre Licence pour ajouter davantage d’articles.');
+  openLicense();return;
+ }
  const record={};definitions[name].forEach((f,i)=>{record[f[0]]=document.getElementById('field_'+i).value.trim()});
  const required=definitions[name].filter(f=>f[0].toLowerCase().includes('code')||f[0].toLowerCase().includes('nom')||f[0].toLowerCase().includes('désignation')||f[0]==='Login');
  const missing=required.find(f=>!record[f[0]]);if(missing){const fieldIndex=definitions[name].findIndex(f=>f[0]===missing[0]);alert('Veuillez remplir le champ : '+missing[0]);refocusFormField('field_'+fieldIndex);return}
