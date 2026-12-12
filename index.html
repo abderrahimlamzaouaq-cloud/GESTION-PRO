@@ -71,16 +71,16 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
 <body>
 <div id="loginScreen">
  <div class="loginBox" role="dialog" aria-label="Ouvrir une session">
-  <div class="loginHead"><span>Ouvrir une session</span><button class="loginClose" type="button" onclick="cancelLogin()" aria-label="Fermer">×</button></div>
+  <div class="loginHead"><span>Ouvrir une session</span><button class="loginClose" id="loginCloseButton" type="button" aria-label="Fermer">×</button></div>
   <div class="loginBody">
    <div class="loginIntro"><span class="loginSymbol" aria-hidden="true"><svg viewBox="0 0 48 48" width="30" height="30" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="13" width="38" height="28" rx="4" fill="#245780"/><path d="M17 13V9a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4" fill="none" stroke="#245780" stroke-width="3"/><path d="M5 23h38M21 22v5h6v-5" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg></span><span>Veuillez choisir un nom d'utilisateur et saisir<br>un mot de passe valide.</span></div>
    <label for="login">Nom :</label>
-   <select id="login" aria-hidden="true" tabindex="-1"><option value="ADMIN" selected>Administrateur (ADMIN)</option></select><div class="loginSelectWrap" id="loginSelectWrap"><button type="button" class="loginSelectButton" id="loginSelectButton" onclick="toggleLoginDropdown()" aria-haspopup="listbox" aria-expanded="false">Administrateur (ADMIN) ▾</button><div class="loginSelectMenu" id="loginSelectMenu" role="listbox"></div></div>
+   <select id="login" aria-hidden="true" tabindex="-1"><option value="ADMIN" selected>Administrateur (ADMIN)</option></select><div class="loginSelectWrap" id="loginSelectWrap"><button type="button" class="loginSelectButton" id="loginSelectButton" aria-haspopup="listbox" aria-expanded="false">Administrateur (ADMIN) ▾</button><div class="loginSelectMenu" id="loginSelectMenu" role="listbox"></div></div>
    <label for="password">Mot de passe :</label>
    <input id="password" type="password" autocomplete="current-password">
    <div class="loginActions">
-    <button class="loginBtn" onclick="connect()">✔ &nbsp; OK</button>
-    <button class="loginBtn" onclick="cancelLogin()">↩ &nbsp; Annuler</button>
+    <button class="loginBtn" id="loginOkButton" type="button">✔ &nbsp; OK</button>
+    <button class="loginBtn" id="loginCancelButton" type="button">↩ &nbsp; Annuler</button>
    </div>
    <div class="loginError" id="loginError"></div>
   </div>
@@ -175,6 +175,9 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
 </div>
 
 <script>
+/* Afficher les erreurs JavaScript directement dans la fenêtre de connexion. */
+window.addEventListener("error",function(event){const box=document.getElementById("loginError");if(box)box.textContent="Erreur JavaScript : "+String(event.message||"Erreur inconnue");});
+window.addEventListener("unhandledrejection",function(event){const box=document.getElementById("loginError");if(box)box.textContent="Erreur application : "+String(event.reason?.message||event.reason||"Erreur inconnue");});
 /* Messages non bloquants : ne pas voler le focus du champ actif dans Electron. */
 (function(){
  let noticeTimer=null;
@@ -824,7 +827,11 @@ function exportCSV(name){
 }
 
 /* Initialisation */
-refreshLoginUsers();window.addEventListener('load',refreshLoginUsers);updateDossierLabel();refreshDossierCompanies();
+document.getElementById("loginSelectButton")?.addEventListener("click",toggleLoginDropdown);
+document.getElementById("loginOkButton")?.addEventListener("click",connect);
+document.getElementById("loginCancelButton")?.addEventListener("click",cancelLogin);
+document.getElementById("loginCloseButton")?.addEventListener("click",cancelLogin);
+refreshLoginUsers();window.addEventListener("load",refreshLoginUsers);updateDossierLabel();refreshDossierCompanies();
 </script>
 </body>
 </html>
