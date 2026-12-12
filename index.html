@@ -126,7 +126,7 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
   <button data-module="Articles" onclick="openModule('Articles')">Articles</button>
   <button data-module="TVA" onclick="openModule('TVA')">TVA</button>
  </div>
- <div class="menu" id="venteMenu" style="left:190px;top:105px"><button data-module="Vente" onclick="openDevisList();document.querySelectorAll('.menu').forEach(m=>m.style.display='none')">Devis</button></div>
+ <div class="menu" id="venteMenu" style="left:190px;top:105px"><button data-module="Vente" onclick="openModule('Vente')">Devis</button></div>
  <div class="menu" id="optionMenu" style="left:530px;top:105px">
   <button onclick="alert('Configuration en préparation')">Configuration</button>
   <button onclick="alert('Aide GESTION PRO')">Aide</button>
@@ -582,10 +582,15 @@ function devisNow(){const d=new Date(),p=n=>String(n).padStart(2,'0');return p(d
 function devisFmt(n){return (Number(n)||0).toFixed(2)}
 let devisSelected=-1,devisEditing=null,devisLines=[];
 function openDevisList(){
+ if(!dossierIsOpen){alert('Veuillez ouvrir un dossier avant d’utiliser les modules.');showDossierList();return}
+ if(!canAccess('Vente')){alert('Accès refusé : vous ne possédez pas la permission Consulter pour Vente.');return}
  let w=document.getElementById('win_Vente');if(w){w.style.display='flex';w.style.zIndex=++zCounter;renderDevisList();return}
  w=document.createElement('div');w.className='window devis-list-window';w.id='win_Vente';w.style.left='35px';w.style.top='145px';w.style.zIndex=++zCounter;
-  w.innerHTML=`<div class="titlebar"><span>LISTE DES DEVIS</span><button onclick="closeWindow('win_Vente')">✕</button></div><div class="toolbar"><button class="action" onclick="newDevis()">＋ Ajouter</button><button class="action" onclick="editSelectedDevis()">✎ Modifier</button><button class="action" onclick="deleteSelectedDevis()">✖ Supprimer</button><button class="action" onclick="showAllDevis()">Afficher tout</button><button class="action" onclick="closeWindow('win_Vente')">Quitter</button></div><div class="searchbar">Recherche : <input id="devisSearch" oninput="renderDevisList()" placeholder="N° Devis, client..."></div><div class="tablearea"><table class="devis-list"><thead><tr><th>N° Devis</th><th>Date</th><th>Utilisateur</th><th>Code Client</th><th>Appellation</th><th>Total HT</th><th>Total TTC</th><th>État</th></tr></thead><tbody id="devisListBody"></tbody></table></div><div class="status" id="devisListStatus"></div>`;
+ w.innerHTML='<div class="titlebar"><span>LISTE DES DEVIS</span><button onclick="closeWindow(\'win_Vente\')">✕</button></div><div class="toolbar"><button class="action" onclick="newDevis()">＋ Ajouter</button><button class="action" onclick="editSelectedDevis()">✎ Modifier</button><button class="action" onclick="deleteSelectedDevis()">✖ Supprimer</button><button class="action" onclick="showAllDevis()">Afficher tout</button><button class="action" onclick="closeWindow(\'win_Vente\')">Quitter</button></div><div class="searchbar">Recherche : <input id="devisSearch" oninput="renderDevisList()" placeholder="N° Devis, client..."></div><div class="tablearea"><table class="devis-list"><thead><tr><th>N° Devis</th><th>Date</th><th>Utilisateur</th><th>Code Client</th><th>Appellation</th><th>Total HT</th><th>Total TTC</th><th>État</th></tr></thead><tbody id="devisListBody"></tbody></table></div><div class="status" id="devisListStatus"></div>';
+ document.getElementById('windows').appendChild(w);makeDraggable(w);w.addEventListener('mousedown',()=>w.style.zIndex=++zCounter);renderDevisList();
+}
 function showAllDevis(){const search=document.getElementById('devisSearch');if(search)search.value='';renderDevisList()}
+function renderDevisList(){
  const b=document.getElementById('devisListBody');if(!b)return;const q=(document.getElementById('devisSearch')?.value||'').toLowerCase();b.innerHTML='';let shown=0;
  devisRows().forEach((d,i)=>{if(q&&[d.number,d.date,d.userName,d.userLogin,d.clientCode,d.clientName,d.status].join(' ').toLowerCase().indexOf(q)<0)return;shown++;const tr=document.createElement('tr');if(i===devisSelected)tr.className='selected';[d.number,d.date,d.userName||d.userLogin||'',d.clientCode,d.clientName,devisFmt(d.totalHT),devisFmt(d.totalTTC),d.status||'En cours'].forEach(v=>{const td=document.createElement('td');td.textContent=v??'';tr.appendChild(td)});tr.onclick=()=>{devisSelected=i;renderDevisList()};tr.ondblclick=()=>editDevis(i);b.appendChild(tr)});
  document.getElementById('devisListStatus').textContent=shown+' / '+devisRows().length+' devis affichés | Double-cliquez sur une ligne pour ouvrir';
