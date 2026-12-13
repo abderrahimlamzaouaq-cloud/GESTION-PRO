@@ -17,6 +17,6 @@ contextBridge.exposeInMainWorld('gestionPro', {
   getLicenseStatus: () =>
     ipcRenderer.invoke('license:get-status'),
 
-  activateLicense: (code) =>
-    ipcRenderer.invoke('license:activate', code)
+  activateLicense: (details) =>
+    ipcRenderer.invoke('license:activate', details)
 });
