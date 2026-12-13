@@ -173,9 +173,13 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
   <div class="dialoghead">LICENCE GESTION PRO</div>
   <div class="formbody">
    <p id="licenseStatus">Version DEMO : création limitée à 5 articles par dossier.</p>
+   <label>Nom de la société</label>
+   <input id="licenseCompanyInput" type="text" autocomplete="organization" placeholder="Saisir le nom de la société">
+   <label>Numéro de licence</label>
+   <input id="licenseNumberInput" type="text" autocomplete="off" placeholder="Saisir le numéro de licence">
    <label>Code d’activation</label>
-   <input id="licenseCodeInput" type="text" autocomplete="off" placeholder="Saisir le code Licence">
-   <p class="smallmuted">Après activation, la limite de création des articles sera levée.</p>
+   <input id="licenseCodeInput" type="text" autocomplete="off" placeholder="Saisir le code d’activation">
+   <p class="smallmuted">Après activation, seul le nom de la société sera affiché dans le logiciel.</p>
   </div>
   <div class="dialogfoot">
    <button class="action" onclick="closeLicense()">Fermer</button>
@@ -760,25 +764,28 @@ function updateLicenseStatus(){
 function openLicense(){
  document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
  updateLicenseStatus();
+ document.getElementById('licenseCompanyInput').value='';
+ document.getElementById('licenseNumberInput').value='';
  document.getElementById('licenseCodeInput').value='';
  document.getElementById('licenseModal').style.display='flex';
  refreshLicenseState();
 }
 function closeLicense(){document.getElementById('licenseModal').style.display='none'}
 async function activateLicense(){
- const input=document.getElementById('licenseCodeInput');
- const code=String(input.value||'').trim().toUpperCase();
+ const companyName=String(document.getElementById('licenseCompanyInput').value||'').trim();
+ const licenseNumber=String(document.getElementById('licenseNumberInput').value||'').trim().toUpperCase();
+ const code=String(document.getElementById('licenseCodeInput').value||'').trim().toUpperCase();
  const buttons=document.querySelectorAll('#licenseModal .dialogfoot button');
  const activateButton=buttons[1];
- if(!code){alert('Veuillez saisir le code d’activation.');return}
+ if(!companyName||!licenseNumber||!code){alert('Veuillez remplir le nom de la société, le numéro de licence et le code d’activation.');return}
  if(activateButton)activateButton.disabled=true;
  document.getElementById('licenseStatus').textContent='Vérification de la licence en cours...';
  try{
-  const result=await window.gestionPro.activateLicense(code);
+  const result=await window.gestionPro.activateLicense({companyName,licenseNumber,code});
   if(!result?.success)throw new Error(result?.message||'Activation impossible.');
   licenseActivated=true;currentLicenseInfo=result.license||null;
   updateLicenseStatus();closeLicense();
-  alert('Licence activée avec succès. La limite des articles est levée.');
+  alert('Licence activée avec succès. La société '+(currentLicenseInfo?.company_name||companyName)+' est maintenant associée au logiciel.');
  }catch(error){
   document.getElementById('licenseStatus').textContent=error.message||'Erreur pendant l’activation.';
  }finally{
