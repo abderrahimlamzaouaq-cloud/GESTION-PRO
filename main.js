@@ -60,10 +60,12 @@ ipcMain.handle('license:get-status', async () => {
   return { activated: !!license, license: license ? { company_name: license.company_name, license_number: license.license_number, expires_at: license.expires_at } : null };
 });
 
-ipcMain.handle('license:activate', async (event, activationCode) => {
+ipcMain.handle('license:activate', async (event, details) => {
   try {
-    const code = String(activationCode || '').trim().toUpperCase();
-    if (!code) throw new Error('Veuillez saisir le code d’activation.');
+    const companyName = String(details?.companyName || '').trim();
+    const licenseNumber = String(details?.licenseNumber || '').trim().toUpperCase();
+    const code = String(details?.code || '').trim().toUpperCase();
+    if (!companyName || !licenseNumber || !code) throw new Error('Veuillez saisir les trois informations de licence.');
     if (!safeStorage.isEncryptionAvailable()) throw new Error('Le stockage sécurisé Windows est indisponible.');
     const deviceId = await getLicenseDeviceId();
     const response = await fetch(LICENSE_API_URL, {
@@ -74,6 +76,12 @@ ipcMain.handle('license:activate', async (event, activationCode) => {
     const result = await response.json().catch(() => ({}));
     if (!response.ok || !result.success || !result.license_token) throw new Error(result.error || result.message || 'Activation impossible. Vérifiez le code et votre connexion Internet.');
     const license = await verifyLicenseToken(result.license_token, deviceId);
+    if (String(license.company_name || '').trim().toLocaleLowerCase() !== companyName.toLocaleLowerCase()) {
+      throw new Error('Le nom de la société ne correspond pas à cette licence.');
+    }
+    if (String(license.license_number || '').trim().toUpperCase() !== licenseNumber) {
+      throw new Error('Le numéro de licence ne correspond pas au code d’activation.');
+    }
     const file = path.join(app.getPath('userData'), 'license.dat');
     await fs.writeFile(file, safeStorage.encryptString(result.license_token));
     return { success: true, license: { company_name: license.company_name, license_number: license.license_number, expires_at: license.expires_at } };
