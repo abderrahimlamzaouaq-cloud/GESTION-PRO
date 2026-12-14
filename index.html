@@ -96,13 +96,13 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
  <header>GESTION PRO</header>
  <div class="subhead">Logiciel de Gestion Commerciale | <strong id="currentDossierLabel">DOSSIER PRINCIPAL</strong></div>
  <nav>
-  <button onclick="toggleMenu('dossierMenu')">Dossier ▾</button>
-  <button id="paramButton" onclick="toggleMenu('paramMenu')">Paramètre ▾</button>
-  <button onclick="toggleMenu('venteMenu')">Vente ▾</button>
-  <button data-module="Achat" onclick="openModule('Achat')">Achat</button>
-  <button data-module="Stock" onclick="openModule('Stock')">Stock</button>
-  <button data-module="Consultation" onclick="openModule('Consultation')">Consultation</button>
-  <button onclick="toggleMenu('optionMenu')">Option ▾</button>
+  <button onclick="toggleMenu('dossierMenu')">📁 Dossier ▾</button>
+  <button id="paramButton" onclick="toggleMenu('paramMenu')">⚙️ Paramètre ▾</button>
+  <button onclick="toggleMenu('venteMenu')">🧾 Vente ▾</button>
+  <button data-module="Achat" onclick="openModule('Achat')">🛒 Achat</button>
+  <button data-module="Stock" onclick="openModule('Stock')">📦 Stock</button>
+  <button data-module="Consultation" onclick="openModule('Consultation')">🔎 Consultation</button>
+  <button onclick="toggleMenu('optionMenu')">🛠️ Option ▾</button>
   <span class="userInfo" id="currentUser"></span>
  </nav>
  <div class="menu" id="dossierMenu" style="left:5px;top:105px">
@@ -115,19 +115,19 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
   <button onclick="logout()">Déconnexion</button>
  </div>
  <div class="menu" id="paramMenu" style="left:90px;top:105px">
-  <button data-module="Société" onclick="openModule('Société')">Société</button>
-  <button data-module="Utilisateurs" onclick="openModule('Utilisateurs')">Utilisateurs</button>
+  <button data-module="Société" onclick="openModule('Société')">🏢 Société</button>
+  <button data-module="Utilisateurs" onclick="openModule('Utilisateurs')">👥 Utilisateurs</button>
   <button data-module="Droits d’accès" onclick="openModule('Droits d’accès')">Droits d'accès</button>
-  <button data-module="Clients" onclick="openModule('Clients')">Clients</button>
-  <button data-module="Fournisseurs" onclick="openModule('Fournisseurs')">Fournisseurs</button>
-  <button data-module="Commercial" onclick="openModule('Commercial')">Commercial</button>
-  <button data-module="Famille" onclick="openModule('Famille')">Famille</button>
-  <button data-module="Sous-famille" onclick="openModule('Sous-famille')">Sous-famille</button>
-  <button data-module="Dépôt" onclick="openModule('Dépôt')">Dépôt</button>
-  <button data-module="Articles" onclick="openModule('Articles')">Articles</button>
-  <button data-module="TVA" onclick="openModule('TVA')">TVA</button>
+  <button data-module="Clients" onclick="openModule('Clients')">👤 Clients</button>
+  <button data-module="Fournisseurs" onclick="openModule('Fournisseurs')">🚚 Fournisseurs</button>
+  <button data-module="Commercial" onclick="openModule('Commercial')">💼 Commercial</button>
+  <button data-module="Famille" onclick="openModule('Famille')">🗂️ Famille</button>
+  <button data-module="Sous-famille" onclick="openModule('Sous-famille')">📑 Sous-famille</button>
+  <button data-module="Dépôt" onclick="openModule('Dépôt')">🏬 Dépôt</button>
+  <button data-module="Articles" onclick="openModule('Articles')">📦 Articles</button>
+  <button data-module="TVA" onclick="openModule('TVA')">🧮 TVA</button>
  </div>
- <div class="menu" id="venteMenu" style="left:190px;top:105px"><button data-module="Vente" onclick="openModule('Vente')">Devis</button></div>
+ <div class="menu" id="venteMenu" style="left:190px;top:105px"><button data-module="Vente" onclick="openModule('Vente')">📝 Devis</button></div>
  <div class="menu" id="optionMenu" style="left:530px;top:105px">
   <button onclick="alert('Configuration en préparation')">Configuration</button>
   <button onclick="openLicense()">Licence / Activation</button>
@@ -615,7 +615,7 @@ function openDevisList(){
  if(!canAccess('Vente')){alert('Accès refusé : vous ne possédez pas la permission Consulter pour Vente.');return}
  let w=document.getElementById('win_Vente');if(w){w.style.display='flex';w.style.zIndex=++zCounter;renderDevisList();return}
  w=document.createElement('div');w.className='window devis-list-window';w.id='win_Vente';w.style.left='35px';w.style.top='145px';w.style.zIndex=++zCounter;
- w.innerHTML='<div class="titlebar"><span>LISTE DES DEVIS</span><button onclick="closeWindow(\'win_Vente\')">✕</button></div><div class="toolbar"><button class="action" onclick="newDevis()">＋ Ajouter</button><button class="action" onclick="editSelectedDevis()">✎ Modifier</button><button class="action" onclick="deleteSelectedDevis()">✖ Supprimer</button><button class="action" onclick="showAllDevis()">Afficher tout</button><button class="action" onclick="closeWindow(\'win_Vente\')">Quitter</button></div><div class="searchbar">Recherche : <input id="devisSearch" oninput="renderDevisList()" placeholder="N° Devis, client..."></div><div class="tablearea"><table class="devis-list"><thead><tr><th>N° Devis</th><th>Date</th><th>Utilisateur</th><th>Code Client</th><th>Appellation</th><th>Total HT</th><th>Total TTC</th><th>État</th></tr></thead><tbody id="devisListBody"></tbody></table></div><div class="status" id="devisListStatus"></div>';
+ w.innerHTML='<div class="titlebar"><span>LISTE DES DEVIS</span><button onclick="closeWindow(\'win_Vente\')">✕</button></div><div class="toolbar"><button class="action" onclick="newDevis()">➕ Ajouter</button><button class="action" onclick="editSelectedDevis()">✏️ Modifier</button><button class="action" onclick="deleteSelectedDevis()">🗑️ Supprimer</button><button class="action" onclick="showAllDevis()">Afficher tout</button><button class="action" onclick="closeWindow(\'win_Vente\')">Quitter</button></div><div class="searchbar">Recherche : <input id="devisSearch" oninput="renderDevisList()" placeholder="N° Devis, client..."></div><div class="tablearea"><table class="devis-list"><thead><tr><th>N° Devis</th><th>Date</th><th>Utilisateur</th><th>Code Client</th><th>Appellation</th><th>Total HT</th><th>Total TTC</th><th>État</th></tr></thead><tbody id="devisListBody"></tbody></table></div><div class="status" id="devisListStatus"></div>';
  document.getElementById('windows').appendChild(w);makeDraggable(w);w.addEventListener('mousedown',()=>w.style.zIndex=++zCounter);renderDevisList();
 }
 function showAllDevis(){const search=document.getElementById('devisSearch');if(search)search.value='';renderDevisList()}
@@ -693,13 +693,13 @@ function createWindow(name,id){
  win.style.left=(35+(Object.keys(selected).length%5)*28)+'px';win.style.top=(145+(Object.keys(selected).length%5)*24)+'px';win.style.zIndex=++zCounter;
  let buttons='';
  if(name==='Droits d’accès'){
-  buttons+=`<button class="action" onclick="manageAccessRights()">⚙ Gérer les droits</button>`;
+  buttons+=`<button class="action" onclick="manageAccessRights()">🔐 Gérer les droits</button>`;
  }else{
   if(canAction(name,'Ajouter'))buttons+=`<button class="action" onclick="addRecord('${name}')">＋ Ajouter</button>`;
   if(canAction(name,'Modifier'))buttons+=`<button class="action" onclick="editRecord('${name}')">✎ Modifier</button>`;
   if(canAction(name,'Supprimer'))buttons+=`<button class="action" onclick="deleteRecord('${name}')">✖ Supprimer</button>`;
  }
- buttons+=`<button class="action" onclick="showAll('${name}')">Tout afficher</button><button class="action" onclick="exportCSV('${name}')">Exporter Excel/CSV</button>`;
+ buttons+=`<button class="action" onclick="showAll('${name}')">📋 Tout afficher</button><button class="action" onclick="exportCSV('${name}')">📤 Exporter Excel/CSV</button>`;
  win.innerHTML=`<div class="titlebar"><span>${escapeHTML(name.toUpperCase())}</span><button onclick="closeWindow('${id}')">✕</button></div>
  <div class="toolbar">${buttons}</div><div class="searchbar">Recherche : <input id="search_${key(name)}" placeholder="Code, désignation, nom..." oninput="render('${name}')"></div>
  <div class="tablearea"><table><thead><tr>${definitions[name].map(f=>'<th>'+escapeHTML(f[0])+'</th>').join('')}</tr></thead><tbody id="body_${key(name)}"></tbody></table></div>
