@@ -661,12 +661,12 @@ function openDevisArticlePicker(){
  const articles=database.Articles||[];
  const overlay=document.createElement('div');overlay.id='devisArticlePicker';overlay.className='modal';overlay.style.display='flex';overlay.style.zIndex='6000';
  const dialog=document.createElement('div');dialog.className='dialog';dialog.style.width='620px';
- let html='<div class="dialoghead">LISTE DES ARTICLES</div><div class="formbody"><input id="devisArticleSearch" placeholder="Rechercher code ou désignation..." style="width:100%;padding:8px;margin-bottom:10px"><div style="max-height:55vh;overflow:auto"><table style="width:100%"><thead><tr><th>Code</th><th>Désignation</th><th>Unité</th><th>Prix vente</th><th></th></tr></thead><tbody id="devisArticlePickerRows">';
- articles.forEach((a,i)=>{html+='<tr><td>'+escapeHTML(a['Code article']||'')+'</td><td>'+escapeHTML(a['Désignation']||'')+'</td><td>'+escapeHTML(a['Unité']||'U')+'</td><td>'+escapeHTML(a['Prix vente']??'')+'</td><td><button class="action" onclick="chooseDevisArticle('+i+')">Choisir</button></td></tr>'});
+ let html='<div class="dialoghead">LISTE DES ARTICLES</div><div class="formbody"><input id="devisArticleSearch" placeholder="Rechercher code ou désignation..." style="width:100%;padding:8px;margin-bottom:10px"><div style="max-height:55vh;overflow:auto"><table style="width:100%"><thead><tr><th>Code</th><th>Désignation</th><th>Unité</th><th>Stock disponible</th><th>Prix vente HT</th><th></th></tr></thead><tbody id="devisArticlePickerRows">';
+ articles.forEach((a,i)=>{html+='<tr><td>'+escapeHTML(a['Code article']||'')+'</td><td>'+escapeHTML(a['Désignation']||'')+'</td><td>'+escapeHTML(a['Unité']||'U')+'</td><td>'+escapeHTML(devisStockQty(a))+'</td><td>'+escapeHTML(a['Prix vente']??'')+'</td><td><button class="action" onclick="chooseDevisArticle('+i+')">Choisir</button></td></tr>'});
  html+='</tbody></table></div></div><div class="dialogfoot"><button class="action" onclick="closeDevisArticlePicker()">Fermer</button></div>';
  dialog.innerHTML=html;overlay.appendChild(dialog);document.body.appendChild(overlay);
  const search=document.getElementById('devisArticleSearch');search.oninput=()=>{const q=search.value.toLowerCase();document.querySelectorAll('#devisArticlePickerRows tr').forEach(row=>row.style.display=row.textContent.toLowerCase().includes(q)?'':'none')};
- if(!articles.length)document.getElementById('devisArticlePickerRows').innerHTML='<tr><td colspan="5">Aucun article enregistré dans Paramètre → Articles.</td></tr>';
+ if(!articles.length)document.getElementById('devisArticlePickerRows').innerHTML='<tr><td colspan="6">Aucun article enregistré dans Paramètre → Articles.</td></tr>';
 }
 function chooseDevisArticle(index){
  const a=(database.Articles||[])[index];if(!a)return;
