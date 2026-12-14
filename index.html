@@ -93,7 +93,7 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
 <div id="logoutConfirm" class="logoutConfirm" role="dialog" aria-modal="true" aria-label="Confirmation de déconnexion"><div class="logoutCard"><div class="logoutCardHead">GESTION PRO</div><div class="logoutCardBody">Voulez-vous vraiment vous déconnecter ?</div><div class="logoutCardFoot"><button id="logoutCancel" class="logoutNo" type="button" onclick="cancelLogout()">Annuler</button><button class="logoutYes" type="button" onclick="confirmLogout()">Déconnexion</button></div></div></div>
 
 <div id="application" class="hidden">
- <header>GESTION PRO</header>
+ <header>GESTION PRO <span id="demoVersionBadge" style="float:right;font-size:13px;letter-spacing:0;background:#fff2;border:1px solid #ffffff66;border-radius:4px;padding:6px 10px">DEMO — 5 ARTICLES / 5 CLIENTS / 5 FOURNISSEURS</span></header>
  <div class="subhead">Logiciel de Gestion Commerciale | <strong id="currentDossierLabel">DOSSIER PRINCIPAL</strong></div>
  <nav>
   <button onclick="toggleMenu('dossierMenu')">📁 Dossier ▾</button>
@@ -734,12 +734,14 @@ function render(name){
   values.forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});
   tr.onclick=()=>{selected[name]=i;render(name)};body.appendChild(tr);
  });
- document.getElementById('status_'+key(name)).textContent=count+' enregistrement(s) | Total : '+database[name].length;
+ const limit=demoLimit(name);const demoInfo=!licenseActivated&&limit!==null?' | DEMO '+demoCount(name)+'/'+limit:'';document.getElementById('status_'+key(name)).textContent=count+' enregistrement(s) | Total : '+database[name].length+demoInfo;updateLicenseStatus();
 }
 function showAll(name){document.getElementById('search_'+key(name)).value='';selected[name]=-1;render(name)}
 
 /* Licence : activation Supabase et vérification locale hors ligne */
 const DEMO_ARTICLE_LIMIT=5;
+const DEMO_CLIENT_LIMIT=5;
+const DEMO_SUPPLIER_LIMIT=5;
 let licenseActivated=false;
 let currentLicenseInfo=null;
 async function refreshLicenseState(){
@@ -752,13 +754,21 @@ async function refreshLicenseState(){
  return licenseActivated;
 }
 function isLicenseActivated(){return licenseActivated}
-function articleDemoLimitReached(){return !isLicenseActivated()&&(database.Articles||[]).length>=DEMO_ARTICLE_LIMIT}
+function demoCount(name){
+ const rows=database[name]||[];
+ if(name==='Clients')return rows.filter(r=>String(r['Code client']||'').toUpperCase()!=='C001'&&String(r['Nom client']||'').trim().toUpperCase()!=='AU COMPTANT').length;
+ return rows.length;
+}
+function demoLimit(name){return name==='Articles'?DEMO_ARTICLE_LIMIT:name==='Clients'?DEMO_CLIENT_LIMIT:name==='Fournisseurs'?DEMO_SUPPLIER_LIMIT:null}
+function demoLimitReached(name){const limit=demoLimit(name);return !isLicenseActivated()&&limit!==null&&demoCount(name)>=limit}
+function demoLimitMessage(name){return 'Version DEMO : vous avez atteint la limite de '+demoLimit(name)+' '+name.toLowerCase()+'. Activez votre licence pour continuer.'}
 function updateLicenseStatus(){
  const el=document.getElementById('licenseStatus');
  if(el){
   if(licenseActivated)el.textContent='Licence activée : '+(currentLicenseInfo?.company_name||'version complète')+'.';
-  else el.textContent='Version DEMO : '+(database.Articles||[]).length+' / '+DEMO_ARTICLE_LIMIT+' articles créés.';
+  else el.textContent='Version DEMO : Articles '+demoCount('Articles')+'/'+DEMO_ARTICLE_LIMIT+' | Clients '+demoCount('Clients')+'/'+DEMO_CLIENT_LIMIT+' | Fournisseurs '+demoCount('Fournisseurs')+'/'+DEMO_SUPPLIER_LIMIT+'.';
  }
+ const badge=document.getElementById('demoVersionBadge');if(badge){badge.style.display=licenseActivated?'none':'inline-block'}
  refreshWorkspaceCompanyTitle();
 }
 function openLicense(){
@@ -796,7 +806,7 @@ async function activateLicense(){
 /* Ajout et modification */
 function addRecord(name){
  if(!canAction(name,'Ajouter')){alert('Vous ne possédez pas la permission Ajouter.');return}
- if(name==='Articles'&&articleDemoLimitReached()){alert('Version DEMO : vous avez atteint la limite de 5 articles. Activez votre Licence pour ajouter davantage d’articles.');openLicense();return}
+ if(demoLimitReached(name)){alert(demoLimitMessage(name));openLicense();return}
  activeModule=name;editIndex=-1;showForm(name,{})
 }
 function editRecord(name){
@@ -884,10 +894,8 @@ function saveAccessRights(){
 function saveRecord(){
  const name=activeModule,action=editIndex<0?'Ajouter':'Modifier';
  if(!canAction(name,action)){alert('Vous ne possédez pas la permission '+action+'.');return}
- if(name==='Articles'&&editIndex<0&&articleDemoLimitReached()){
-  closeModal();
-  alert('Version DEMO : vous avez atteint la limite de 5 articles. Activez votre Licence pour ajouter davantage d’articles.');
-  openLicense();return;
+ if(editIndex<0&&demoLimitReached(name)){
+  closeModal();alert(demoLimitMessage(name));openLicense();return;
  }
  const record={};definitions[name].forEach((f,i)=>{record[f[0]]=document.getElementById('field_'+i).value.trim()});
  const required=definitions[name].filter(f=>f[0].toLowerCase().includes('code')||f[0].toLowerCase().includes('nom')||f[0].toLowerCase().includes('désignation')||f[0]==='Login');
