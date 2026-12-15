@@ -27,5 +27,14 @@ contextBridge.exposeInMainWorld('gestionPro', {
     ipcRenderer.invoke('windows-hello:get-binding'),
 
   saveWindowsHelloBinding: (login) =>
-    ipcRenderer.invoke('windows-hello:save-binding', login)
+    ipcRenderer.invoke('windows-hello:save-binding', login),
+
+  getFaceTemplate: (login) =>
+    ipcRenderer.invoke('face-id:get-template', login),
+
+  saveFaceTemplate: (payload) =>
+    ipcRenderer.invoke('face-id:save-template', payload),
+
+  deleteFaceTemplate: (login) =>
+    ipcRenderer.invoke('face-id:delete-template', login)
 });
