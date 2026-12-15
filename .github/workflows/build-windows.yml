@@ -15,6 +15,14 @@ jobs:
       - name: Get source code
         uses: actions/checkout@v4
 
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build Windows Hello helper
+        run: dotnet publish native/windows-hello/WindowsHello.csproj -c Release -r win-x64 --self-contained true -o native/windows-hello/publish
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
