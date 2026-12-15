@@ -592,7 +592,7 @@ function openModule(name){
  document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
  if(!dossierIsOpen){alert('Veuillez ouvrir un dossier avant d’utiliser les modules.');showDossierList();return}
  if(!canAccess(name)){alert('Accès refusé : vous ne possédez pas la permission Consulter pour '+name+'.');return}
- if(name==='Vente'){openDevisList();return}
+ if(name==='Vente'){openVenteMenu();return}
  if(!definitions[name]){alert('Module '+name+' : en préparation.');return}
  const id='win_'+key(name);
  if(document.getElementById(id)){const w=document.getElementById(id);w.style.display='flex';w.style.zIndex=++zCounter;return}
