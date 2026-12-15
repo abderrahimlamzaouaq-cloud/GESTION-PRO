@@ -29,7 +29,10 @@ contextBridge.exposeInMainWorld('gestionPro', {
   saveWindowsHelloBinding: (login) =>
     ipcRenderer.invoke('windows-hello:save-binding', login),
 
-  extractFaceEmbedding: (imageBase64) =>\n    ipcRenderer.invoke('face-id:extract-embedding', imageBase64),\n\n  getFaceTemplate: (login) =>
+  extractFaceEmbedding: (imageBase64) =>
+    ipcRenderer.invoke('face-id:extract-embedding', imageBase64),
+
+  getFaceTemplate: (login) =>
     ipcRenderer.invoke('face-id:get-template', login),
 
   saveFaceTemplate: (payload) =>
