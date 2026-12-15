@@ -127,7 +127,7 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
   <button data-module="Articles" onclick="openModule('Articles')">📦 Articles</button>
   <button data-module="TVA" onclick="openModule('TVA')">🧮 TVA</button>
  </div>
- <div class="menu" id="venteMenu" style="left:190px;top:105px"><button data-module="Vente" onclick="openModule('Vente')">📝 Devis</button></div>
+ <div class="menu" id="venteMenu" style="left:190px;top:105px"><button onclick="openDevisList()">📝 Devis</button><button onclick="openCommandesClients()">📋 Commandes clients</button><button onclick="openBonsLivraison()">🚚 Bon de livraison</button></div>
  <div class="menu" id="optionMenu" style="left:530px;top:105px">
   <button onclick="alert('Configuration en préparation')">Configuration</button>
   <button onclick="openLicense()">Licence / Activation</button>
@@ -748,34 +748,96 @@ function nextBLNumber(){return bonsLivraisonRows().reduce((m,x)=>Math.max(m,Numb
 function articleStockKey(a){for(const k of ['Stock actuel','Quantité en stock','Quantite en stock','Quantité','Quantite','Stock','stock'])if(a&&Object.prototype.hasOwnProperty.call(a,k))return k;return 'Stock actuel'}
 function getArticleForBL(code){return (database.Articles||[]).find(a=>String(a['Code article']||'').trim()===String(code||'').trim())}
 function orderDeliveredQty(order,lineIndex){return bonsLivraisonRows().filter(b=>b.orderId===order.id).reduce((sum,b)=>sum+(Number(b.lines?.find(x=>x.orderLineIndex===lineIndex)?.qty)||0),0)}
+
 function createBLFromSelectedOrder(){
- if(!canAction('Vente','Modifier')&&!canAction('Vente','Ajouter')){alert('Action non autorisée.');return}
+ if(!canAction('Vente','Ajouter')){alert('Action Ajouter non autorisée.');return}
  if(commandeClientSelected<0){alert('Sélectionnez une commande client.');return}
- const order=commandesClientsRows()[commandeClientSelected];if(!order){alert('Commande introuvable.');return}
- const remaining=(order.lines||[]).map((line,i)=>({...line,orderLineIndex:i,qty:Math.max(0,Number(line.qty)||0)-orderDeliveredQty(order,i)})).filter(line=>line.qty>0);
- if(!remaining.length){alert('Cette commande a déjà été livrée intégralement.');return}
- const checks=[];
- for(const line of remaining){const article=getArticleForBL(line.code);if(!article){alert('Article introuvable dans le stock : '+(line.code||line.label));return}const key=articleStockKey(article),available=Number(article[key])||0;if(available<line.qty){alert('Stock insuffisant pour '+line.code+' - '+line.label+'. Disponible : '+available+' | Demandé : '+line.qty);return}checks.push({article,key,qty:line.qty})}
- if(!confirm('Créer un bon de livraison pour les quantités restantes de la commande '+order.id+' ? Le stock sera diminué après confirmation.'))return;
- checks.forEach(x=>{x.article[x.key]=(Number(x.article[x.key])||0)-x.qty});
- const number=nextBLNumber(),bl={id:'BL-'+String(number).padStart(5,'0'),number,date:devisNow(),orderId:order.id,orderNumber:order.number,clientCode:order.clientCode,clientName:order.clientName,lines:remaining.map(x=>({...x})),status:'Livré',createdAt:new Date().toISOString(),createdBy:currentUser?.['Nom complet']||currentUser?.Login||''};
- bonsLivraisonRows().push(bl);const allDelivered=(order.lines||[]).every((line,i)=>orderDeliveredQty(order,i)>=Number(line.qty||0));order.status=allDelivered?'Livrée':'Partiellement livrée';
- persist();renderCommandesClients();alert('Bon de livraison '+bl.id+' créé. Le stock a été mis à jour.');openBonsLivraison();
+ const order=commandesClientsRows()[commandeClientSelected];if(!order)return;
+ const delivered=idx=>bonsLivraisonRows().filter(b=>b.orderId===order.id&&b.status==='Livré').reduce((s,b)=>s+(Number(b.lines?.find(x=>x.orderLineIndex===idx)?.qty)||0),0);
+ const lines=(order.lines||[]).map((x,i)=>({...x,orderLineIndex:i,orderedRemaining:Math.max(0,Number(x.qty)||0)-delivered(i)})).filter(x=>x.orderedRemaining>0).map(x=>({...x,qty:x.orderedRemaining}));
+ if(!lines.length){alert('Cette commande est déjà livrée intégralement.');return}
+ blEditing=null;blLines=lines;showBLEditor({id:'BL-'+String(nextBLNumber()).padStart(5,'0'),date:devisNow(),orderId:order.id,clientCode:order.clientCode,clientName:order.clientName,lines,status:'Brouillon'});
 }
-let bonLivraisonSelected=-1;
-function closeBLWindow(){closeWindow('win_BonsLivraison')}
+let bonLivraisonSelected=-1,blEditing=null,blLines=[];
+function closeBLList(){closeWindow('win_BonsLivraison')}
 function openBonsLivraison(){
  if(!dossierIsOpen){alert('Veuillez ouvrir un dossier avant d’utiliser les modules.');showDossierList();return}
  if(!canAccess('Vente')){alert('Accès refusé : permission Vente requise.');return}
- let w=document.getElementById('win_BonsLivraison');if(w){w.style.display='flex';w.style.zIndex=++zCounter;renderBonsLivraison();return}
- w=document.createElement('div');w.className='window';w.id='win_BonsLivraison';w.style.width='850px';w.style.height='410px';w.style.left='95px';w.style.top='145px';w.style.zIndex=++zCounter;
- w.innerHTML='<div class="titlebar"><span>BONS DE LIVRAISON</span><button onclick="closeBLWindow()">✕</button></div><div class="toolbar"><button class="action" onclick="renderBonsLivraison()">Actualiser</button><button class="action" onclick="printSelectedBL()">Imprimer</button><button class="action" onclick="closeBLWindow()">Quitter</button></div><div class="tablearea"><table><thead><tr><th>N° BL</th><th>Date</th><th>Commande</th><th>Client</th><th>Articles</th><th>État</th></tr></thead><tbody id="blListBody"></tbody></table></div><div class="status" id="blListStatus"></div>';
+ let w=document.getElementById('win_BonsLivraison');
+ if(w){w.style.display='flex';w.style.zIndex=++zCounter;renderBonsLivraison();return}
+ w=document.createElement('div');w.className='window devis-list-window';w.id='win_BonsLivraison';w.style.left='35px';w.style.top='145px';
+ w.innerHTML=`<div class="titlebar"><span>LISTE DES BONS DE LIVRAISON</span><button onclick="closeBLList()">✕</button></div>
+ <div class="toolbar"><button class="action" onclick="newBL()">➕ Ajouter</button><button class="action" onclick="editSelectedBL()">✏️ Modifier</button><button class="action" onclick="deleteSelectedBL()">🗑️ Supprimer</button><button class="action" onclick="validateSelectedBL()">Valider / Sortie stock</button><button class="action" onclick="printSelectedBL()">Imprimer</button><button class="action" onclick="showAllBL()">Afficher tout</button><button class="action" onclick="closeBLList()">Quitter</button></div>
+ <div class="searchbar">Recherche : <input id="blSearch" oninput="renderBonsLivraison()" placeholder="N° BL, client, commande..."></div>
+ <div class="tablearea"><table><thead><tr><th>N° BL</th><th>Date</th><th>Commande</th><th>Client</th><th>Articles</th><th>État</th></tr></thead><tbody id="blListBody"></tbody></table></div><div class="status" id="blListStatus"></div>`;
  document.getElementById('windows').appendChild(w);makeDraggable(w);w.addEventListener('mousedown',()=>w.style.zIndex=++zCounter);renderBonsLivraison();
 }
 function renderBonsLivraison(){
- const body=document.getElementById('blListBody');if(!body)return;body.innerHTML='';
- bonsLivraisonRows().forEach((bl,i)=>{const tr=document.createElement('tr');if(i===bonLivraisonSelected)tr.className='selected';[bl.id,bl.date,bl.orderId,bl.clientName,(bl.lines||[]).length,bl.status].forEach(v=>{const td=document.createElement('td');td.textContent=v??'';tr.appendChild(td)});tr.onclick=()=>{bonLivraisonSelected=i;renderBonsLivraison()};body.appendChild(tr)});
- const s=document.getElementById('blListStatus');if(s)s.textContent=bonsLivraisonRows().length+' bon(s) de livraison';
+ const body=document.getElementById('blListBody');if(!body)return;body.innerHTML='';const q=(document.getElementById('blSearch')?.value||'').toLowerCase();let shown=0;
+ bonsLivraisonRows().forEach((bl,i)=>{if(q&&[bl.id,bl.date,bl.orderId,bl.clientName,bl.status].join(' ').toLowerCase().indexOf(q)<0)return;shown++;const tr=document.createElement('tr');if(i===bonLivraisonSelected)tr.className='selected';[bl.id,bl.date,bl.orderId,bl.clientName,(bl.lines||[]).length,bl.status||'Brouillon'].forEach(v=>{const td=document.createElement('td');td.textContent=v??'';tr.appendChild(td)});tr.onclick=()=>{bonLivraisonSelected=i;renderBonsLivraison()};tr.ondblclick=()=>editBL(i);body.appendChild(tr)});
+ const s=document.getElementById('blListStatus');if(s)s.textContent=shown+' / '+bonsLivraisonRows().length+' bon(s) de livraison';
+}
+function showAllBL(){const x=document.getElementById('blSearch');if(x)x.value='';renderBonsLivraison()}
+function newBL(){if(!canAction('Vente','Ajouter')){alert('Action Ajouter non autorisée.');return}blEditing=null;blLines=[];showBLEditor({id:'BL-'+String(nextBLNumber()).padStart(5,'0'),date:devisNow(),orderId:'',clientCode:'',clientName:'',lines:[],status:'Brouillon'})}
+function editSelectedBL(){if(bonLivraisonSelected<0){alert('Sélectionnez un bon de livraison.');return}editBL(bonLivraisonSelected)}
+function editBL(i){if(!canAction('Vente','Modifier')){alert('Action Modifier non autorisée.');return}const bl=bonsLivraisonRows()[i];if(bl.status==='Livré'){alert('Ce BL est validé et verrouillé.');return}blEditing=i;bonLivraisonSelected=i;blLines=(bl.lines||[]).map(x=>({...x}));showBLEditor(bl)}
+function showBLEditor(bl){
+ document.getElementById('blEditor')?.remove();const w=document.createElement('div');w.id='blEditor';w.className='devis-editor';w.style.zIndex=++zCounter;
+ const orders=commandesClientsRows().map(o=>'<option value="'+escapeHTML(o.id)+'">'+escapeHTML(o.id+' - '+(o.clientName||''))+'</option>').join('');
+ w.innerHTML=`<div class="titlebar"><span>Bon de livraison N° ${escapeHTML(bl.id)}</span><button onclick="closeBLEditor()">✕</button></div><div class="devis-scroll">
+ <fieldset class="devis-head"><legend>Entête Bon de livraison</legend><div class="devis-grid">
+ <label>N° BL :</label><input id="blNumber" value="${escapeHTML(bl.id)}" readonly><label>Date :</label><input id="blDate" value="${escapeHTML(bl.date||devisNow())}">
+ <label>Commande :</label><select id="blOrder" onchange="loadBLOrderLines()"><option value="">-- Choisir une commande --</option>${orders}</select>
+ <label>Code client :</label><input id="blClientCode" value="${escapeHTML(bl.clientCode||'')}" readonly><label>Client :</label><input id="blClientName" value="${escapeHTML(bl.clientName||'')}" readonly></div></fieldset>
+ <div class="devis-lines-wrap" style="height:260px"><table class="devis-lines"><thead><tr><th>Code article</th><th>Désignation</th><th>Unité</th><th>Qté restante</th><th>Qté livrée</th></tr></thead><tbody id="blEditorLines"></tbody></table></div>
+ <div class="devis-actions"><button class="action" onclick="closeBLEditor()">Annuler</button><button class="action" onclick="saveBL()">Enregistrer</button></div></div>`;
+ document.getElementById('windows').appendChild(w);makeDraggable(w);w.addEventListener('mousedown',()=>w.style.zIndex=++zCounter);
+ const sel=document.getElementById('blOrder');if(bl.orderId){sel.value=bl.orderId;if(!blLines.length)loadBLOrderLines()}renderBLEditorLines();
+}
+function closeBLEditor(){document.getElementById('blEditor')?.remove();blEditing=null;blLines=[]}
+function loadBLOrderLines(){
+ const id=document.getElementById('blOrder').value,order=commandesClientsRows().find(x=>x.id===id);
+ if(!order){blLines=[];document.getElementById('blClientCode').value='';document.getElementById('blClientName').value='';renderBLEditorLines();return}
+ document.getElementById('blClientCode').value=order.clientCode||'';document.getElementById('blClientName').value=order.clientName||'';
+ const old=blEditing===null?[]:(bonsLivraisonRows()[blEditing]?.lines||[]);
+ blLines=(order.lines||[]).map((line,i)=>{const existing=old.find(x=>x.orderLineIndex===i);const delivered=bonsLivraisonRows().filter(b=>b.orderId===order.id&&b.status==='Livré'&&b!==bonsLivraisonRows()[blEditing]).reduce((s,b)=>s+(Number(b.lines?.find(x=>x.orderLineIndex===i)?.qty)||0),0);const remaining=Math.max(0,Number(line.qty)||0)-delivered;return {...line,orderLineIndex:i,orderedRemaining:remaining,qty:existing?Number(existing.qty)||0:remaining}}).filter(x=>x.orderedRemaining>0);
+ renderBLEditorLines();
+}
+function renderBLEditorLines(){
+ const body=document.getElementById('blEditorLines');if(!body)return;body.innerHTML='';
+ blLines.forEach((x,i)=>{const tr=document.createElement('tr');[x.code||'',x.label||'',x.unit||'U',devisFmt(x.orderedRemaining??x.qty)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});const td=document.createElement('td'),inp=document.createElement('input');inp.type='number';inp.min='0';inp.step='0.001';inp.value=x.qty??0;inp.onchange=()=>{blLines[i].qty=Math.max(0,Number(inp.value)||0)};td.appendChild(inp);tr.appendChild(td);body.appendChild(tr)});
+}
+function saveBL(){
+ if(!canAction('Vente',blEditing===null?'Ajouter':'Modifier')){alert('Action non autorisée.');return}
+ const orderId=document.getElementById('blOrder').value,order=commandesClientsRows().find(x=>x.id===orderId);if(!order){alert('Veuillez choisir une commande client.');return}
+ if(!blLines.length){loadBLOrderLines();if(!blLines.length){alert('Aucune quantité restante à livrer.');return}}
+ for(const line of blLines){if(Number(line.qty)<0||Number(line.qty)>(Number(line.orderedRemaining)||0)){alert('La quantité dépasse le restant à livrer pour '+line.label+'.');return}}
+ if(!blLines.some(x=>Number(x.qty)>0)){alert('Saisissez au moins une quantité à livrer.');return}
+ const date=document.getElementById('blDate').value;if(!date){alert('Veuillez saisir la date.');return}
+ const old=blEditing===null?null:bonsLivraisonRows()[blEditing];
+ const bl={...(old||{}),id:document.getElementById('blNumber').value,date,orderId,orderNumber:order.number,clientCode:order.clientCode,clientName:order.clientName,lines:blLines.filter(x=>Number(x.qty)>0).map(x=>({...x})),status:'Brouillon',createdAt:old?.createdAt||new Date().toISOString(),createdBy:old?.createdBy||currentUser?.Login||''};
+ if(blEditing===null){bonsLivraisonRows().push(bl);bonLivraisonSelected=bonsLivraisonRows().length-1}else{bonsLivraisonRows()[blEditing]=bl;bonLivraisonSelected=blEditing}
+ persist();closeBLEditor();renderBonsLivraison();
+}
+async function deleteSelectedBL(){
+ if(!canAction('Vente','Supprimer')){alert('Action Supprimer non autorisée.');return}
+ if(bonLivraisonSelected<0){alert('Sélectionnez un bon de livraison.');return}
+ const bl=bonsLivraisonRows()[bonLivraisonSelected];if(bl.status==='Livré'){alert('Impossible de supprimer un BL validé car il a modifié le stock.');return}
+ if(!await askConfirm('Supprimer le bon de livraison '+bl.id+' ?'))return;
+ bonsLivraisonRows().splice(bonLivraisonSelected,1);bonLivraisonSelected=-1;persist();renderBonsLivraison();
+}
+async function validateSelectedBL(){
+ if(!canAction('Vente','Modifier')){alert('Action Modifier non autorisée.');return}
+ if(bonLivraisonSelected<0){alert('Sélectionnez un bon de livraison.');return}
+ const bl=bonsLivraisonRows()[bonLivraisonSelected];if(bl.status==='Livré'){alert('Ce BL est déjà validé.');return}
+ const order=commandesClientsRows().find(x=>x.id===bl.orderId);if(!order){alert('Commande client introuvable.');return}
+ const checks=[];
+ for(const line of bl.lines||[]){const article=getArticleForBL(line.code);if(!article){alert('Article introuvable : '+(line.code||line.label));return}const key=articleStockKey(article),available=Number(article[key])||0;if(available<Number(line.qty)){alert('Stock insuffisant pour '+line.code+'. Disponible : '+available+' | Demandé : '+line.qty);return}checks.push({article,key,qty:Number(line.qty)})}
+ if(!await askConfirm('Valider le BL '+bl.id+' et diminuer le stock ?'))return;
+ checks.forEach(x=>{x.article[x.key]=(Number(x.article[x.key])||0)-x.qty});bl.status='Livré';bl.validatedAt=new Date().toISOString();bl.validatedBy=currentUser?.Login||'';
+ const delivered=idx=>bonsLivraisonRows().filter(b=>b.orderId===order.id&&b.status==='Livré').reduce((s,b)=>s+(Number(b.lines?.find(x=>x.orderLineIndex===idx)?.qty)||0),0);
+ order.status=(order.lines||[]).every((line,i)=>delivered(i)>=Number(line.qty||0))?'Livrée':'Partiellement livrée';
+ persist();renderBonsLivraison();renderCommandesClients();alert('BL validé : le stock a été diminué.');
 }
 function printSelectedBL(){
  if(bonLivraisonSelected<0){alert('Sélectionnez un bon de livraison.');return}
