@@ -1,5 +1,5 @@
 
-const { app, BrowserWindow, Menu, ipcMain, dialog, safeStorage } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, dialog, safeStorage, session } = require('electron');
 const path = require('path');
 const fs = require('fs/promises');
 const crypto = require('crypto');
@@ -204,6 +204,14 @@ ipcMain.handle('face-id:delete-template', async (_event, loginValue) => {
   } catch (error) {
     return { success: false, message: error.message || 'Suppression biométrique impossible.' };
   }
+});
+
+// Autoriser uniquement l’accès caméra demandé par la fenêtre locale de GESTION PRO.
+app.whenReady().then(() => {
+  session.defaultSession.setPermissionRequestHandler((webContents, permission, callback) => {
+    const isLocalApp = String(webContents.getURL() || '').startsWith('file://');
+    callback(isLocalApp && permission === 'media');
+  });
 });
 
 function createWindow() {
