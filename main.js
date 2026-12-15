@@ -146,6 +146,66 @@ ipcMain.handle('windows-hello:save-binding', async (_event, loginValue) => {
   }
 });
 
+// Stockage local chiffre des gabarits biométriques par utilisateur GESTION PRO.
+// Les données biométriques ne sont jamais écrites en clair sur le disque.
+const FACE_STORE_FILE = 'face-templates.dat';
+async function readFaceTemplates() {
+  if (!safeStorage.isEncryptionAvailable()) throw new Error('Le stockage sécurisé Windows est indisponible.');
+  const file = path.join(app.getPath('userData'), FACE_STORE_FILE);
+  try {
+    const encrypted = await fs.readFile(file);
+    const parsed = JSON.parse(safeStorage.decryptString(encrypted));
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+  } catch (error) {
+    if (error.code === 'ENOENT') return {};
+    throw new Error('Impossible de lire le coffre biométrique local.');
+  }
+}
+async function writeFaceTemplates(templates) {
+  if (!safeStorage.isEncryptionAvailable()) throw new Error('Le stockage sécurisé Windows est indisponible.');
+  const file = path.join(app.getPath('userData'), FACE_STORE_FILE);
+  await fs.mkdir(path.dirname(file), { recursive: true });
+  await fs.writeFile(file, safeStorage.encryptString(JSON.stringify(templates)));
+}
+ipcMain.handle('face-id:get-template', async (_event, loginValue) => {
+  try {
+    const login = String(loginValue || '').trim().toLowerCase();
+    if (!login || login.length > 100) throw new Error('Utilisateur invalide.');
+    const templates = await readFaceTemplates();
+    return { success: true, template: templates[login] || null };
+  } catch (error) {
+    return { success: false, message: error.message || 'Lecture biométrique impossible.' };
+  }
+});
+ipcMain.handle('face-id:save-template', async (_event, payload) => {
+  try {
+    const login = String(payload?.login || '').trim().toLowerCase();
+    const template = payload?.template;
+    if (!login || login.length > 100) throw new Error('Utilisateur invalide.');
+    if (!template || typeof template !== 'object' || Array.isArray(template)) throw new Error('Gabarit facial invalide.');
+    const serialized = JSON.stringify(template);
+    if (serialized.length > 200000) throw new Error('Gabarit facial trop volumineux.');
+    const templates = await readFaceTemplates();
+    templates[login] = { version: 1, enrolledAt: new Date().toISOString(), data: template };
+    await writeFaceTemplates(templates);
+    return { success: true };
+  } catch (error) {
+    return { success: false, message: error.message || 'Enregistrement biométrique impossible.' };
+  }
+});
+ipcMain.handle('face-id:delete-template', async (_event, loginValue) => {
+  try {
+    const login = String(loginValue || '').trim().toLowerCase();
+    if (!login || login.length > 100) throw new Error('Utilisateur invalide.');
+    const templates = await readFaceTemplates();
+    delete templates[login];
+    await writeFaceTemplates(templates);
+    return { success: true };
+  } catch (error) {
+    return { success: false, message: error.message || 'Suppression biométrique impossible.' };
+  }
+});
+
 function createWindow() {
   const win = new BrowserWindow({
     width: 1280,
