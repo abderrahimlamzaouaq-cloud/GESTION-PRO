@@ -18,5 +18,14 @@ contextBridge.exposeInMainWorld('gestionPro', {
     ipcRenderer.invoke('license:get-status'),
 
   activateLicense: (details) =>
-    ipcRenderer.invoke('license:activate', details)
+    ipcRenderer.invoke('license:activate', details),
+
+  verifyWindowsHello: () =>
+    ipcRenderer.invoke('windows-hello:verify'),
+
+  getWindowsHelloBinding: () =>
+    ipcRenderer.invoke('windows-hello:get-binding'),
+
+  saveWindowsHelloBinding: (login) =>
+    ipcRenderer.invoke('windows-hello:save-binding', login)
 });
