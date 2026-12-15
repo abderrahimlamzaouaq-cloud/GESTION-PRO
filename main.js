@@ -3,6 +3,9 @@ const { app, BrowserWindow, Menu, ipcMain, dialog, safeStorage } = require('elec
 const path = require('path');
 const fs = require('fs/promises');
 const crypto = require('crypto');
+const { execFile } = require('child_process');
+const { promisify } = require('util');
+const execFileAsync = promisify(execFile);
 
 const LICENSE_API_URL = 'https://ihyvzuakoeouieilxwxc.supabase.co/functions/v1/rapid-action';
 const LICENSE_API_KEY = 'sb_publishable_aPp-4aJIhsqRapjCrQWIvg_YMLejQiF';
@@ -87,6 +90,59 @@ ipcMain.handle('license:activate', async (event, details) => {
     return { success: true, license: { company_name: license.company_name, license_number: license.license_number, expires_at: license.expires_at } };
   } catch (error) {
     return { success: false, message: error.message || 'Erreur pendant l’activation.' };
+  }
+});
+
+
+// Windows Hello : vérification et liaison locale du compte GESTION PRO.
+ipcMain.handle('windows-hello:verify', async (event) => {
+  try {
+    if (process.platform !== 'win32') return { success: false, message: 'Windows Hello est disponible uniquement sous Windows.' };
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if (!win || win.isDestroyed()) return { success: false, message: 'Fenêtre GESTION PRO introuvable.' };
+    const handle = win.getNativeWindowHandle();
+    const hwnd = handle.length >= 8
+      ? handle.readBigUInt64LE(0).toString(10)
+      : String(handle.readUInt32LE(0));
+    const helperPath = app.isPackaged
+      ? path.join(process.resourcesPath, 'windows-hello.exe')
+      : path.join(__dirname, 'native', 'windows-hello', 'publish', 'windows-hello.exe');
+    const { stdout } = await execFileAsync(helperPath, [hwnd], {
+      windowsHide: true,
+      timeout: 60000,
+      maxBuffer: 1024 * 1024
+    });
+    const result = String(stdout || '').trim();
+    return { success: true, verified: result === 'Verified', result };
+  } catch (error) {
+    return { success: false, message: error.message || 'La vérification Windows Hello a échoué.' };
+  }
+});
+
+ipcMain.handle('windows-hello:get-binding', async () => {
+  try {
+    if (!safeStorage.isEncryptionAvailable()) return { success: false, login: null };
+    const file = path.join(app.getPath('userData'), 'windows-hello.dat');
+    const encrypted = await fs.readFile(file);
+    const login = safeStorage.decryptString(encrypted).trim();
+    return { success: true, login: login || null };
+  } catch (error) {
+    if (error.code === 'ENOENT') return { success: true, login: null };
+    return { success: false, login: null };
+  }
+});
+
+ipcMain.handle('windows-hello:save-binding', async (_event, loginValue) => {
+  try {
+    if (process.platform !== 'win32') throw new Error('Windows Hello est disponible uniquement sous Windows.');
+    if (!safeStorage.isEncryptionAvailable()) throw new Error('Le stockage sécurisé Windows est indisponible.');
+    const login = String(loginValue || '').trim();
+    if (!login || login.length > 100) throw new Error('Nom d’utilisateur invalide.');
+    const file = path.join(app.getPath('userData'), 'windows-hello.dat');
+    await fs.writeFile(file, safeStorage.encryptString(login));
+    return { success: true };
+  } catch (error) {
+    return { success: false, message: error.message || 'Impossible d’enregistrer cette liaison.' };
   }
 });
 
