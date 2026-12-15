@@ -724,7 +724,7 @@ function openCommandesClients(){
  let w=document.getElementById('win_CommandesClients');
  if(w){w.style.display='flex';w.style.zIndex=++zCounter;renderCommandesClients();return}
  w=document.createElement('div');w.className='window';w.id='win_CommandesClients';w.style.width='900px';w.style.height='440px';w.style.left='75px';w.style.top='125px';w.style.zIndex=++zCounter;
- w.innerHTML='<div class="titlebar"><span>COMMANDES CLIENTS</span><button onclick="closeWindow(\'win_CommandesClients\')">✕</button></div><div class="toolbar"><button class="action" onclick="renderCommandesClients()">Actualiser</button><button class="action" onclick="printSelectedCommandeClient()">Imprimer</button><button class="action" onclick="closeWindow(\'win_CommandesClients\')">Quitter</button></div><div class="tablearea"><table><thead><tr><th>N° Commande</th><th>Date</th><th>N° Devis</th><th>Client</th><th>Total HT</th><th>TVA</th><th>Total TTC</th><th>État</th></tr></thead><tbody id="commandesClientsBody"></tbody></table></div><div class="status" id="commandesClientsStatus"></div>';
+ w.innerHTML='<div class="titlebar"><span>COMMANDES CLIENTS</span><button onclick="closeWindow(\'win_CommandesClients\')">✕</button></div><div class="toolbar"><button class="action" onclick="renderCommandesClients()">Actualiser</button><button class="action" onclick="createBLFromSelectedOrder()">Créer BL</button><button class="action" onclick="openBonsLivraison()">Bons de livraison</button><button class="action" onclick="printSelectedCommandeClient()">Imprimer</button><button class="action" onclick="closeWindow(\'win_CommandesClients\')">Quitter</button></div><div class="tablearea"><table><thead><tr><th>N° Commande</th><th>Date</th><th>N° Devis</th><th>Client</th><th>Total HT</th><th>TVA</th><th>Total TTC</th><th>État</th></tr></thead><tbody id="commandesClientsBody"></tbody></table></div><div class="status" id="commandesClientsStatus"></div>';
  document.getElementById('windows').appendChild(w);makeDraggable(w);w.addEventListener('mousedown',()=>w.style.zIndex=++zCounter);renderCommandesClients();
 }
 let commandeClientSelected=-1;
@@ -742,6 +742,46 @@ async function convertSelectedDevis(){
  if(!await askConfirm('Transformer le devis N° '+d.number+' en commande client ?'))return;
  const number=nextCommandeClient(),order={id:'CMD-'+String(number).padStart(5,'0'),number,date:devisNow(),devisNumber:d.number,devisDate:d.date,clientCode:d.clientCode,clientName:d.clientName,contact:d.contact,clientAddress:d.clientAddress,clientCity:d.clientCity,clientEmail:d.clientEmail,clientICE:d.clientICE,commercial:d.commercial,totalHT:Number(d.totalHT)||0,vat:Number(d.vat)||0,totalTTC:Number(d.totalTTC)||0,discountRate:Number(d.discountRate)||0,discountAmount:Number(d.discountAmount)||0,lines:(d.lines||[]).map(x=>({...x})),observation:d.observation||'',status:'En cours',sourceDevisStatus:d.status,createdAt:new Date().toISOString(),createdBy:currentUser?.['Nom complet']||currentUser?.Login||''};
  commandesClientsRows().push(order);d.convertedToOrderId=order.id;d.convertedAt=order.createdAt;persist();renderDevisList();alert('Commande client '+order.id+' créée avec succès. Le stock n’a pas été modifié.');openCommandesClients();
+}
+function bonsLivraisonRows(){if(!Array.isArray(database.BonsLivraison))database.BonsLivraison=[];return database.BonsLivraison}
+function nextBLNumber(){return bonsLivraisonRows().reduce((m,x)=>Math.max(m,Number(x.number)||0),0)+1}
+function articleStockKey(a){for(const k of ['Stock actuel','Quantité en stock','Quantite en stock','Quantité','Quantite','Stock','stock'])if(a&&Object.prototype.hasOwnProperty.call(a,k))return k;return 'Stock actuel'}
+function getArticleForBL(code){return (database.Articles||[]).find(a=>String(a['Code article']||'').trim()===String(code||'').trim())}
+function orderDeliveredQty(order,lineIndex){return bonsLivraisonRows().filter(b=>b.orderId===order.id).reduce((sum,b)=>sum+(Number(b.lines?.find(x=>x.orderLineIndex===lineIndex)?.qty)||0),0)}
+function createBLFromSelectedOrder(){
+ if(!canAction('Vente','Modifier')&&!canAction('Vente','Ajouter')){alert('Action non autorisée.');return}
+ if(commandeClientSelected<0){alert('Sélectionnez une commande client.');return}
+ const order=commandesClientsRows()[commandeClientSelected];if(!order){alert('Commande introuvable.');return}
+ const remaining=(order.lines||[]).map((line,i)=>({...line,orderLineIndex:i,qty:Math.max(0,Number(line.qty)||0)-orderDeliveredQty(order,i)})).filter(line=>line.qty>0);
+ if(!remaining.length){alert('Cette commande a déjà été livrée intégralement.');return}
+ const checks=[];
+ for(const line of remaining){const article=getArticleForBL(line.code);if(!article){alert('Article introuvable dans le stock : '+(line.code||line.label));return}const key=articleStockKey(article),available=Number(article[key])||0;if(available<line.qty){alert('Stock insuffisant pour '+line.code+' - '+line.label+'. Disponible : '+available+' | Demandé : '+line.qty);return}checks.push({article,key,qty:line.qty})}
+ if(!confirm('Créer un bon de livraison pour les quantités restantes de la commande '+order.id+' ? Le stock sera diminué après confirmation.'))return;
+ checks.forEach(x=>{x.article[x.key]=(Number(x.article[x.key])||0)-x.qty});
+ const number=nextBLNumber(),bl={id:'BL-'+String(number).padStart(5,'0'),number,date:devisNow(),orderId:order.id,orderNumber:order.number,clientCode:order.clientCode,clientName:order.clientName,lines:remaining.map(x=>({...x})),status:'Livré',createdAt:new Date().toISOString(),createdBy:currentUser?.['Nom complet']||currentUser?.Login||''};
+ bonsLivraisonRows().push(bl);const allDelivered=(order.lines||[]).every((line,i)=>orderDeliveredQty(order,i)>=Number(line.qty||0));order.status=allDelivered?'Livrée':'Partiellement livrée';
+ persist();renderCommandesClients();alert('Bon de livraison '+bl.id+' créé. Le stock a été mis à jour.');openBonsLivraison();
+}
+let bonLivraisonSelected=-1;
+function closeBLWindow(){closeWindow('win_BonsLivraison')}
+function openBonsLivraison(){
+ if(!dossierIsOpen){alert('Veuillez ouvrir un dossier avant d’utiliser les modules.');showDossierList();return}
+ if(!canAccess('Vente')){alert('Accès refusé : permission Vente requise.');return}
+ let w=document.getElementById('win_BonsLivraison');if(w){w.style.display='flex';w.style.zIndex=++zCounter;renderBonsLivraison();return}
+ w=document.createElement('div');w.className='window';w.id='win_BonsLivraison';w.style.width='850px';w.style.height='410px';w.style.left='95px';w.style.top='145px';w.style.zIndex=++zCounter;
+ w.innerHTML='<div class="titlebar"><span>BONS DE LIVRAISON</span><button onclick="closeBLWindow()">✕</button></div><div class="toolbar"><button class="action" onclick="renderBonsLivraison()">Actualiser</button><button class="action" onclick="printSelectedBL()">Imprimer</button><button class="action" onclick="closeBLWindow()">Quitter</button></div><div class="tablearea"><table><thead><tr><th>N° BL</th><th>Date</th><th>Commande</th><th>Client</th><th>Articles</th><th>État</th></tr></thead><tbody id="blListBody"></tbody></table></div><div class="status" id="blListStatus"></div>';
+ document.getElementById('windows').appendChild(w);makeDraggable(w);w.addEventListener('mousedown',()=>w.style.zIndex=++zCounter);renderBonsLivraison();
+}
+function renderBonsLivraison(){
+ const body=document.getElementById('blListBody');if(!body)return;body.innerHTML='';
+ bonsLivraisonRows().forEach((bl,i)=>{const tr=document.createElement('tr');if(i===bonLivraisonSelected)tr.className='selected';[bl.id,bl.date,bl.orderId,bl.clientName,(bl.lines||[]).length,bl.status].forEach(v=>{const td=document.createElement('td');td.textContent=v??'';tr.appendChild(td)});tr.onclick=()=>{bonLivraisonSelected=i;renderBonsLivraison()};body.appendChild(tr)});
+ const s=document.getElementById('blListStatus');if(s)s.textContent=bonsLivraisonRows().length+' bon(s) de livraison';
+}
+function printSelectedBL(){
+ if(bonLivraisonSelected<0){alert('Sélectionnez un bon de livraison.');return}
+ const bl=bonsLivraisonRows()[bonLivraisonSelected],w=window.open('','_blank');if(!w){alert('Autorisez les fenêtres pop-up pour imprimer.');return}
+ const rows=(bl.lines||[]).map(x=>'<tr><td>'+escapeHTML(x.code||'')+'</td><td>'+escapeHTML(x.label||'')+'</td><td>'+devisFmt(x.qty)+'</td><td>'+escapeHTML(x.unit||'')+'</td></tr>').join('');
+ w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+escapeHTML(bl.id)+'</title><style>body{font:13px Arial;padding:28px}table{width:100%;border-collapse:collapse;margin-top:20px}td,th{border:1px solid #999;padding:8px;text-align:left}h1{font-size:22px}</style></head><body><h1>BON DE LIVRAISON '+escapeHTML(bl.id)+'</h1><p>Date : '+escapeHTML(bl.date)+'<br>Commande : '+escapeHTML(bl.orderId)+'<br>Client : '+escapeHTML(bl.clientName)+' ('+escapeHTML(bl.clientCode)+')</p><table><thead><tr><th>Code article</th><th>Désignation</th><th>Quantité livrée</th><th>Unité</th></tr></thead><tbody>'+rows+'</tbody></table><p>Signature client : __________________________</p></body></html>');w.document.close();w.focus();w.print();
 }
 function printSelectedCommandeClient(){
  if(commandeClientSelected<0){alert('Sélectionnez une commande.');return}
