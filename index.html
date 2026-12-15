@@ -1045,6 +1045,14 @@ function showForm(name,record){
   }else{input=document.createElement('input');input.type=field[1]}
   input.id='field_'+i;input.value=record[field[0]]??'';area.appendChild(input);
  });
+ if(name==='Utilisateurs'&&editIndex>=0){
+  const facePanel=document.createElement('section');facePanel.id='faceIdCameraPanel';
+  facePanel.style.cssText='grid-column:1/-1;margin-top:12px;padding:12px;border:1px solid #9aaaba;background:#f4f7fa;border-radius:5px';
+  facePanel.innerHTML='<strong>Face ID — préparation</strong><p style="margin:6px 0;color:#52677b">Face ID sera facultative pour cet utilisateur. Le mot de passe restera toujours disponible.</p><p id="faceIdCameraStatus" style="margin:6px 0">Test caméra uniquement : aucune photo ni donnée biométrique ne sera enregistrée.</p><video id="faceIdCameraVideo" autoplay playsinline muted style="display:none;width:100%;max-width:320px;background:#172536;border-radius:4px"></video><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="action" id="faceIdCameraTest">Tester la caméra</button><button type="button" class="action" id="faceIdCameraStop" disabled>Arrêter la caméra</button></div>';
+  area.appendChild(facePanel);
+  document.getElementById('faceIdCameraTest').onclick=startFaceIdCameraTest;
+  document.getElementById('faceIdCameraStop').onclick=stopFaceIdCameraTest;
+ }
  document.getElementById('modal').style.display='flex';
  // Placer directement le curseur dans le premier champ.
  setTimeout(()=>{const first=document.querySelector('#formFields input:not([readonly]),#formFields select');if(first){first.focus();if(first.select)first.select()}},120);
@@ -1052,7 +1060,24 @@ function showForm(name,record){
 function refocusFormField(id){
  setTimeout(()=>{const field=document.getElementById(id);if(field){field.focus();if(field.select)field.select()}},120);
 }
-function closeModal(){document.getElementById('modal').style.display='none'}
+let faceIdCameraStream=null;
+async function startFaceIdCameraTest(){
+ const status=document.getElementById('faceIdCameraStatus'),video=document.getElementById('faceIdCameraVideo');
+ if(!navigator.mediaDevices?.getUserMedia){if(status)status.textContent='Caméra indisponible dans cet environnement.';return}
+ try{
+  stopFaceIdCameraTest();
+  faceIdCameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
+  video.srcObject=faceIdCameraStream;video.style.display='block';
+  document.getElementById('faceIdCameraTest').disabled=true;document.getElementById('faceIdCameraStop').disabled=false;
+  if(status)status.textContent='Caméra active. Vérifiez que votre visage apparaît clairement. Aucun enregistrement ne sera effectué.';
+ }catch(error){if(status)status.textContent='Impossible d’ouvrir la caméra : '+(error?.message||'autorisation refusée.');}
+}
+function stopFaceIdCameraTest(){
+ if(faceIdCameraStream){faceIdCameraStream.getTracks().forEach(track=>track.stop());faceIdCameraStream=null;}
+ const video=document.getElementById('faceIdCameraVideo');if(video){video.pause();video.srcObject=null;video.style.display='none';}
+ const start=document.getElementById('faceIdCameraTest'),stop=document.getElementById('faceIdCameraStop');if(start)start.disabled=false;if(stop)stop.disabled=true;
+}
+function closeModal(){stopFaceIdCameraTest();document.getElementById('modal').style.display='none'}
 
 /* Gestion rapide : toutes les autorisations d'un utilisateur dans un seul tableau */
 function manageAccessRights(){
