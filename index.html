@@ -1072,7 +1072,8 @@ async function startFaceIdCameraTest(){
   faceIdCameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
   video.srcObject=faceIdCameraStream;video.style.display='block';
   document.getElementById('faceIdCameraTest').disabled=true;document.getElementById('faceIdCameraStop').disabled=false;
-  if(status)status.textContent='Caméra active. Placez un seul visage face à la caméra, avec un bon éclairage.';\n  const enroll=document.getElementById('faceIdEnroll');if(enroll)enroll.disabled=!isAdmin();
+  if(status)status.textContent='Caméra active. Placez un seul visage face à la caméra, avec un bon éclairage.';
+  const enroll=document.getElementById('faceIdEnroll');if(enroll)enroll.disabled=!isAdmin();
  }catch(error){if(status)status.textContent='Impossible d’ouvrir la caméra : '+(error?.message||'autorisation refusée.');}
 }
 async function refreshFaceIdPanel(){
