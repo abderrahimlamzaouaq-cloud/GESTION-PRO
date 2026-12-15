@@ -55,7 +55,9 @@ def extract_embedding(image, detector, recognizer):
 
 def main():
     # PyInstaller extracts bundled resources into _MEIPASS; source runs use this file folder.
-    root = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))\n    yunet_path = root / "models" / "face_detection_yunet_2023mar.onnx"\n    sface_path = root / "models" / "face_recognition_sface_2021dec.onnx"
+    root = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+    yunet_path = root / "models" / "face_detection_yunet_2023mar.onnx"
+    sface_path = root / "models" / "face_recognition_sface_2021dec.onnx"
     if not yunet_path.is_file() or not sface_path.is_file():
         fail("Les modèles Face ID ne sont pas installés.")
 
