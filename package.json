@@ -1,4 +1,3 @@
-
 {
   "name": "gestion-pro",
   "version": "1.0.0",
@@ -42,6 +41,12 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true
-    }
+    },
+    "extraResources": [
+      {
+        "from": "native/windows-hello/publish/windows-hello.exe",
+        "to": "windows-hello.exe"
+      }
+    ]
   }
 }
