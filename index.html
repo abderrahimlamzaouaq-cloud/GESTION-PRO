@@ -54,7 +54,7 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
 .loginBody #password{grid-column:2;grid-row:3}
 .loginBody input,.loginBody select{width:100%;height:28px;padding:4px;border:1px solid #9ba9b6;border-radius:3px;font:13px Arial;background:#fff;color:#222}.loginBody select#login{display:none}.loginSelectWrap{grid-column:2;grid-row:2;position:relative;width:100%;z-index:7000}.loginSelectButton{width:100%;height:28px;padding:4px 7px;border:1px solid #9ba9b6;border-radius:3px;background:#fff;color:#222;font:13px Arial;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.loginSelectMenu{display:none;position:absolute;left:0;top:calc(100% + 2px);width:100%;max-height:190px;overflow-y:auto;background:#fff;border:1px solid #71869a;box-shadow:0 3px 9px #0005;z-index:10000}.loginSelectMenu.open{display:block}.loginSelectOption{display:block;width:100%;padding:7px 8px;border:0;border-bottom:1px solid #e1e6eb;background:#fff;color:#222;text-align:left;font:13px Arial;cursor:pointer}.loginSelectOption:hover,.loginSelectOption.active{background:#dceaf6}
 .loginActions{grid-column:3;grid-row:1/4;display:flex;flex-direction:column;gap:5px;align-items:flex-end;justify-content:center}
-.loginBtn{width:96px;height:28px;background:linear-gradient(#fff,#e3e3e3);border:1px solid #aaa;border-radius:4px;color:#173c68;font-size:13px;cursor:pointer}
+.loginBtn{width:110px;height:28px;background:linear-gradient(#fff,#e3e3e3);border:1px solid #aaa;border-radius:4px;color:#173c68;font-size:13px;cursor:pointer}
 .loginBtn:hover{background:#e8eef5}
 .loginError{position:absolute;left:20px;right:20px;bottom:0;color:#b3261e;min-height:12px;font-size:11px}
 @media(max-width:560px){.loginBox{height:auto;min-height:222px}.loginBody{grid-template-columns:105px minmax(100px,1fr);grid-template-rows:auto 34px 34px auto;height:auto;row-gap:9px}.loginIntro{grid-column:1/3}.loginActions{grid-column:1/3;grid-row:4;flex-direction:row;justify-content:flex-end}.loginError{position:static;grid-column:1/3}}.userInfo{margin-left:auto;padding:8px;color:#244f76}
@@ -82,6 +82,8 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
    <div class="loginActions">
     <button class="loginBtn" id="loginOkButton" type="button">✔ &nbsp; OK</button>
     <button class="loginBtn" id="loginCancelButton" type="button">↩ &nbsp; Annuler</button>
+    <button class="loginBtn" id="loginHelloButton" type="button" title="Connexion avec Windows Hello">🔐 Hello</button>
+    <button class="loginBtn" id="loginLinkHelloButton" type="button" title="Associer ce compte à Windows Hello">Lier Hello</button>
    </div>
    <div class="loginError" id="loginError"></div>
   </div>
@@ -532,6 +534,14 @@ function refreshWorkspaceCompanyTitle(){
  const title=document.getElementById('workspaceCompanyTitle');
  if(title)title.textContent=getActiveCompanyName();
 }
+function completeLogin(found){
+ currentUser=found;document.getElementById('currentUser').textContent='Utilisateur : '+(found['Nom complet']||found.Login);
+ document.getElementById('loginScreen').classList.add('hidden');document.getElementById('application').classList.remove('hidden');
+ document.getElementById('loginError').textContent='';
+ const d=dossiers.find(x=>x.id===activeDossierId);
+ document.getElementById('workspace').innerHTML='<h2 id="workspaceCompanyTitle" class="company-title">'+escapeHTML(getActiveCompanyName())+'</h2><p class="workspace-welcome">Bonjour '+escapeHTML(found['Nom complet']||found.Login)+', choisissez un module pour commencer.</p><p style="text-align:center">Dossier actif : <strong>'+escapeHTML(d?d.name:'')+'</strong></p>';
+ updateDossierLabel();refreshInterface();
+}
 function connect(){
  const error=document.getElementById('loginError');
  try{
@@ -541,16 +551,59 @@ function connect(){
   if(!user){error.textContent='Veuillez choisir un nom d’utilisateur.';return}
   const found=database.Utilisateurs.find(u=>String(u.Login||'').trim().toLowerCase()===user.toLowerCase()&&String(u['Mot de passe']??'')===pass&&String(u.Actif??'Oui').trim().toLowerCase()==='oui');
   if(!found){error.textContent='Login, mot de passe incorrect ou utilisateur inactif.';return}
-  currentUser=found;document.getElementById('currentUser').textContent='Utilisateur : '+found['Nom complet'];
-  document.getElementById('loginScreen').classList.add('hidden');document.getElementById('application').classList.remove('hidden');
-  error.textContent='';
-  const d=dossiers.find(x=>x.id===activeDossierId);
-  document.getElementById('workspace').innerHTML='<h2 id="workspaceCompanyTitle" class="company-title">'+escapeHTML(getActiveCompanyName())+'</h2><p class="workspace-welcome">Bonjour '+escapeHTML(found['Nom complet'])+', choisissez un module pour commencer.</p><p style="text-align:center">Dossier actif : <strong>'+escapeHTML(d?d.name:'')+'</strong></p>';
-  updateDossierLabel();refreshInterface();
+  completeLogin(found);
  }catch(err){
   console.error('Erreur connexion GESTION PRO:',err);
   error.textContent='Erreur de connexion : '+String(err?.message||err);
  }
+}
+function windowsHelloMessage(result){
+ const messages={
+  NotConfiguredForUser:'Windows Hello n’est pas configuré pour cet utilisateur Windows. Configurez-le dans Paramètres > Comptes > Options de connexion.',
+  DeviceNotPresent:'Aucun appareil Windows Hello disponible sur ce PC.',
+  DisabledByPolicy:'Windows Hello est désactivé par une règle de sécurité.',
+  DeviceBusy:'Le capteur Windows Hello est occupé. Réessayez.',
+  Canceled:'Vérification annulée.',
+  RetriesExhausted:'Trop de tentatives. Réessayez plus tard.'
+ };
+ return messages[result]||'Windows Hello n’a pas confirmé votre identité ('+String(result||'indisponible')+').';
+}
+async function loginWithWindowsHello(){
+ const error=document.getElementById('loginError');
+ const button=document.getElementById('loginHelloButton');
+ if(!dossierIsOpen){error.textContent='Veuillez d’abord ouvrir un dossier.';return}
+ button.disabled=true;error.textContent='Vérification Windows Hello en cours...';
+ try{
+  const binding=await window.gestionPro.getWindowsHelloBinding();
+  if(!binding?.success||!binding.login){error.textContent='Aucun compte lié. Choisissez votre compte, saisissez le mot de passe puis cliquez sur « Lier Hello ». ';return}
+  const found=database.Utilisateurs.find(u=>String(u.Login||'').trim().toLowerCase()===String(binding.login).toLowerCase()&&String(u.Actif??'Oui').trim().toLowerCase()==='oui');
+  if(!found){error.textContent='Le compte lié n’existe pas dans ce dossier ou il est inactif. Reconnectez-vous avec le mot de passe et liez le compte à nouveau.';return}
+  const result=await window.gestionPro.verifyWindowsHello();
+  if(!result?.success){error.textContent=result?.message||'Impossible de lancer Windows Hello.';return}
+  if(!result.verified){error.textContent=windowsHelloMessage(result.result);return}
+  document.getElementById('login').value=found.Login;renderLoginDropdown();completeLogin(found);
+ }catch(err){error.textContent='Erreur Windows Hello : '+String(err?.message||err)}
+ finally{button.disabled=false}
+}
+async function linkWindowsHello(){
+ const error=document.getElementById('loginError');
+ const button=document.getElementById('loginLinkHelloButton');
+ if(!dossierIsOpen){error.textContent='Veuillez d’abord ouvrir un dossier.';return}
+ const login=String(document.getElementById('login')?.value||'').trim();
+ const password=document.getElementById('password')?.value||'';
+ if(!login||!password){error.textContent='Choisissez votre compte et saisissez son mot de passe avant la liaison.';return}
+ const found=database.Utilisateurs.find(u=>String(u.Login||'').trim().toLowerCase()===login.toLowerCase()&&String(u['Mot de passe']??'')===password&&String(u.Actif??'Oui').trim().toLowerCase()==='oui');
+ if(!found){error.textContent='Login, mot de passe incorrect ou utilisateur inactif.';return}
+ button.disabled=true;error.textContent='Confirmez votre identité pour associer ce compte...';
+ try{
+  const result=await window.gestionPro.verifyWindowsHello();
+  if(!result?.success){error.textContent=result?.message||'Impossible de lancer Windows Hello.';return}
+  if(!result.verified){error.textContent=windowsHelloMessage(result.result);return}
+  const saved=await window.gestionPro.saveWindowsHelloBinding(found.Login);
+  if(!saved?.success)throw new Error(saved?.message||'Impossible d’enregistrer la liaison.');
+  error.textContent='Windows Hello est maintenant associé au compte '+found.Login+'. Vous pourrez l’utiliser à la prochaine connexion.';
+ }catch(err){error.textContent='Erreur pendant la liaison : '+String(err?.message||err)}
+ finally{button.disabled=false}
 }
 document.getElementById('password').addEventListener('keydown',e=>{if(e.key==='Enter')connect()});
 let appConfirmResolver=null;
@@ -1100,6 +1153,8 @@ function exportCSV(name){
 /* Initialisation */
 document.getElementById("loginSelectButton")?.addEventListener("click",toggleLoginDropdown);
 document.getElementById("loginOkButton")?.addEventListener("click",connect);
+document.getElementById("loginHelloButton")?.addEventListener("click",loginWithWindowsHello);
+document.getElementById("loginLinkHelloButton")?.addEventListener("click",linkWindowsHello);
 document.getElementById("loginCancelButton")?.addEventListener("click",cancelLogin);
 document.getElementById("loginCloseButton")?.addEventListener("click",cancelLogin);
 refreshLoginUsers();window.addEventListener("load",refreshLoginUsers);updateDossierLabel();refreshDossierCompanies();refreshLicenseState();
