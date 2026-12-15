@@ -20,7 +20,8 @@
       "index.html",
       "main.js",
       "preload.js",
-      "package.json"
+      "package.json",
+      "native/face-id/face_engine.py"
     ],
     "directories": {
       "output": "dist"
@@ -46,6 +47,10 @@
       {
         "from": "native/windows-hello/publish/windows-hello.exe",
         "to": "windows-hello.exe"
+      },
+      {
+        "from": "native/face-id/dist/face-engine.exe",
+        "to": "face-engine.exe"
       }
     ]
   }
