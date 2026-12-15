@@ -3,7 +3,7 @@ const { app, BrowserWindow, Menu, ipcMain, dialog, safeStorage, session } = requ
 const path = require('path');
 const fs = require('fs/promises');
 const crypto = require('crypto');
-const { execFile } = require('child_process');
+const { execFile, spawn } = require('child_process');
 const { promisify } = require('util');
 const execFileAsync = promisify(execFile);
 
@@ -167,6 +167,41 @@ async function writeFaceTemplates(templates) {
   await fs.mkdir(path.dirname(file), { recursive: true });
   await fs.writeFile(file, safeStorage.encryptString(JSON.stringify(templates)));
 }
+ipcMain.handle('face-id:extract-embedding', async (event, imageBase64) => {
+  let child;
+  try {
+    const senderUrl = String(event.senderFrame?.url || '');
+    if (!senderUrl.startsWith('file://')) throw new Error('Source de demande non autorisée.');
+    if (typeof imageBase64 !== 'string' || imageBase64.length > 11 * 1024 * 1024) throw new Error('Image invalide ou trop volumineuse.');
+    const helperPath = app.isPackaged
+      ? path.join(process.resourcesPath, 'face-engine.exe')
+      : path.join(__dirname, 'native', 'face-id', 'dist', 'face-engine.exe');
+    const result = await new Promise((resolve, reject) => {
+      child = spawn(helperPath, [], { windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
+      let stdout = '';
+      let stderr = '';
+      const timer = setTimeout(() => { child.kill(); reject(new Error('Le traitement Face ID a dépassé le délai autorisé.')); }, 30000);
+      child.stdout.setEncoding('utf8');
+      child.stderr.setEncoding('utf8');
+      child.stdout.on('data', chunk => { stdout += chunk; if (stdout.length > 200000) { child.kill(); reject(new Error('Réponse Face ID trop volumineuse.')); } });
+      child.stderr.on('data', chunk => { stderr += chunk; if (stderr.length > 12000) stderr = stderr.slice(-12000); });
+      child.on('error', error => { clearTimeout(timer); reject(new Error('Moteur Face ID indisponible : ' + error.message)); });
+      child.on('close', code => {
+        clearTimeout(timer);
+        if (code !== 0) return reject(new Error(stderr.trim() || 'Le moteur Face ID a échoué.'));
+        try { resolve(JSON.parse(stdout.trim())); } catch { reject(new Error('Réponse invalide du moteur Face ID.')); }
+      });
+      child.stdin.end(JSON.stringify({ action: 'extract', image: imageBase64 }));
+    });
+    if (!result?.success || !Array.isArray(result.embedding) || result.embedding.length !== 128) {
+      throw new Error(result?.message || 'Aucun gabarit facial valide n’a été produit.');
+    }
+    return { success: true, version: result.version, algorithm: result.algorithm, embedding: result.embedding };
+  } catch (error) {
+    return { success: false, message: error.message || 'Extraction faciale impossible.' };
+  }
+});
+
 ipcMain.handle('face-id:get-template', async (_event, loginValue) => {
   try {
     const login = String(loginValue || '').trim().toLowerCase();
@@ -182,7 +217,7 @@ ipcMain.handle('face-id:save-template', async (_event, payload) => {
     const login = String(payload?.login || '').trim().toLowerCase();
     const template = payload?.template;
     if (!login || login.length > 100) throw new Error('Utilisateur invalide.');
-    if (!template || typeof template !== 'object' || Array.isArray(template)) throw new Error('Gabarit facial invalide.');
+    if (!template || typeof template !== 'object' || Array.isArray(template) || template.algorithm !== 'opencv-sface-128' || !Array.isArray(template.embedding) || template.embedding.length !== 128 || template.embedding.some(v => !Number.isFinite(v))) throw new Error('Gabarit facial invalide.');
     const serialized = JSON.stringify(template);
     if (serialized.length > 200000) throw new Error('Gabarit facial trop volumineux.');
     const templates = await readFaceTemplates();
