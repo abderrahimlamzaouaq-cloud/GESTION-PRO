@@ -602,7 +602,7 @@ function openVenteMenu(){
  let w=document.getElementById('win_Vente_Menu');
  if(w){w.style.display='flex';w.style.zIndex=++zCounter;return}
  w=document.createElement('div');w.className='window';w.id='win_Vente_Menu';w.style.width='420px';w.style.height='250px';w.style.left='180px';w.style.top='170px';w.style.zIndex=++zCounter;
- w.innerHTML='<div class="titlebar"><span>VENTE - DOCUMENTS</span><button onclick="closeWindow(\'win_Vente_Menu\')">✕</button></div><div class="toolbar"><span>Choisissez un document :</span></div><div class="tablearea"><table><thead><tr><th>Document</th><th>État</th></tr></thead><tbody><tr style="cursor:pointer" onclick="closeWindow(\'win_Vente_Menu\');openDevisList()"><td>Devis</td><td>Disponible</td></tr></tbody></table></div><div class="status">Sélectionnez Devis pour afficher la liste des devis.</div>';
+ w.innerHTML='<div class="titlebar"><span>VENTE - DOCUMENTS</span><button onclick="closeWindow(\'win_Vente_Menu\')">✕</button></div><div class="toolbar"><span>Choisissez un document :</span></div><div class="tablearea"><table><thead><tr><th>Document</th><th>État</th></tr></thead><tbody><tr style="cursor:pointer" onclick="closeWindow(\'win_Vente_Menu\');openDevisList()"><td>Devis</td><td>Disponible</td></tr><tr style="cursor:pointer" onclick="closeWindow(\'win_Vente_Menu\');openCommandesClients()"><td>Commandes clients</td><td>Disponible</td></tr></tbody></table></div><div class="status">Sélectionnez Devis pour afficher la liste des devis.</div>';
  document.getElementById('windows').appendChild(w);makeDraggable(w);w.addEventListener('mousedown',()=>w.style.zIndex=++zCounter);
 }
 function devisRows(){if(!Array.isArray(database.Devis))database.Devis=[];return database.Devis}
@@ -615,7 +615,7 @@ function openDevisList(){
  if(!canAccess('Vente')){alert('Accès refusé : vous ne possédez pas la permission Consulter pour Vente.');return}
  let w=document.getElementById('win_Vente');if(w){w.style.display='flex';w.style.zIndex=++zCounter;renderDevisList();return}
  w=document.createElement('div');w.className='window devis-list-window';w.id='win_Vente';w.style.left='35px';w.style.top='145px';w.style.zIndex=++zCounter;
- w.innerHTML='<div class="titlebar"><span>LISTE DES DEVIS</span><button onclick="closeWindow(\'win_Vente\')">✕</button></div><div class="toolbar"><button class="action" onclick="newDevis()">➕ Ajouter</button><button class="action" onclick="editSelectedDevis()">✏️ Modifier</button><button class="action" onclick="deleteSelectedDevis()">🗑️ Supprimer</button><button class="action" onclick="showAllDevis()">Afficher tout</button><button class="action" onclick="setSelectedDevisStatus(\'Envoyé\')">Envoyer</button><button class="action" onclick="setSelectedDevisStatus(\'Accepté\')">Accepter</button><button class="action" onclick="setSelectedDevisStatus(\'Refusé\')">Refuser</button><button class="action" onclick="setSelectedDevisStatus(\'Dévalider\')">Dévalider</button><button class="action" onclick="closeWindow(\'win_Vente\')">Quitter</button></div><div class="searchbar">Recherche : <input id="devisSearch" oninput="renderDevisList()" placeholder="N° Devis, client..."></div><div class="tablearea"><table class="devis-list"><thead><tr><th>N° Devis</th><th>Date</th><th>Utilisateur</th><th>Code Client</th><th>Appellation</th><th>Total HT</th><th>Total TTC</th><th>État</th></tr></thead><tbody id="devisListBody"></tbody></table></div><div class="status" id="devisListStatus"></div>';
+ w.innerHTML='<div class="titlebar"><span>LISTE DES DEVIS</span><button onclick="closeWindow(\'win_Vente\')">✕</button></div><div class="toolbar"><button class="action" onclick="newDevis()">➕ Ajouter</button><button class="action" onclick="editSelectedDevis()">✏️ Modifier</button><button class="action" onclick="deleteSelectedDevis()">🗑️ Supprimer</button><button class="action" onclick="showAllDevis()">Afficher tout</button><button class="action" onclick="setSelectedDevisStatus(\'Envoyé\')">Envoyer</button><button class="action" onclick="setSelectedDevisStatus(\'Accepté\')">Accepter</button><button class="action" onclick="setSelectedDevisStatus(\'Refusé\')">Refuser</button><button class="action" onclick="setSelectedDevisStatus(\'Dévalider\')">Dévalider</button><button class="action" onclick="convertSelectedDevis()">Transformer en Commande</button><button class="action" onclick="closeWindow(\'win_Vente\')">Quitter</button></div><div class="searchbar">Recherche : <input id="devisSearch" oninput="renderDevisList()" placeholder="N° Devis, client..."></div><div class="tablearea"><table class="devis-list"><thead><tr><th>N° Devis</th><th>Date</th><th>Utilisateur</th><th>Code Client</th><th>Appellation</th><th>Total HT</th><th>Total TTC</th><th>État</th></tr></thead><tbody id="devisListBody"></tbody></table></div><div class="status" id="devisListStatus"></div>';
  document.getElementById('windows').appendChild(w);makeDraggable(w);w.addEventListener('mousedown',()=>w.style.zIndex=++zCounter);renderDevisList();
 }
 function showAllDevis(){const search=document.getElementById('devisSearch');if(search)search.value='';renderDevisList()}
@@ -715,6 +715,39 @@ async function setSelectedDevisStatus(status){
  }
  d.statusUpdatedAt=new Date().toISOString();d.statusUpdatedBy=currentUser?.['Nom complet']||currentUser?.Login||'';
  persist();renderDevisList();alert('État du devis mis à jour : '+d.status+'.');
+}
+function commandesClientsRows(){if(!Array.isArray(database.CommandesClients))database.CommandesClients=[];return database.CommandesClients}
+function nextCommandeClient(){return commandesClientsRows().reduce((m,x)=>Math.max(m,Number(x.number)||0),0)+1}
+function openCommandesClients(){
+ if(!dossierIsOpen){alert('Veuillez ouvrir un dossier avant d’utiliser les modules.');showDossierList();return}
+ if(!canAccess('Vente')){alert('Accès refusé : permission Vente requise.');return}
+ let w=document.getElementById('win_CommandesClients');
+ if(w){w.style.display='flex';w.style.zIndex=++zCounter;renderCommandesClients();return}
+ w=document.createElement('div');w.className='window';w.id='win_CommandesClients';w.style.width='900px';w.style.height='440px';w.style.left='75px';w.style.top='125px';w.style.zIndex=++zCounter;
+ w.innerHTML='<div class="titlebar"><span>COMMANDES CLIENTS</span><button onclick="closeWindow(\'win_CommandesClients\')">✕</button></div><div class="toolbar"><button class="action" onclick="renderCommandesClients()">Actualiser</button><button class="action" onclick="printSelectedCommandeClient()">Imprimer</button><button class="action" onclick="closeWindow(\'win_CommandesClients\')">Quitter</button></div><div class="tablearea"><table><thead><tr><th>N° Commande</th><th>Date</th><th>N° Devis</th><th>Client</th><th>Total HT</th><th>TVA</th><th>Total TTC</th><th>État</th></tr></thead><tbody id="commandesClientsBody"></tbody></table></div><div class="status" id="commandesClientsStatus"></div>';
+ document.getElementById('windows').appendChild(w);makeDraggable(w);w.addEventListener('mousedown',()=>w.style.zIndex=++zCounter);renderCommandesClients();
+}
+let commandeClientSelected=-1;
+function renderCommandesClients(){
+ const body=document.getElementById('commandesClientsBody');if(!body)return;body.innerHTML='';
+ commandesClientsRows().forEach((o,i)=>{const tr=document.createElement('tr');if(i===commandeClientSelected)tr.className='selected';[o.number,o.date,o.devisNumber,o.clientName,devisFmt(o.totalHT),devisFmt(o.vat),devisFmt(o.totalTTC),o.status||'En cours'].forEach(v=>{const td=document.createElement('td');td.textContent=v??'';tr.appendChild(td)});tr.onclick=()=>{commandeClientSelected=i;renderCommandesClients()};body.appendChild(tr)});
+ const s=document.getElementById('commandesClientsStatus');if(s)s.textContent=commandesClientsRows().length+' commande(s) client';
+}
+async function convertSelectedDevis(){
+ if(!canAction('Vente','Modifier')&&!canAction('Vente','Ajouter')){alert('Action non autorisée.');return}
+ if(devisSelected<0){alert('Sélectionnez un devis accepté.');return}
+ const d=devisRows()[devisSelected];
+ if(d.status!=='Accepté'){alert('Seuls les devis avec l’état « Accepté » peuvent être transformés.');return}
+ if(d.convertedToOrderId){alert('Ce devis a déjà été transformé en commande N° '+d.convertedToOrderId+'.');return}
+ if(!await askConfirm('Transformer le devis N° '+d.number+' en commande client ?'))return;
+ const number=nextCommandeClient(),order={id:'CMD-'+String(number).padStart(5,'0'),number,date:devisNow(),devisNumber:d.number,devisDate:d.date,clientCode:d.clientCode,clientName:d.clientName,contact:d.contact,clientAddress:d.clientAddress,clientCity:d.clientCity,clientEmail:d.clientEmail,clientICE:d.clientICE,commercial:d.commercial,totalHT:Number(d.totalHT)||0,vat:Number(d.vat)||0,totalTTC:Number(d.totalTTC)||0,discountRate:Number(d.discountRate)||0,discountAmount:Number(d.discountAmount)||0,lines:(d.lines||[]).map(x=>({...x})),observation:d.observation||'',status:'En cours',sourceDevisStatus:d.status,createdAt:new Date().toISOString(),createdBy:currentUser?.['Nom complet']||currentUser?.Login||''};
+ commandesClientsRows().push(order);d.convertedToOrderId=order.id;d.convertedAt=order.createdAt;persist();renderDevisList();alert('Commande client '+order.id+' créée avec succès. Le stock n’a pas été modifié.');openCommandesClients();
+}
+function printSelectedCommandeClient(){
+ if(commandeClientSelected<0){alert('Sélectionnez une commande.');return}
+ const o=commandesClientsRows()[commandeClientSelected],w=window.open('','_blank');if(!w){alert('Autorisez les fenêtres pop-up pour imprimer.');return}
+ const rows=(o.lines||[]).map(x=>'<tr><td>'+escapeHTML(x.code||'')+'</td><td>'+escapeHTML(x.label||'')+'</td><td>'+devisFmt(x.qty)+'</td><td>'+devisFmt(x.price)+'</td><td>'+devisFmt(x.tvaRate)+'%</td></tr>').join('');
+ w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Commande '+escapeHTML(o.id)+'</title><style>body{font:13px Arial;padding:28px}table{width:100%;border-collapse:collapse;margin-top:20px}td,th{border:1px solid #999;padding:8px;text-align:left}h1{font-size:22px}.tot{margin-top:20px;text-align:right;line-height:1.8}</style></head><body><h1>COMMANDE CLIENT '+escapeHTML(o.id)+'</h1><p>Date : '+escapeHTML(o.date)+'<br>Devis origine : '+escapeHTML(o.devisNumber)+'<br>Client : '+escapeHTML(o.clientName)+' ('+escapeHTML(o.clientCode)+')</p><table><thead><tr><th>Code</th><th>Désignation</th><th>Qté</th><th>PU HT</th><th>TVA</th></tr></thead><tbody>'+rows+'</tbody></table><div class="tot">Total HT : '+devisFmt(o.totalHT)+'<br>TVA : '+devisFmt(o.vat)+'<br><b>Total TTC : '+devisFmt(o.totalTTC)+'</b></div><script>window.onload=()=>window.print()<\/script></body></html>');w.document.close();
 }
 async function deleteSelectedDevis(){if(!canAction('Vente','Supprimer')){alert('Action Supprimer non autorisée.');return}if(devisSelected<0){alert('Sélectionnez un devis.');return}if(!await askConfirm('Supprimer le devis N° '+devisRows()[devisSelected].number+' ?'))return;devisRows().splice(devisSelected,1);devisSelected=-1;persist();renderDevisList()}
 
