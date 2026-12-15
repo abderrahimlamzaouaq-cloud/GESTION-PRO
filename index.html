@@ -1048,10 +1048,13 @@ function showForm(name,record){
  if(name==='Utilisateurs'&&editIndex>=0){
   const facePanel=document.createElement('section');facePanel.id='faceIdCameraPanel';
   facePanel.style.cssText='grid-column:1/-1;margin-top:12px;padding:12px;border:1px solid #9aaaba;background:#f4f7fa;border-radius:5px';
-  facePanel.innerHTML='<strong>Face ID — préparation</strong><p style="margin:6px 0;color:#52677b">Face ID sera facultative pour cet utilisateur. Le mot de passe restera toujours disponible.</p><p id="faceIdCameraStatus" style="margin:6px 0">Test caméra uniquement : aucune photo ni donnée biométrique ne sera enregistrée.</p><video id="faceIdCameraVideo" autoplay playsinline muted style="display:none;width:100%;max-width:320px;background:#172536;border-radius:4px"></video><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="action" id="faceIdCameraTest">Tester la caméra</button><button type="button" class="action" id="faceIdCameraStop" disabled>Arrêter la caméra</button></div>';
+  facePanel.innerHTML='<strong>Face ID — inscription locale</strong><p style="margin:6px 0;color:#52677b">Inscription facultative pour cet utilisateur. Le mot de passe reste toujours disponible. Seul ADMIN peut enregistrer ou remplacer un gabarit.</p><p id="faceIdCameraStatus" style="margin:6px 0">Vérification du statut Face ID...</p><video id="faceIdCameraVideo" autoplay playsinline muted style="display:none;width:100%;max-width:320px;background:#172536;border-radius:4px"></video><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="action" id="faceIdCameraTest">Ouvrir la caméra</button><button type="button" class="action" id="faceIdEnroll" disabled>Enregistrer Face ID</button><button type="button" class="action" id="faceIdDelete" disabled>Supprimer Face ID</button><button type="button" class="action" id="faceIdCameraStop" disabled>Arrêter la caméra</button></div><p class="smallmuted">La photo reste en mémoire vive pour l’extraction. Seul le gabarit numérique est enregistré, chiffré localement.</p>';
   area.appendChild(facePanel);
   document.getElementById('faceIdCameraTest').onclick=startFaceIdCameraTest;
   document.getElementById('faceIdCameraStop').onclick=stopFaceIdCameraTest;
+  document.getElementById('faceIdEnroll').onclick=enrollFaceIdForUser;
+  document.getElementById('faceIdDelete').onclick=deleteFaceIdForUser;
+  refreshFaceIdPanel();
  }
  document.getElementById('modal').style.display='flex';
  // Placer directement le curseur dans le premier champ.
@@ -1069,13 +1072,56 @@ async function startFaceIdCameraTest(){
   faceIdCameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
   video.srcObject=faceIdCameraStream;video.style.display='block';
   document.getElementById('faceIdCameraTest').disabled=true;document.getElementById('faceIdCameraStop').disabled=false;
-  if(status)status.textContent='Caméra active. Vérifiez que votre visage apparaît clairement. Aucun enregistrement ne sera effectué.';
+  if(status)status.textContent='Caméra active. Placez un seul visage face à la caméra, avec un bon éclairage.';\n  const enroll=document.getElementById('faceIdEnroll');if(enroll)enroll.disabled=!isAdmin();
  }catch(error){if(status)status.textContent='Impossible d’ouvrir la caméra : '+(error?.message||'autorisation refusée.');}
+}
+async function refreshFaceIdPanel(){
+ const status=document.getElementById('faceIdCameraStatus');if(!status)return;
+ const login=String(document.getElementById('field_2')?.value||'').trim();
+ const enroll=document.getElementById('faceIdEnroll'),del=document.getElementById('faceIdDelete');
+ if(!isAdmin()){status.textContent='Seul ADMIN peut gérer Face ID.';if(enroll)enroll.disabled=true;if(del)del.disabled=true;return}
+ if(!login){status.textContent='Login utilisateur manquant.';return}
+ try{
+  const result=await window.gestionPro.getFaceTemplate(login);
+  if(!result?.success)throw new Error(result?.message||'Lecture du statut impossible.');
+  const exists=!!result.template;
+  status.textContent=exists?'Face ID déjà enregistrée pour '+login+'. Vous pouvez la remplacer ou la supprimer.':'Aucun visage enregistré pour '+login+'.';
+  if(del)del.disabled=!exists;
+  if(enroll)enroll.disabled=!faceIdCameraStream;
+ }catch(error){status.textContent=error.message||'Impossible de lire le statut Face ID.'}
+}
+async function enrollFaceIdForUser(){
+ const status=document.getElementById('faceIdCameraStatus'),video=document.getElementById('faceIdCameraVideo'),button=document.getElementById('faceIdEnroll');
+ if(!isAdmin()){if(status)status.textContent='Seul ADMIN peut enregistrer Face ID.';return}
+ const login=String(document.getElementById('field_2')?.value||'').trim();
+ if(!login){if(status)status.textContent='Saisissez et enregistrez d’abord le Login de cet utilisateur.';return}
+ if(!faceIdCameraStream||!video||video.readyState<2){if(status)status.textContent='Ouvrez la caméra et attendez que votre visage apparaisse.';return}
+ try{
+  button.disabled=true;if(status)status.textContent='Analyse du visage en cours...';
+  const canvas=document.createElement('canvas');canvas.width=640;canvas.height=480;
+  const ctx=canvas.getContext('2d');ctx.drawImage(video,0,0,canvas.width,canvas.height);
+  const dataUrl=canvas.toDataURL('image/jpeg',0.88);const imageBase64=dataUrl.split(',')[1];
+  const extracted=await window.gestionPro.extractFaceEmbedding(imageBase64);
+  if(!extracted?.success)throw new Error(extracted?.message||'Le visage n’a pas pu être analysé.');
+  const saved=await window.gestionPro.saveFaceTemplate({login,template:{version:1,algorithm:extracted.algorithm,embedding:extracted.embedding}});
+  if(!saved?.success)throw new Error(saved?.message||'Enregistrement impossible.');
+  if(status)status.textContent='Face ID enregistrée et chiffrée localement pour '+login+'.';
+  await refreshFaceIdPanel();
+ }catch(error){if(status)status.textContent=error.message||'Erreur pendant l’inscription Face ID.'}
+ finally{if(button)button.disabled=!faceIdCameraStream}
+}
+async function deleteFaceIdForUser(){
+ const status=document.getElementById('faceIdCameraStatus');const login=String(document.getElementById('field_2')?.value||'').trim();
+ if(!isAdmin()||!login)return;
+ if(!confirm('Supprimer le gabarit Face ID de '+login+' ?'))return;
+ const result=await window.gestionPro.deleteFaceTemplate(login);
+ if(status)status.textContent=result?.success?'Face ID supprimée pour '+login+'.':(result?.message||'Suppression impossible.');
+ await refreshFaceIdPanel();
 }
 function stopFaceIdCameraTest(){
  if(faceIdCameraStream){faceIdCameraStream.getTracks().forEach(track=>track.stop());faceIdCameraStream=null;}
  const video=document.getElementById('faceIdCameraVideo');if(video){video.pause();video.srcObject=null;video.style.display='none';}
- const start=document.getElementById('faceIdCameraTest'),stop=document.getElementById('faceIdCameraStop');if(start)start.disabled=false;if(stop)stop.disabled=true;
+ const start=document.getElementById('faceIdCameraTest'),stop=document.getElementById('faceIdCameraStop'),enroll=document.getElementById('faceIdEnroll');if(start)start.disabled=false;if(stop)stop.disabled=true;if(enroll)enroll.disabled=true;
 }
 function closeModal(){stopFaceIdCameraTest();document.getElementById('modal').style.display='none'}
 
