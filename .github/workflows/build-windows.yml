@@ -42,7 +42,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r native/face-id/requirements.txt pyinstaller==6.11.1
-          pyinstaller --noconfirm --clean --onefile --name face-engine --distpath native/face-id/dist --workpath native/face-id/build --specpath native/face-id --add-data "native/face-id/models;models" native/face-id/face_engine.py
+          pyinstaller --noconfirm --clean --onefile --name face-engine --distpath native/face-id/dist --workpath native/face-id/build --specpath native/face-id --add-data "models;models" native/face-id/face_engine.py
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
