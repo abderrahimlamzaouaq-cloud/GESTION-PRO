@@ -255,7 +255,7 @@ function createWindow() {
     height: 820,
     minWidth: 900,
     minHeight: 600,
-    title: 'GESTION PRO',
+    title: 'INFOGEST',
     autoHideMenuBar: true,
     backgroundColor: '#c6d0da',
     webPreferences: {
