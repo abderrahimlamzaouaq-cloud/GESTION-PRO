@@ -38,6 +38,7 @@ tr:hover{background:#e9f3fa}
 .formbody{padding:15px}
 .formbody label{display:block;margin:10px 0 4px}
 .formbody input,.formbody select{width:100%;padding:8px;border:1px solid #9aaaba}
+.dialog.client-dialog{width:1000px;height:590px;max-width:96vw;max-height:92vh;display:flex;flex-direction:column;overflow:hidden}.client-form-body{padding:0;display:flex;flex-direction:column;min-height:0;flex:1;overflow:hidden}.client-tabs{display:flex;gap:4px;padding:10px 12px 0;background:#dce5ed;border-bottom:1px solid #a8b6c3;flex-wrap:wrap}.client-tab-button{padding:9px 18px;border:1px solid #9aaaba;border-bottom:0;background:linear-gradient(#f8fafc,#cbd8e3);color:#29465f;font-weight:bold;cursor:pointer;border-radius:4px 4px 0 0}.client-tab-button.active{background:#245780;color:#fff;border-color:#245780}.client-tab-content{padding:14px 18px 20px;overflow:auto;flex:1;min-height:0;background:#edf2f7}.client-tab-panel{display:none}.client-tab-panel.active{display:block}.client-fields-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;max-width:900px}.client-field{min-width:0}.client-field label{display:block;margin:3px 0 5px;font-weight:bold;color:#344b60}.client-field input,.client-field select,.client-field textarea{width:100%;min-height:34px;padding:7px 9px;border:1px solid #9aaaba;background:#fff;border-radius:2px}.client-field textarea{min-height:68px;resize:vertical}.client-section-note{margin:0 0 12px;color:#607386;font-size:12px}@media(max-width:650px){.client-fields-grid{grid-template-columns:1fr}.client-tab-button{padding:8px 10px;font-size:12px}.dialog.client-dialog{height:94vh;max-width:98vw}}
 .dialogfoot{padding:12px;text-align:right;background:#dce5ed}
 footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px solid #879bad;padding:6px;z-index:100}
 #loginScreen{position:fixed;inset:0;z-index:5000;background:#c6d0da;display:flex;align-items:center;justify-content:center;padding:10px}
@@ -230,7 +231,7 @@ const definitions={
 'Société':[['Code','text'],['Raison sociale','text'],['Adresse','text'],['Ville','text'],['Téléphone','text'],['Email','email'],['Identifiant fiscal','text'],['ICE','text']],
 'Utilisateurs':[['Code utilisateur','text'],['Nom complet','text'],['Login','text'],['Mot de passe','password'],['Fonction','text'],['Actif','select',['Oui','Non']]],
 'Droits d’accès':[['Utilisateur','select',[]],['Module','select',modulesPermissions],['Consulter','select',['Oui','Non']],['Ajouter','select',['Oui','Non']],['Modifier','select',['Oui','Non']],['Supprimer','select',['Oui','Non']]],
-'Clients':[['Code client','text'],['Nom client','text'],['Adresse','text'],['Ville','text'],['Téléphone','text'],['Email','email'],['ICE','text'],['Plafond crédit','number'],['Solde initial','number']],
+'Clients':[['Code client','text'],['Nom client','text'],['Type client','select',['Société','Particulier']],['Adresse','text'],['Ville','text'],['Pays','text'],['Téléphone','text'],['GSM','text'],['Email','email'],['Fax','text'],['Site web','text'],['Contact','text'],['Identifiant fiscal','text'],['ICE','text'],['RC','text'],['Patente','text'],['Code postal','text'],['Catégorie','text'],['Plafond crédit','number'],['Délai paiement','number'],['Solde initial','number'],['Encours','number'],['Remise %','number'],['Commercial','text'],['Groupe','text'],['Type tarif','text'],['Fonction','text'],['Date création','date'],['Date dernière opération','date'],['Date relance','date'],['Mode règlement','select',['Espèces','Chèque','Virement','Traite','Prélèvement','Autre']],['Banque','text'],['RIB','text'],['Adresse facturation','text'],['Adresse livraison','text'],['Observations','text'],['Actif','select',['Oui','Non']],['Bloqué','select',['Non','Oui']]],
 'Fournisseurs':[['Code fournisseur','text'],['Raison sociale','text'],['Adresse','text'],['Ville','text'],['Téléphone','text'],['Email','email'],['ICE','text'],['Solde initial','number']],
 'Commercial':[['Code commercial','text'],['Nom complet','text'],['Téléphone','text'],['Adresse','text'],['Commission %','number']],
 'Famille':[['Code famille','text'],['Désignation','text'],['Description','text']],
@@ -1039,6 +1040,12 @@ function showForm(name,record){
  const saveButton=document.querySelector('#modal .dialogfoot button:last-child');saveButton.textContent='Enregistrer';saveButton.onclick=saveRecord;
  document.getElementById('modalTitle').textContent=(editIndex<0?'Ajouter : ':'Modifier : ')+name;
  const area=document.getElementById('formFields');area.innerHTML='';
+ if(name==='Clients'){
+  renderClientForm(record);
+  document.getElementById('modal').style.display='flex';
+  setTimeout(()=>{const first=document.querySelector('#formFields input:not([readonly]),#formFields select');if(first){first.focus();if(first.select)first.select()}},120);
+  return;
+ }
  definitions[name].forEach((field,i)=>{
   const label=document.createElement('label');label.textContent=field[0];area.appendChild(label);let input;
   if(field[1]==='select'){
@@ -1062,6 +1069,54 @@ function showForm(name,record){
  document.getElementById('modal').style.display='flex';
  // Placer directement le curseur dans le premier champ.
  setTimeout(()=>{const first=document.querySelector('#formFields input:not([readonly]),#formFields select');if(first){first.focus();if(first.select)first.select()}},120);
+}
+function renderClientForm(record){
+ const dialog=document.querySelector('#modal .dialog');
+ dialog.classList.add('client-dialog');
+ const area=document.getElementById('formFields');area.classList.add('client-form-body');
+ const groups=[
+  {name:'Général',start:0,end:12,note:'Identification et coordonnées principales du client.'},
+  {name:'Fiscal',start:12,end:18,note:'Informations fiscales et administratives.'},
+  {name:'Commercial',start:18,end:30,note:'Conditions commerciales, crédit et suivi du client.'},
+  {name:'Banque et règlement',start:30,end:38,note:'Coordonnées bancaires, règlement et statut du compte.'}
+ ];
+ const tabs=document.createElement('div');tabs.className='client-tabs';tabs.setAttribute('role','tablist');
+ groups.forEach((group,index)=>{
+  const button=document.createElement('button');button.type='button';button.className='client-tab-button'+(index===0?' active':'');button.textContent=group.name;button.dataset.tab=String(index);button.onclick=()=>switchClientTab(index);tabs.appendChild(button);
+ });
+ area.appendChild(tabs);
+ const content=document.createElement('div');content.className='client-tab-content';area.appendChild(content);
+ groups.forEach((group,index)=>{
+  const panel=document.createElement('section');panel.className='client-tab-panel'+(index===0?' active':'');panel.dataset.panel=String(index);
+  const note=document.createElement('p');note.className='client-section-note';note.textContent=group.note;panel.appendChild(note);
+  const grid=document.createElement('div');grid.className='client-fields-grid';panel.appendChild(grid);
+  for(let i=group.start;i<group.end;i++){
+   const field=definitions.Clients[i],wrap=document.createElement('div');wrap.className='client-field';
+   const label=document.createElement('label');label.htmlFor='field_'+i;label.textContent=field[0];wrap.appendChild(label);
+   let input;
+   if(field[1]==='select'){
+    input=document.createElement('select');
+    (field[2]||[]).forEach(choice=>{const option=document.createElement('option');option.value=choice;option.textContent=choice;input.appendChild(option)});
+   }else if(field[0]==='Observations'){
+    input=document.createElement('textarea');
+   }else{input=document.createElement('input');input.type=field[1]}
+   input.id='field_'+i;
+   let value=record[field[0]];
+   if(value===undefined||value===null||value===''){
+    if(field[0]==='Pays')value='Maroc';
+    if(field[0]==='Actif')value='Oui';
+    if(field[0]==='Bloqué')value='Non';
+    if(field[0]==='Type client')value='Société';
+   }
+   input.value=value??'';
+   wrap.appendChild(input);grid.appendChild(wrap);
+  }
+  content.appendChild(panel);
+ });
+}
+function switchClientTab(index){
+ document.querySelectorAll('.client-tab-button').forEach(button=>button.classList.toggle('active',Number(button.dataset.tab)===index));
+ document.querySelectorAll('.client-tab-panel').forEach(panel=>panel.classList.toggle('active',Number(panel.dataset.panel)===index));
 }
 function refocusFormField(id){
  setTimeout(()=>{const field=document.getElementById(id);if(field){field.focus();if(field.select)field.select()}},120);
@@ -1127,7 +1182,7 @@ function stopFaceIdCameraTest(){
  const video=document.getElementById('faceIdCameraVideo');if(video){video.pause();video.srcObject=null;video.style.display='none';}
  const start=document.getElementById('faceIdCameraTest'),stop=document.getElementById('faceIdCameraStop'),enroll=document.getElementById('faceIdEnroll');if(start)start.disabled=false;if(stop)stop.disabled=true;if(enroll)enroll.disabled=true;
 }
-function closeModal(){stopFaceIdCameraTest();document.getElementById('modal').style.display='none'}
+function closeModal(){stopFaceIdCameraTest();document.getElementById('modal').style.display='none';const dialog=document.querySelector('#modal .dialog');dialog.classList.remove('client-dialog');document.getElementById('formFields').classList.remove('client-form-body')}
 
 /* Gestion rapide : toutes les autorisations d'un utilisateur dans un seul tableau */
 function manageAccessRights(){
