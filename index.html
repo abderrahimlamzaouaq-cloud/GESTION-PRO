@@ -909,6 +909,7 @@ async function deleteSelectedDevis(){if(!canAction('Vente','Supprimer')){alert('
 function createWindow(name,id){
  const win=document.createElement('div');win.className='window';win.id=id;
  win.style.left=(35+(Object.keys(selected).length%5)*28)+'px';win.style.top=(145+(Object.keys(selected).length%5)*24)+'px';win.style.zIndex=++zCounter;
+ if(name==='Clients'){win.style.width='1120px';win.style.height='590px';win.style.minWidth='760px';win.style.minHeight='380px'}
  let buttons='';
  if(name==='Droits d’accès'){
   buttons+=`<button class="action" onclick="manageAccessRights()">🔐 Gérer les droits</button>`;
@@ -920,7 +921,7 @@ function createWindow(name,id){
  buttons+=`<button class="action" onclick="showAll('${name}')">📋 Tout afficher</button><button class="action" onclick="exportCSV('${name}')">📤 Exporter Excel/CSV</button>`;
  win.innerHTML=`<div class="titlebar"><span>${escapeHTML(name.toUpperCase())}</span><button onclick="closeWindow('${id}')">✕</button></div>
  <div class="toolbar">${buttons}</div><div class="searchbar">Recherche : <input id="search_${key(name)}" placeholder="Code, désignation, nom..." oninput="render('${name}')"></div>
- <div class="tablearea"><table><thead><tr>${definitions[name].map(f=>'<th>'+escapeHTML(f[0])+'</th>').join('')}</tr></thead><tbody id="body_${key(name)}"></tbody></table></div>
+ <div class="tablearea"><table><thead><tr>${(name==='Clients'?['Code client','Nom client','Ville','Téléphone','ICE','Plafond crédit','Solde initial']:definitions[name].map(f=>f[0])).map(f=>'<th>'+escapeHTML(f)+'</th>').join('')}</tr></thead><tbody id="body_${key(name)}"></tbody></table></div>
  <div class="status" id="status_${key(name)}">0 enregistrement</div>`;
  document.getElementById('windows').appendChild(win);makeDraggable(win);win.addEventListener('mousedown',()=>win.style.zIndex=++zCounter);selected[name]=-1;render(name);
 }
@@ -946,13 +947,15 @@ function render(name){
  const search=document.getElementById('search_'+key(name)),q=search?search.value.toLowerCase():'';
  body.innerHTML='';let count=0;
  database[name].forEach((record,i)=>{
-  const values=definitions[name].map(f=>name==='Utilisateurs'&&f[0]==='Mot de passe'?'********':record[f[0]]||'');
-  if(q&&!values.join(' ').toLowerCase().includes(q))return;count++;
+  const searchValues=definitions[name].map(f=>name==='Utilisateurs'&&f[0]==='Mot de passe'?'********':record[f[0]]||'');
+  if(q&&!searchValues.join(' ').toLowerCase().includes(q))return;count++;
+  const displayFields=name==='Clients'?['Code client','Nom client','Ville','Téléphone','ICE','Plafond crédit','Solde initial']:definitions[name].map(f=>f[0]);
   const tr=document.createElement('tr');if(selected[name]===i)tr.className='selected';
-  values.forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});
+  displayFields.forEach(field=>{const td=document.createElement('td');const value=record[field]??'';td.textContent=(name==='Clients'&&['Plafond crédit','Solde initial'].includes(field)&&value!==''?Number(value||0).toFixed(2)+' DH':String(value));tr.appendChild(td)});
   tr.onclick=()=>{selected[name]=i;render(name)};body.appendChild(tr);
  });
- const limit=demoLimit(name);const demoInfo=!licenseActivated&&limit!==null?' | DEMO '+demoCount(name)+'/'+limit:'';document.getElementById('status_'+key(name)).textContent=count+' enregistrement(s) | Total : '+database[name].length+demoInfo;updateLicenseStatus();
+ const limit=demoLimit(name);const demoInfo=!licenseActivated&&limit!==null?' | DEMO '+demoCount(name)+'/'+limit:'';const selectedText=selected[name]!==undefined&&selected[name]>=0&&database[name][selected[name]]?' | Sélection : '+(database[name][selected[name]]['Nom client']||database[name][selected[name]]['Raison sociale']||'ligne '+(selected[name]+1)):'';
+ document.getElementById('status_'+key(name)).textContent=count+' enregistrement(s) affiché(s) | Total : '+database[name].length+selectedText+demoInfo;updateLicenseStatus();
 }
 function showAll(name){document.getElementById('search_'+key(name)).value='';selected[name]=-1;render(name)}
 
