@@ -68,6 +68,60 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
 .appConfirm{display:none;position:fixed;inset:0;z-index:9500;background:rgba(4,16,32,.48);align-items:center;justify-content:center;padding:15px}.appConfirmCard{width:360px;max-width:100%;background:rgba(244,247,250,.97);border:1px solid #496783;box-shadow:0 5px 22px #0007;border-radius:7px;overflow:hidden}.appConfirmHead{background:linear-gradient(#3975a8,#19466f);color:white;padding:11px 14px;font-weight:bold}.appConfirmBody{padding:20px 16px;color:#172536;white-space:pre-wrap}.appConfirmFoot{display:flex;justify-content:flex-end;gap:8px;padding:10px 14px;background:#e2eaf1}.appConfirmFoot button{padding:7px 14px;border:1px solid #8c9eae;border-radius:4px;cursor:pointer}
 #appNotice{position:fixed;top:18px;right:18px;z-index:10000;max-width:min(420px,calc(100vw - 36px));padding:12px 18px;background:#173c68;color:#fff;border:1px solid #7894ac;box-shadow:0 3px 12px #0005;border-radius:4px;font:14px Arial;pointer-events:none;display:none;white-space:pre-wrap}
 .devis-list-window{width:720px;height:560px;min-width:540px}.devis-editor{position:absolute;left:300px;top:25px;width:min(1020px,calc(100% - 315px));height:calc(100% - 40px);min-width:650px;min-height:530px;max-width:calc(100% - 16px);max-height:calc(100% - 16px);resize:both;overflow:hidden;background:#e8edf2;border:2px solid #58748e;box-shadow:3px 4px 14px #526273;display:flex;flex-direction:column;z-index:80}.devis-scroll{padding:8px;overflow:auto;flex:1}.devis-head{border:1px solid #a4b0bb;background:#f3f5f7;padding:8px;margin-bottom:8px}.devis-head legend,.devis-bottom legend{font-weight:bold;color:#344b60}.devis-grid{display:grid;grid-template-columns:90px minmax(110px,1fr) 85px minmax(120px,1fr) 90px minmax(120px,1fr);gap:7px 8px;align-items:center}.devis-grid label{font-family:Georgia,serif}.devis-grid input,.devis-grid select{width:100%;min-width:0;height:29px;border:1px solid #9aa8b5;background:white;padding:4px}.devis-grid .wide{grid-column:span 3}.devis-lines-wrap{border:1px solid #9caebb;background:white;overflow:auto;height:210px}.devis-lines{border-collapse:collapse;width:100%;min-width:820px;table-layout:fixed}.devis-lines th{background:#e0e5e9;text-align:center}.devis-lines th:nth-child(1),.devis-lines td:nth-child(1){width:78px}.devis-lines th:nth-child(2),.devis-lines td:nth-child(2){width:250px}.devis-lines th:nth-child(3),.devis-lines td:nth-child(3){width:58px}.devis-lines th:nth-child(4),.devis-lines td:nth-child(4){width:58px}.devis-lines th:nth-child(5),.devis-lines td:nth-child(5){width:52px}.devis-lines th:nth-child(6),.devis-lines td:nth-child(6){width:65px}.devis-lines th:nth-child(7),.devis-lines td:nth-child(7){width:82px}.devis-lines th:nth-child(8),.devis-lines td:nth-child(8){width:58px}.devis-lines th:nth-child(9),.devis-lines td:nth-child(9){width:62px}.devis-lines th:nth-child(10),.devis-lines td:nth-child(10){width:95px}.devis-lines th:nth-child(11),.devis-lines td:nth-child(11){width:42px}.devis-lines td,.devis-lines th{padding:3px 5px;border:1px solid #c0c7ce}.devis-lines input{width:100%;min-width:45px;border:0;padding:5px 3px;background:transparent}.devis-bottom{display:grid;grid-template-columns:1.2fr .8fr 1fr;gap:8px;margin-top:8px}.devis-bottom fieldset{border:1px solid #a4b0bb;background:#f3f5f7;padding:7px;min-width:0}.devis-bottom textarea{width:100%;height:70px}.devis-totals{display:grid;grid-template-columns:1fr 95px;gap:5px;align-items:center}.devis-totals input{text-align:right;width:100%;height:26px;border:1px solid #aab5bf;background:white;padding:4px}.devis-actions{display:flex;justify-content:flex-end;gap:8px;padding:8px;background:#dce5ed;border-top:1px solid #aab8c4}.devis-actions button{padding:7px 13px;border:1px solid #8c9eae;background:linear-gradient(white,#d4dfe8);cursor:pointer}.devis-list tr{cursor:pointer}.devis-list tr.selected{background:#f4bd72}@media(max-width:850px){.devis-editor{left:8px;top:8px;width:calc(100% - 16px);height:calc(100% - 16px);min-width:0}.devis-grid{grid-template-columns:80px 1fr 80px 1fr}.devis-grid .wide{grid-column:span 3}.devis-bottom{grid-template-columns:1fr}}
+
+/* Harmonisation visuelle des formulaires — sans toucher aux champs ni aux tableaux */
+.modal>.dialog:not(.client-dialog){
+ width:min(620px,96vw);
+ max-width:96vw;
+ max-height:90vh;
+ display:flex;
+ flex-direction:column;
+ overflow:hidden;
+}
+#modal>.dialog:not(.client-dialog){width:min(760px,96vw)}
+.modal>.dialog:not(.client-dialog)>.formbody{
+ flex:1 1 auto;
+ min-height:0;
+ overflow-y:auto;
+ overscroll-behavior:contain;
+ padding:18px 20px;
+ box-sizing:border-box;
+}
+.modal>.dialog:not(.client-dialog)>.formbody>label{
+ display:block;
+ margin:12px 0 5px;
+ color:#344b60;
+ font-weight:bold;
+}
+.modal>.dialog:not(.client-dialog)>.formbody>input,
+.modal>.dialog:not(.client-dialog)>.formbody>select,
+.modal>.dialog:not(.client-dialog)>.formbody>textarea{
+ display:block;
+ box-sizing:border-box;
+ width:100%;
+ min-height:36px;
+ padding:8px 10px;
+ border:1px solid #9aaaba;
+ border-radius:3px;
+ background:#fff;
+ color:#24384a;
+}
+.modal>.dialog:not(.client-dialog)>.formbody>input:focus,
+.modal>.dialog:not(.client-dialog)>.formbody>select:focus,
+.modal>.dialog:not(.client-dialog)>.formbody>textarea:focus{
+ outline:2px solid #8eabc4;
+ outline-offset:1px;
+}
+.modal>.dialog:not(.client-dialog)>.dialogfoot{
+ flex:0 0 auto;
+ border-top:1px solid #a8b6c3;
+}
+@media(max-width:650px){
+ .modal>.dialog:not(.client-dialog){width:96vw;max-width:96vw;max-height:94vh}
+ #modal>.dialog:not(.client-dialog){width:96vw}
+ .modal>.dialog:not(.client-dialog)>.formbody{padding:14px}
+}
+
 </style>
 </head>
 <body>
