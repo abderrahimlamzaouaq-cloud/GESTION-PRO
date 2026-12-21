@@ -711,6 +711,8 @@ function devisClientChanged(){const x=database.Clients.find(c=>String(c['Code cl
 function devisStockQty(a){for(const k of ['Stock actuel','Quantité en stock','Quantite en stock','Quantité','Quantite','Stock','stock']){if(a&&a[k]!==undefined&&a[k]!=='' )return Number(a[k])||0}return 0}
 function renderDevisLines(){
  const b=document.getElementById('devisLinesBody');if(!b)return;b.innerHTML='';
+ // Toujours afficher une ligne vide prête à saisir, même lors de la création d'un nouveau devis.
+ if(!devisLines.length)devisLines.push(emptyDevisLine());
  devisLines.forEach((l,i)=>{
   const tr=document.createElement('tr');
   const cell=(value)=>{const td=document.createElement('td');td.textContent=value??'';tr.appendChild(td);return td};
