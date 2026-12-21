@@ -76,15 +76,16 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
 .facture-editor{position:absolute;left:300px;top:25px;width:min(1020px,calc(100% - 315px));height:calc(100% - 40px);min-width:650px;min-height:530px;max-width:calc(100% - 16px);max-height:calc(100% - 16px);resize:both;overflow:hidden;background:#e8edf2;border:2px solid #58748e;box-shadow:3px 4px 14px #526273;display:flex;flex-direction:column;z-index:80}.facture-scroll{padding:8px;overflow:auto;flex:1}.facture-head{border:1px solid #a4b0bb;background:#f3f5f7;padding:8px;margin-bottom:8px}.facture-head legend,.facture-bottom legend{font-weight:bold;color:#344b60}.facture-grid{display:grid;grid-template-columns:90px minmax(110px,1fr) 85px minmax(120px,1fr) 90px minmax(120px,1fr);gap:7px 8px;align-items:center}.facture-grid label{font-family:Georgia,serif}.facture-grid input,.facture-grid select{width:100%;min-width:0;height:29px;border:1px solid #9aa8b5;background:white;padding:4px}.facture-grid .wide{grid-column:span 3}.facture-lines-wrap{border:1px solid #9caebb;background:white;overflow:auto;height:210px}.facture-lines{border-collapse:collapse;width:100%;min-width:820px;table-layout:fixed}.facture-lines th{background:#e0e5e9;text-align:center}.facture-lines th:nth-child(1),.facture-lines td:nth-child(1){width:78px}.facture-lines th:nth-child(2),.facture-lines td:nth-child(2){width:250px}.facture-lines th:nth-child(3),.facture-lines td:nth-child(3){width:58px}.facture-lines th:nth-child(4),.facture-lines td:nth-child(4){width:58px}.facture-lines th:nth-child(5),.facture-lines td:nth-child(5){width:52px}.facture-lines th:nth-child(6),.facture-lines td:nth-child(6){width:65px}.facture-lines th:nth-child(7),.facture-lines td:nth-child(7){width:82px}.facture-lines th:nth-child(8),.facture-lines td:nth-child(8){width:58px}.facture-lines th:nth-child(9),.facture-lines td:nth-child(9){width:62px}.facture-lines th:nth-child(10),.facture-lines td:nth-child(10){width:95px}.facture-lines th:nth-child(11),.facture-lines td:nth-child(11){width:42px}.facture-lines td,.facture-lines th{padding:3px 5px;border:1px solid #c0c7ce}.facture-lines input{width:100%;min-width:45px;border:0;padding:5px 3px;background:transparent}.facture-bottom{display:grid;grid-template-columns:1.2fr .8fr 1fr;gap:8px;margin-top:8px}.facture-bottom fieldset{border:1px solid #a4b0bb;background:#f3f5f7;padding:7px;min-width:0}.facture-bottom textarea{width:100%;height:70px}.facture-totals{display:grid;grid-template-columns:1fr 95px;gap:5px;align-items:center}.facture-totals input{text-align:right;width:100%;height:26px;border:1px solid #aab5bf;background:white;padding:4px}.facture-actions{display:flex;justify-content:flex-end;gap:8px;padding:8px;background:#dce5ed;border-top:1px solid #aab8c4}.facture-actions button{padding:7px 13px;border:1px solid #8c9eae;background:linear-gradient(white,#d4dfe8);cursor:pointer}.facture-list tr{cursor:pointer}.facture-list tr.selected{background:#f4bd72}@media(max-width:850px){.facture-editor{left:8px;top:8px;width:calc(100% - 16px);height:calc(100% - 16px);min-width:0}.facture-grid{grid-template-columns:80px 1fr 80px 1fr}.facture-grid .wide{grid-column:span 3}.facture-bottom{grid-template-columns:1fr}}
 
 
-/* INFOGEST: slightly lighter unified background for all sales document areas */
+/* INFOGEST: document editor windows behave like the lists (movable and resizable) */
 .devis-editor,.bonCommande-editor,.bonLivraison-editor,.bonRetour-editor,.facture-editor{
- position:fixed!important;left:0!important;top:0!important;
- width:100vw!important;height:100vh!important;
- min-width:0!important;min-height:0!important;
- max-width:100vw!important;max-height:100vh!important;
- margin:0!important;resize:both!important;overflow:auto!important;min-width:650px!important;min-height:530px!important;max-width:100vw!important;max-height:100vh!important;
+ position:absolute!important;left:65px!important;top:155px!important;
+ width:1020px!important;height:680px!important;
+ min-width:520px!important;min-height:300px!important;
+ max-width:calc(100vw - 20px)!important;max-height:calc(100vh - 20px)!important;
+ margin:0!important;resize:both!important;overflow:hidden!important;
  background:#A0AAB5!important;
- border:0!important;box-shadow:none!important;
+ border:2px solid #55728d!important;box-shadow:3px 4px 12px #687989!important;
+ display:flex!important;flex-direction:column!important;
 }
 .devis-head,.bonCommande-head,.bonLivraison-head,.bonRetour-head,.facture-head,
 .devis-lines-wrap,.bonCommande-lines-wrap,.bonLivraison-lines-wrap,.bonRetour-lines-wrap,.facture-lines-wrap,
@@ -93,16 +94,11 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
 .devis-actions,.bonCommande-actions,.bonLivraison-actions,.bonRetour-actions,.facture-actions{
  background:#A0AAB5!important;
 }
-/* Keep editable fields clear and independently usable */
 .devis-editor input,.devis-editor select,.devis-editor textarea,
 .bonCommande-editor input,.bonCommande-editor select,.bonCommande-editor textarea,
 .bonLivraison-editor input,.bonLivraison-editor select,.bonLivraison-editor textarea,
 .bonRetour-editor input,.bonRetour-editor select,.bonRetour-editor textarea,
-.facture-editor input,.facture-editor select,.facture-editor textarea{
- background:#fff;
-}
-
-.sales-document-resize-grip{display:block!important;pointer-events:auto!important;}
+.facture-editor input,.facture-editor select,.facture-editor textarea{background:#fff;}
 </style>
 </head>
 <body>
@@ -708,27 +704,6 @@ function devisNext(){return devisRows().reduce((m,d)=>Math.max(m,Number(d.number
 function devisNow(){const d=new Date(),p=n=>String(n).padStart(2,'0');return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes())}
 function devisFmt(n){return (Number(n)||0).toFixed(2)}
 let devisSelected=-1,devisEditing=null,devisLines=[];
-function enableSalesDocumentResize(w){
- const grip=document.createElement('div');
- grip.className='sales-document-resize-grip';
- grip.title='Redimensionner la fenêtre';
- grip.setAttribute('aria-label','Redimensionner la fenêtre');
- grip.style.cssText='position:absolute;right:2px;bottom:2px;width:22px;height:22px;z-index:9999;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 0 42%,#52677b 43% 49%,transparent 50% 60%,#52677b 61% 67%,transparent 68%);';
- w.appendChild(grip);
- grip.addEventListener('pointerdown',function(e){
-  e.preventDefault();e.stopPropagation();
-  const startX=e.clientX,startY=e.clientY,startW=w.getBoundingClientRect().width,startH=w.getBoundingClientRect().height;
-  grip.setPointerCapture?.(e.pointerId);
-  const move=ev=>{
-   const width=Math.max(650,Math.min(window.innerWidth,startW+ev.clientX-startX));
-   const height=Math.max(530,Math.min(window.innerHeight,startH+ev.clientY-startY));
-   w.style.setProperty('width',width+'px','important');
-   w.style.setProperty('height',height+'px','important');
-  };
-  const stop=()=>{grip.removeEventListener('pointermove',move);grip.removeEventListener('pointerup',stop);grip.removeEventListener('pointercancel',stop)};
-  grip.addEventListener('pointermove',move);grip.addEventListener('pointerup',stop);grip.addEventListener('pointercancel',stop);
- });
-}
 function closeOtherVenteLists(keepId){
  ['win_Devis','win_BonCommande','win_BonLivraison','win_BonRetour','win_Facture'].forEach(id=>{
   if(id!==keepId)document.getElementById(id)?.remove();
@@ -758,7 +733,7 @@ function showDevisEditor(d){
  const clients=database.Clients.map(x=>'<option value="'+escapeHTML(x['Code client']||'')+'">'+escapeHTML((x['Code client']||'')+' - '+(x['Nom client']||''))+'</option>').join('');
  const commercials=database.Commercial.map(x=>'<option>'+escapeHTML(x['Nom complet']||x['Code commercial']||'')+'</option>').join('');
  w.innerHTML='<div class="titlebar"><span>Devis N° '+escapeHTML(d.number)+'　 [COMMERCIAL : '+escapeHTML(currentUser?.Fonction||currentUser?.Login||'')+']</span><button onclick="closeDevisEditor()">✕</button></div><div class="devis-scroll"><fieldset class="devis-head"><legend>Entête Devis</legend><div class="devis-grid"><label>Type :</label><select id="dvType"><option>Devis</option><option>Proforma</option></select><label>À l’attention :</label><input id="dvAttention" class="wide"><label>N° Devis :</label><input id="dvNumber" type="number" value="'+escapeHTML(d.number)+'"><label>Date :</label><input id="dvDate" value="'+escapeHTML(d.date||devisNow())+'"><label>Validité jusqu’au :</label><input id="dvExpiry" type="date" value="'+escapeHTML(d.expiryDate||'')+'"><label>Commercial :</label><select id="dvCommercial"><option value="">-- Choisir --</option>'+commercials+'</select><label>Code Client :</label><select id="dvClient" onchange="devisClientChanged()"><option value="">-- Choisir client --</option>'+clients+'</select><label>Contact :</label><input id="dvContact"><label>Appellation :</label><input id="dvClientName"><label>Adresse :</label><input id="dvClientAddress" class="wide"><label>Ville :</label><input id="dvClientCity"><label>Email :</label><input id="dvClientEmail"><label>ICE :</label><input id="dvClientICE"><label>N° Affaire :</label><input id="dvAffaire"></div></fieldset><fieldset class="devis-head"><legend>Ligne Devis</legend><div class="devis-lines-wrap"><table class="devis-lines"><thead><tr><th>Code</th><th>Libellé</th><th>Qté</th><th>Coeff.</th><th>Unité</th><th>Stock</th><th>PU HT</th><th>TVA %</th><th>Rem. %</th><th>Total HT</th><th></th></tr></thead><tbody id="devisLinesBody"></tbody></table></div><div class="devis-line-actions" style="display:flex;gap:7px;align-items:center;justify-content:flex-end;width:100%;margin-top:8px"><button type="button" class="action" title="Ajouter une ligne" aria-label="Ajouter une ligne" onclick="addDevisLine()" style="min-width:36px;padding:6px 10px;font-size:18px">＋</button><button type="button" class="action" title="Ajouter un article" aria-label="Ajouter un article" onclick="openDevisArticlePicker()" style="min-width:36px;padding:6px 10px;font-size:18px">▤</button></div></fieldset><div class="devis-bottom"><fieldset><legend>Observation</legend><textarea id="dvObservation">'+escapeHTML(d.observation||'')+'</textarea></fieldset><fieldset><legend>Remise</legend><div class="devis-totals"><label>Taux :</label><input id="dvDiscountRate" type="number" min="0" max="100" step=".01" value="'+(d.discountRate||0)+'" oninput="calculateDevisTotals()"><label>Montant :</label><input id="dvDiscountAmount" readonly></div></fieldset><fieldset><legend>Totaux</legend><div class="devis-totals"><label>Total HT Brut :</label><input id="dvGrossHT" readonly><label>Total HT :</label><input id="dvTotalHT" readonly><label>Total TVA :</label><input id="dvVAT" readonly><label>Total TTC :</label><input id="dvTotalTTC" readonly></div></fieldset></div></div><div class="devis-actions"><button onclick="printDevis()">🖨 Imprimer / PDF</button><button onclick="validateDevis()">🔒 Valider</button><button onclick="unvalidateDevis()">🔓 Dévalider</button><button onclick="saveDevis()">✔ OK</button><button onclick="closeDevisEditor()">↩ Annuler</button></div>';
- document.getElementById('windows').appendChild(w);enableSalesDocumentResize(w);makeDraggable(w);w.addEventListener('mousedown',()=>w.style.zIndex=++zCounter);document.getElementById('dvType').value=d.type||'Devis';document.getElementById('dvClient').value=d.clientCode||'';document.getElementById('dvCommercial').value=d.commercial||'';document.getElementById('dvAttention').value=d.attention||'';document.getElementById('dvContact').value=d.contact||'';document.getElementById('dvClientName').value=d.clientName||'';document.getElementById('dvAffaire').value=d.affaire||'';document.getElementById('dvExpiry').value=d.expiryDate||'';if(d.clientCode)devisClientChanged();document.getElementById('dvClientAddress').value=d.clientAddress??document.getElementById('dvClientAddress').value;document.getElementById('dvClientCity').value=d.clientCity??document.getElementById('dvClientCity').value;document.getElementById('dvClientEmail').value=d.clientEmail??document.getElementById('dvClientEmail').value;document.getElementById('dvClientICE').value=d.clientICE??document.getElementById('dvClientICE').value;renderDevisLines();calculateDevisTotals();
+ document.getElementById('windows').appendChild(w);makeDraggable(w);w.addEventListener('mousedown',()=>w.style.zIndex=++zCounter);document.getElementById('dvType').value=d.type||'Devis';document.getElementById('dvClient').value=d.clientCode||'';document.getElementById('dvCommercial').value=d.commercial||'';document.getElementById('dvAttention').value=d.attention||'';document.getElementById('dvContact').value=d.contact||'';document.getElementById('dvClientName').value=d.clientName||'';document.getElementById('dvAffaire').value=d.affaire||'';document.getElementById('dvExpiry').value=d.expiryDate||'';if(d.clientCode)devisClientChanged();document.getElementById('dvClientAddress').value=d.clientAddress??document.getElementById('dvClientAddress').value;document.getElementById('dvClientCity').value=d.clientCity??document.getElementById('dvClientCity').value;document.getElementById('dvClientEmail').value=d.clientEmail??document.getElementById('dvClientEmail').value;document.getElementById('dvClientICE').value=d.clientICE??document.getElementById('dvClientICE').value;renderDevisLines();calculateDevisTotals();
 }
 function closeDevisEditor(){document.getElementById('devisEditor')?.remove()}
 function printDevis(){
