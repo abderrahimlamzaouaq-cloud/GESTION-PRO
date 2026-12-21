@@ -98,6 +98,105 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
 .bonCommande-totals input{width:100%;min-width:0;height:26px;padding:4px}
 @media(max-width:850px){.bonCommande-editor{left:8px;top:8px;width:calc(100% - 16px);height:calc(100% - 16px);min-width:0}.bonCommande-grid{grid-template-columns:80px minmax(0,1fr) 80px minmax(0,1fr)}.bonCommande-grid .wide{grid-column:span 3}.bonCommande-bottom{grid-template-columns:1fr}}
 
+/* Correction alignement des colonnes et champs des tableaux BC, BL, BR et Facture */
+.bonCommande-lines,.bonLivraison-lines,.bonRetour-lines,.facture-lines{
+ border-collapse:collapse;
+ width:100%;
+ min-width:900px;
+ table-layout:fixed;
+ box-sizing:border-box;
+}
+.bonCommande-lines th,.bonLivraison-lines th,.bonRetour-lines th,.facture-lines th,
+.bonCommande-lines td,.bonLivraison-lines td,.bonRetour-lines td,.facture-lines td{
+ box-sizing:border-box;
+ padding:4px 5px;
+ border:1px solid #c0c7ce;
+ vertical-align:middle;
+ overflow:hidden;
+}
+.bonCommande-lines th:nth-child(1),.bonCommande-lines td:nth-child(1),
+.bonLivraison-lines th:nth-child(1),.bonLivraison-lines td:nth-child(1),
+.bonRetour-lines th:nth-child(1),.bonRetour-lines td:nth-child(1),
+.facture-lines th:nth-child(1),.facture-lines td:nth-child(1){width:78px}
+.bonCommande-lines th:nth-child(2),.bonCommande-lines td:nth-child(2),
+.bonLivraison-lines th:nth-child(2),.bonLivraison-lines td:nth-child(2),
+.bonRetour-lines th:nth-child(2),.bonRetour-lines td:nth-child(2),
+.facture-lines th:nth-child(2),.facture-lines td:nth-child(2){width:250px}
+.bonCommande-lines th:nth-child(3),.bonCommande-lines td:nth-child(3),
+.bonLivraison-lines th:nth-child(3),.bonLivraison-lines td:nth-child(3),
+.bonRetour-lines th:nth-child(3),.bonRetour-lines td:nth-child(3),
+.facture-lines th:nth-child(3),.facture-lines td:nth-child(3){width:58px}
+.bonCommande-lines th:nth-child(4),.bonCommande-lines td:nth-child(4),
+.bonLivraison-lines th:nth-child(4),.bonLivraison-lines td:nth-child(4),
+.bonRetour-lines th:nth-child(4),.bonRetour-lines td:nth-child(4),
+.facture-lines th:nth-child(4),.facture-lines td:nth-child(4){width:58px}
+.bonCommande-lines th:nth-child(5),.bonCommande-lines td:nth-child(5),
+.bonLivraison-lines th:nth-child(5),.bonLivraison-lines td:nth-child(5),
+.bonRetour-lines th:nth-child(5),.bonRetour-lines td:nth-child(5),
+.facture-lines th:nth-child(5),.facture-lines td:nth-child(5){width:62px}
+.bonCommande-lines th:nth-child(6),.bonCommande-lines td:nth-child(6),
+.bonLivraison-lines th:nth-child(6),.bonLivraison-lines td:nth-child(6),
+.bonRetour-lines th:nth-child(6),.bonRetour-lines td:nth-child(6),
+.facture-lines th:nth-child(6),.facture-lines td:nth-child(6){width:65px}
+.bonCommande-lines th:nth-child(7),.bonCommande-lines td:nth-child(7),
+.bonLivraison-lines th:nth-child(7),.bonLivraison-lines td:nth-child(7),
+.bonRetour-lines th:nth-child(7),.bonRetour-lines td:nth-child(7),
+.facture-lines th:nth-child(7),.facture-lines td:nth-child(7){width:82px}
+.bonCommande-lines th:nth-child(8),.bonCommande-lines td:nth-child(8),
+.bonLivraison-lines th:nth-child(8),.bonLivraison-lines td:nth-child(8),
+.bonRetour-lines th:nth-child(8),.bonRetour-lines td:nth-child(8),
+.facture-lines th:nth-child(8),.facture-lines td:nth-child(8){width:58px}
+.bonCommande-lines th:nth-child(9),.bonCommande-lines td:nth-child(9),
+.bonLivraison-lines th:nth-child(9),.bonLivraison-lines td:nth-child(9),
+.bonRetour-lines th:nth-child(9),.bonRetour-lines td:nth-child(9),
+.facture-lines th:nth-child(9),.facture-lines td:nth-child(9){width:62px}
+.bonCommande-lines th:nth-child(10),.bonCommande-lines td:nth-child(10),
+.bonLivraison-lines th:nth-child(10),.bonLivraison-lines td:nth-child(10),
+.bonRetour-lines th:nth-child(10),.bonRetour-lines td:nth-child(10),
+.facture-lines th:nth-child(10),.facture-lines td:nth-child(10){width:95px}
+.bonCommande-lines th:nth-child(11),.bonCommande-lines td:nth-child(11),
+.bonLivraison-lines th:nth-child(11),.bonLivraison-lines td:nth-child(11),
+.bonRetour-lines th:nth-child(11),.bonRetour-lines td:nth-child(11),
+.facture-lines th:nth-child(11),.facture-lines td:nth-child(11){width:42px}
+.bonCommande-lines input,.bonLivraison-lines input,.bonRetour-lines input,.facture-lines input{
+ display:block;
+ box-sizing:border-box;
+ width:100%;
+ min-width:0;
+ max-width:100%;
+ padding:5px 3px;
+}
+.bonLivraison-head,.bonRetour-head,.facture-head{padding:8px;margin-bottom:8px}
+.bonLivraison-grid,.bonRetour-grid,.facture-grid{
+ display:grid;
+ grid-template-columns:90px minmax(110px,1fr) 85px minmax(120px,1fr) 90px minmax(120px,1fr);
+ gap:7px 8px;
+ align-items:center;
+}
+.bonLivraison-grid label,.bonRetour-grid label,.facture-grid label{min-width:0}
+.bonLivraison-grid input,.bonLivraison-grid select,.bonRetour-grid input,.bonRetour-grid select,.facture-grid input,.facture-grid select{
+ box-sizing:border-box;width:100%;min-width:0;height:29px;padding:4px;
+}
+.bonLivraison-grid .wide,.bonRetour-grid .wide,.facture-grid .wide{grid-column:span 3}
+.bonLivraison-lines-wrap,.bonRetour-lines-wrap,.facture-lines-wrap{height:210px;overflow:auto}
+.bonLivraison-bottom,.bonRetour-bottom,.facture-bottom{
+ display:grid;grid-template-columns:1.2fr .8fr 1fr;gap:8px;margin-top:8px;
+}
+.bonLivraison-bottom fieldset,.bonRetour-bottom fieldset,.facture-bottom fieldset{padding:7px;min-width:0}
+.bonLivraison-bottom textarea,.bonRetour-bottom textarea,.facture-bottom textarea{box-sizing:border-box;width:100%;height:70px}
+.bonLivraison-totals,.bonRetour-totals,.facture-totals{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,1fr);gap:5px;align-items:center;
+}
+.bonLivraison-totals label,.bonRetour-totals label,.facture-totals label{min-width:0}
+.bonLivraison-totals input,.bonRetour-totals input,.facture-totals input{
+ box-sizing:border-box;width:100%;min-width:0;height:26px;padding:4px;
+}
+@media(max-width:850px){
+ .bonLivraison-grid,.bonRetour-grid,.facture-grid{grid-template-columns:80px minmax(0,1fr) 80px minmax(0,1fr)}
+ .bonLivraison-grid .wide,.bonRetour-grid .wide,.facture-grid .wide{grid-column:span 3}
+ .bonLivraison-bottom,.bonRetour-bottom,.facture-bottom{grid-template-columns:1fr}
+}
+
 /* Harmonisation visuelle des formulaires — sans toucher aux champs ni aux tableaux */
 .modal>.dialog:not(.client-dialog){
  width:min(620px,96vw);
