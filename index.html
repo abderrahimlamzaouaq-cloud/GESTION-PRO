@@ -244,7 +244,7 @@ const definitions={
 'Famille':[['Code famille','text'],['Désignation','text'],['Description','text']],
 'Sous-famille':[['Code sous-famille','text'],['Désignation','text'],['Famille','text'],['Description','text']],
 'Dépôt':[['Code dépôt','text'],['Désignation','text'],['Adresse','text'],['Ville','text'],['Responsable','text']],
-'Articles':[['Code article','text'],['Désignation','text'],['Famille','text'],['Sous-famille','text'],['Unité','text'],['Prix achat','number'],['Prix vente','number'],['Stock minimum','number'],['Code-barres','text'],['Type article','select',['Marchandise','Produit fini','Matière première','Service','Consommable']],['TVA','select',['TVA20']],['Stock initial','number'],['Stock actuel','number'],['Dépôt','text'],['Référence fournisseur','text'],['Description','text'],['Observations','text'],['Actif','select',['Oui','Non']],['Composants','text']],
+'Articles':[['Code article','text'],['Désignation','text'],['Famille','text'],['Sous-famille','text'],['Unité','text'],['Prix achat','number'],['Prix vente','number'],['Stock minimum','number'],['Code-barres','text'],['Type article','select',['Marchandise','Produit fini','Matière première','Service','Consommable']],['TVA','select',['TVA20']],['Stock initial','number'],['Stock actuel','number'],['Dépôt','text'],['Référence fournisseur','text'],['Description','text'],['Observations','text'],['Actif','select',['Oui','Non']],['Composants','text'],['Stock maximum','number'],['Stock normal','number'],['Dernier prix achat','number'],['PMP','number'],['Prix 1','number'],['Prix 2','number'],['Prix 3','number'],['Marge','number'],['Unité de vente','text'],['Interdiction à l’achat','select',['Non','Oui']],['Interdiction à la vente','select',['Non','Oui']],['Date de création','date'],['Gestion du stock','select',['Oui','Non']],['Stock négatif autorisé','select',['Non','Oui']],['Gestion des achats','select',['Oui','Non']],['Série 1','text'],['Série 2','text'],['Mode de valorisation','select',['PMP','FIFO','LIFO']],['Frais supplémentaires fournisseur','number'],['Référence complémentaire','text'],['Statistique','select',['Oui','Non']],['Informations complémentaires','textarea']],
 'TVA':[['Code TVA','text'],['Désignation','text'],['Taux (%)','number'],['Actif','select',['Oui','Non']]]
 };
 
@@ -1546,12 +1546,12 @@ function renderArticleForm(record){
  dialog.classList.add('client-dialog');
  const area=document.getElementById('formFields');area.classList.add('client-form-body');
  const groups=[
-  {name:'Informations générales',fields:[0,1,2,3,8,9,14],note:'Identification de l’article, famille et références.'},
-  {name:'Stock et Tarification',fields:[4,5,6,7,10,11,12,13],note:'Quantités, prix d’achat et de vente, TVA et dépôt.'},
-  {name:'Paramètres et Gestion',fields:[],note:'Paramètres de gestion de l’article. Les réglages complémentaires seront ajoutés ici.'},
-  {name:'Composants',fields:[18],note:'Indiquez les composants de cet article, avec leur code, désignation et quantité.'},
-  {name:'Statistique',fields:[],note:'Indicateurs calculés à partir des informations enregistrées pour cet article.'},
-  {name:'Informations complémentaires',fields:[15,16,17],note:'Description, observations et état de l’article.'}
+  {name:'Informations générales',fields:['Code article','Désignation','Famille','Sous-famille','Code-barres','Référence fournisseur'],note:'Identification de l’article, famille et références.'},
+  {name:'Stock et Tarification',fields:['Unité','Stock initial','Stock actuel','Stock minimum','Stock maximum','Stock normal','Dépôt','Prix achat','Dernier prix achat','PMP','Prix vente','Prix 1','Prix 2','Prix 3','Marge'],note:'Gestion des quantités, des prix d’achat et des prix de vente.'},
+  {name:'Paramètres et Gestion',fields:['Unité de vente','TVA','Interdiction à l’achat','Interdiction à la vente','Date de création','Type article','Gestion du stock','Stock négatif autorisé','Gestion des achats','Série 1','Série 2','Mode de valorisation','Frais supplémentaires fournisseur','Référence complémentaire'],note:'Règles de gestion, fiscalité, achats et valorisation de l’article.'},
+  {name:'Composants',fields:['Composants'],note:'Ajoutez ici les composants de cet article avec leur code, désignation et quantité.'},
+  {name:'Statistics',fields:['Statistique'],note:'Indicateurs calculés à partir des données de l’article.'},
+  {name:'Informations complémentaires',fields:['Description','Observations','Informations complémentaires','Actif'],note:'Informations et remarques complémentaires concernant l’article.'}
  ];
  const tabs=document.createElement('div');tabs.className='client-tabs';tabs.setAttribute('role','tablist');
  groups.forEach((group,index)=>{
@@ -1567,35 +1567,44 @@ function renderArticleForm(record){
    const items=[
     ['Stock actuel',record['Stock actuel']||'0'],
     ['Stock minimum',record['Stock minimum']||'0'],
+    ['Stock maximum',record['Stock maximum']||'0'],
     ['Prix d’achat',record['Prix achat']||'0'],
+    ['Dernier prix achat',record['Dernier prix achat']||'0'],
+    ['PMP',record.PMP||'0'],
     ['Prix de vente',record['Prix vente']||'0'],
     ['Marge unitaire',String((Number(record['Prix vente'])||0)-(Number(record['Prix achat'])||0))],
-    ['Valeur du stock',String((Number(record['Stock actuel'])||0)*(Number(record['Prix achat'])||0))]
+    ['Valeur du stock',String((Number(record['Stock actuel'])||0)*(Number(record.PMP||record['Prix achat'])||0))]
    ];
    items.forEach(([label,value])=>{const box=document.createElement('div');box.className='client-field';const title=document.createElement('label');title.textContent=label;const output=document.createElement('input');output.type='text';output.readOnly=true;output.value=value;box.appendChild(title);box.appendChild(output);stats.appendChild(box)});
    panel.appendChild(stats);
   }
   const grid=document.createElement('div');grid.className='client-fields-grid';panel.appendChild(grid);
-  group.fields.forEach(i=>{
-   const field=definitions.Articles[i];if(!field)return;
-   const wrap=document.createElement('div');wrap.className='client-field';
-   const label=document.createElement('label');label.htmlFor='field_'+i;label.textContent=field[0];wrap.appendChild(label);
+  group.fields.forEach(fieldName=>{
+   const i=definitions.Articles.findIndex(f=>f[0]===fieldName);if(i<0)return;
+   const field=definitions.Articles[i],wrap=document.createElement('div');wrap.className='client-field';
+   if(fieldName==='Composants'||fieldName==='Description'||fieldName==='Observations'||fieldName==='Informations complémentaires')wrap.style.gridColumn='1 / -1';
+   const label=document.createElement('label');label.htmlFor='field_'+i;label.textContent=fieldName;wrap.appendChild(label);
    let input;
    if(field[1]==='select'){
     input=document.createElement('select');let choices=field[2]||[];
-    if(field[0]==='TVA'){choices=database.TVA.map(t=>String(t['Code TVA']||'')).filter(Boolean);if(!choices.length)choices=['TVA20']}
-    else if(field[0]==='Dépôt'){choices=database.Dépôt.map(d=>String(d['Désignation']||d['Code dépôt']||'')).filter(Boolean)}
+    if(fieldName==='TVA'){choices=database.TVA.map(t=>String(t['Code TVA']||'')).filter(Boolean);if(!choices.length)choices=['TVA20']}
+    else if(fieldName==='Dépôt'){choices=database.Dépôt.map(d=>String(d['Désignation']||d['Code dépôt']||'')).filter(Boolean)}
     choices.forEach(choice=>{const option=document.createElement('option');option.value=choice;option.textContent=choice;input.appendChild(option)});
-   }else if(['Description','Observations','Composants'].includes(field[0])){input=document.createElement('textarea')}
-   else{input=document.createElement('input');input.type=field[1]}
-   input.id='field_'+i;let value=record[field[0]];
+   }else if(field[1]==='textarea'||['Composants','Description','Observations','Informations complémentaires'].includes(fieldName)){
+    input=document.createElement('textarea');input.rows=fieldName==='Composants'?5:3;
+   }else{input=document.createElement('input');input.type=field[1]}
+   input.id='field_'+i;let value=record[fieldName];
    if(value===undefined||value===null||value===''){
-    if(field[0]==='Unité')value='Unité';
-    if(['Stock initial','Stock actuel','Stock minimum','Prix achat','Prix vente'].includes(field[0]))value='0';
-    if(field[0]==='TVA')value=database.TVA[0]?.['Code TVA']||'TVA20';
-    if(field[0]==='Actif')value='Oui';
+    if(fieldName==='Unité'||fieldName==='Unité de vente')value='Unité';
+    if(['Stock initial','Stock actuel','Stock minimum','Stock maximum','Stock normal','Prix achat','Dernier prix achat','PMP','Prix vente','Prix 1','Prix 2','Prix 3','Marge','Frais supplémentaires fournisseur'].includes(fieldName))value='0';
+    if(fieldName==='TVA')value=database.TVA[0]?.['Code TVA']||'TVA20';
+    if(['Actif','Gestion du stock','Gestion des achats','Statistique'].includes(fieldName))value='Oui';
+    if(['Interdiction à l’achat','Interdiction à la vente','Stock négatif autorisé'].includes(fieldName))value='Non';
+    if(fieldName==='Type article')value='Marchandise';
+    if(fieldName==='Mode de valorisation')value='PMP';
+    if(fieldName==='Date de création')value=new Date().toISOString().slice(0,10);
    }
-   if(field[0]==='Stock actuel'&&(value===undefined||value===null||value===''))value=record['Stock initial']||'0';
+   if(fieldName==='Stock actuel'&&(value===undefined||value===null||value===''))value=record['Stock initial']||'0';
    input.value=value??'';wrap.appendChild(input);grid.appendChild(wrap);
   });
   content.appendChild(panel);
