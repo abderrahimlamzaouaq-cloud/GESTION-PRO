@@ -130,7 +130,7 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
   <button data-module="Articles" onclick="openModule('Articles')">📦 Articles</button>
   <button data-module="TVA" onclick="openModule('TVA')">🧮 TVA</button>
  </div>
- <div class="menu" id="venteMenu" style="left:190px;top:105px"><button onclick="openDevisList()">📝 Devis</button></div>
+ <div class="menu" id="venteMenu" style="left:190px;top:105px"><button onclick="openDevisList()">📝 Devis</button><button onclick="openBonCommandeList()">📋 Bon de commande</button><button onclick="openBonLivraisonList()">🚚 Bon de livraison</button><button onclick="openBonRetourList()">↩ Bon de retour</button><button onclick="openFactureList()">🧾 Facture</button></div>
  <div class="menu" id="optionMenu" style="left:530px;top:105px">
   <button onclick="alert('Configuration en préparation')">Configuration</button>
   <button onclick="openLicense()">Licence / Activation</button>
@@ -665,7 +665,7 @@ function openVenteMenu(){
  let w=document.getElementById('win_Vente_Menu');
  if(w){w.style.display='flex';w.style.zIndex=++zCounter;return}
  w=document.createElement('div');w.className='window';w.id='win_Vente_Menu';w.style.width='420px';w.style.height='250px';w.style.left='180px';w.style.top='170px';w.style.zIndex=++zCounter;
- w.innerHTML='<div class="titlebar"><span>VENTE - DOCUMENTS</span><button onclick="closeWindow(\'win_Vente_Menu\')">✕</button></div><div class="toolbar"><span>Choisissez un document :</span></div><div class="tablearea"><table><thead><tr><th>Document</th><th>État</th></tr></thead><tbody><tr style="cursor:pointer" onclick="closeWindow(\'win_Vente_Menu\');openDevisList()"><td>Devis</td><td>Disponible</td></tr></tbody></table></div><div class="status">Sélectionnez Devis pour afficher la liste des devis.</div>';
+ w.innerHTML="<div class=\"titlebar\"><span>VENTE - DOCUMENTS</span><button onclick=\"closeWindow(\\'win_Vente_Menu\\')\">✕</button></div><div class=\"toolbar\"><span>Choisissez un document :</span></div><div class=\"tablearea\"><table><thead><tr><th>Document</th><th>État</th></tr></thead><tbody><tr style=\"cursor:pointer\" onclick=\"closeWindow(\\'win_Vente_Menu\\');openDevisList()\"><td>Devis</td><td>Disponible</td></tr><tr style=\"cursor:pointer\" onclick=\"closeWindow(\\'win_Vente_Menu\\');openBonCommandeList()\"><td>Bon de commande</td><td>Disponible</td></tr><tr style=\"cursor:pointer\" onclick=\"closeWindow(\\'win_Vente_Menu\\');openBonLivraisonList()\"><td>Bon de livraison</td><td>Disponible</td></tr><tr style=\"cursor:pointer\" onclick=\"closeWindow(\\'win_Vente_Menu\\');openBonRetourList()\"><td>Bon de retour</td><td>Disponible</td></tr><tr style=\"cursor:pointer\" onclick=\"closeWindow(\\'win_Vente_Menu\\');openFactureList()\"><td>Facture</td><td>Disponible</td></tr></tbody></table></div><div class=\"status\">Sélectionnez un document pour afficher sa liste.</div>";
  document.getElementById('windows').appendChild(w);makeDraggable(w);w.addEventListener('mousedown',()=>w.style.zIndex=++zCounter);
 }
 function devisRows(){if(!Array.isArray(database.Devis))database.Devis=[];return database.Devis}
@@ -711,8 +711,6 @@ function devisClientChanged(){const x=database.Clients.find(c=>String(c['Code cl
 function devisStockQty(a){for(const k of ['Stock actuel','Quantité en stock','Quantite en stock','Quantité','Quantite','Stock','stock']){if(a&&a[k]!==undefined&&a[k]!=='' )return Number(a[k])||0}return 0}
 function renderDevisLines(){
  const b=document.getElementById('devisLinesBody');if(!b)return;b.innerHTML='';
- // Toujours afficher une ligne vide prête à saisir, même lors de la création d'un nouveau devis.
- if(!devisLines.length)devisLines.push(emptyDevisLine());
  devisLines.forEach((l,i)=>{
   const tr=document.createElement('tr');
   const cell=(value)=>{const td=document.createElement('td');td.textContent=value??'';tr.appendChild(td);return td};
@@ -1012,7 +1010,7 @@ async function applyBonLivraisonStatus(status){
  if(!canAction('Vente','Modifier')){alert('Action Modifier non autorisée.');return}
  const d=collectBonLivraison();if(!d)return;
  if(status==='Validé'&&!await askConfirm('Confirmer la validation du bonLivraison N° '+d.number+' ?'))return;
- d.status=status;bonLivraisonRows()[bonLivraisonEditing]={...bonLivraisonRows()[bonLivraisonEditing],...d};persist();renderBonLivraisonList();
+ if(status==='Validé'&&!d.stockApplied){if(!applyCommercialDocumentStock('BonLivraison',d,false))return;d.stockApplied=true}else if(status!=='Validé'&&d.stockApplied){applyCommercialDocumentStock('BonLivraison',d,true);d.stockApplied=false;}d.status=status;bonLivraisonRows()[bonLivraisonEditing]={...bonLivraisonRows()[bonLivraisonEditing],...d};persist();renderBonLivraisonList();
  alert(status==='Validé'?'Le bonLivraison N° '+d.number+' est validé.':'Le bonLivraison N° '+d.number+' est dévalidé.');
 }
 function validateBonLivraison(){applyBonLivraisonStatus('Validé')}
@@ -1135,7 +1133,7 @@ async function applyBonRetourStatus(status){
  if(!canAction('Vente','Modifier')){alert('Action Modifier non autorisée.');return}
  const d=collectBonRetour();if(!d)return;
  if(status==='Validé'&&!await askConfirm('Confirmer la validation du bonRetour N° '+d.number+' ?'))return;
- d.status=status;bonRetourRows()[bonRetourEditing]={...bonRetourRows()[bonRetourEditing],...d};persist();renderBonRetourList();
+ if(status==='Validé'&&!d.stockApplied){if(!applyCommercialDocumentStock('BonRetour',d,false))return;d.stockApplied=true}else if(status!=='Validé'&&d.stockApplied){applyCommercialDocumentStock('BonRetour',d,true);d.stockApplied=false;}d.status=status;bonRetourRows()[bonRetourEditing]={...bonRetourRows()[bonRetourEditing],...d};persist();renderBonRetourList();
  alert(status==='Validé'?'Le bonRetour N° '+d.number+' est validé.':'Le bonRetour N° '+d.number+' est dévalidé.');
 }
 function validateBonRetour(){applyBonRetourStatus('Validé')}
