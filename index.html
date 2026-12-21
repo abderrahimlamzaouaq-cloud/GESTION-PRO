@@ -88,7 +88,7 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
    <label for="password">Mot de passe :</label>
    <input id="password" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')safeConnectFromLogin()">
    <div class="loginActions">
-    <button class="loginBtn" id="loginOkButton" type="button" onclick="safeConnectFromLogin()">✔ &nbsp; OK</button>
+    <button class="loginBtn" id="loginOkButton" type="button" onclick="document.getElementById('loginError').textContent='Clic détecté — vérification en cours...';safeConnectFromLogin()">✔ &nbsp; OK</button>
     <button class="loginBtn" id="loginCancelButton" type="button">↩ &nbsp; Annuler</button>
     <button class="loginBtn" id="loginHelloButton" type="button" title="Connexion avec Windows Hello">🔐 Hello</button>
     <button class="loginBtn" id="loginLinkHelloButton" type="button" title="Associer ce compte à Windows Hello">Lier Hello</button>
