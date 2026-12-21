@@ -232,7 +232,7 @@ const definitions={
 'Utilisateurs':[['Code utilisateur','text'],['Nom complet','text'],['Login','text'],['Mot de passe','password'],['Fonction','text'],['Actif','select',['Oui','Non']]],
 'Droits d’accès':[['Utilisateur','select',[]],['Module','select',modulesPermissions],['Consulter','select',['Oui','Non']],['Ajouter','select',['Oui','Non']],['Modifier','select',['Oui','Non']],['Supprimer','select',['Oui','Non']]],
 'Clients':[['Code client','text'],['Nom client','text'],['Type client','select',['Société','Particulier']],['Adresse','text'],['Ville','text'],['Pays','text'],['Téléphone','text'],['GSM','text'],['Email','email'],['Fax','text'],['Site web','text'],['Contact','text'],['Identifiant fiscal','text'],['ICE','text'],['RC','text'],['Patente','text'],['Code postal','text'],['Catégorie','text'],['Plafond crédit','number'],['Délai paiement','number'],['Solde initial','number'],['Encours','number'],['Remise %','number'],['Commercial','text'],['Groupe','text'],['Type tarif','text'],['Fonction','text'],['Date création','date'],['Date dernière opération','date'],['Date relance','date'],['Mode règlement','select',['Espèces','Chèque','Virement','Traite','Prélèvement','Autre']],['Banque','text'],['RIB','text'],['Adresse facturation','text'],['Adresse livraison','text'],['Observations','text'],['Actif','select',['Oui','Non']],['Bloqué','select',['Non','Oui']]],
-'Fournisseurs':[['Code fournisseur','text'],['Raison sociale','text'],['Adresse','text'],['Ville','text'],['Téléphone','text'],['Email','email'],['ICE','text'],['Solde initial','number']],
+'Fournisseurs':[['Code fournisseur','text'],['Raison sociale','text'],['Type fournisseur','select',['Société','Particulier']],['Adresse','text'],['Ville','text'],['Pays','text'],['Téléphone','text'],['GSM','text'],['Email','email'],['Fax','text'],['Site web','text'],['Contact','text'],['Identifiant fiscal','text'],['ICE','text'],['RC','text'],['Patente','text'],['Code postal','text'],['Catégorie','text'],['Plafond crédit','number'],['Délai paiement','number'],['Solde initial','number'],['Encours','number'],['Remise %','number'],['Commercial','text'],['Groupe','text'],['Type tarif','text'],['Fonction','text'],['Date création','date'],['Date dernière opération','date'],['Date relance','date'],['Mode règlement','select',['Espèces','Chèque','Virement','Traite','Prélèvement','Autre']],['Banque','text'],['RIB','text'],['Adresse facturation','text'],['Adresse livraison','text'],['Observations','text'],['Actif','select',['Oui','Non']],['Bloqué','select',['Non','Oui']]],
 'Commercial':[['Code commercial','text'],['Nom complet','text'],['Téléphone','text'],['Adresse','text'],['Commission %','number']],
 'Famille':[['Code famille','text'],['Désignation','text'],['Description','text']],
 'Sous-famille':[['Code sous-famille','text'],['Désignation','text'],['Famille','text'],['Description','text']],
@@ -1049,8 +1049,8 @@ function showForm(name,record){
  const saveButton=document.querySelector('#modal .dialogfoot button:last-child');saveButton.textContent='Enregistrer';saveButton.onclick=saveRecord;
  document.getElementById('modalTitle').textContent=(editIndex<0?'Ajouter : ':'Modifier : ')+name;
  const area=document.getElementById('formFields');area.innerHTML='';
- if(name==='Clients'){
-  renderClientForm(record);
+ if(name==='Clients'||name==='Fournisseurs'){
+  if(name==='Clients')renderClientForm(record);else renderSupplierForm(record);
   document.getElementById('modal').style.display='flex';
   setTimeout(()=>{const first=document.querySelector('#formFields input:not([readonly]),#formFields select');if(first){first.focus();if(first.select)first.select()}},120);
   return;
@@ -1116,6 +1116,50 @@ function renderClientForm(record){
     if(field[0]==='Actif')value='Oui';
     if(field[0]==='Bloqué')value='Non';
     if(field[0]==='Type client')value='Société';
+   }
+   input.value=value??'';
+   wrap.appendChild(input);grid.appendChild(wrap);
+  }
+  content.appendChild(panel);
+ });
+}
+function renderSupplierForm(record){
+ const dialog=document.querySelector('#modal .dialog');
+ dialog.classList.add('client-dialog');
+ const area=document.getElementById('formFields');area.classList.add('client-form-body');
+ const groups=[
+  {name:'Général',start:0,end:12,note:'Identification et coordonnées principales du fournisseur.'},
+  {name:'Fiscal',start:12,end:18,note:'Informations fiscales et administratives.'},
+  {name:'Commercial',start:18,end:30,note:'Conditions commerciales, crédit et suivi du fournisseur.'},
+  {name:'Banque et règlement',start:30,end:38,note:'Coordonnées bancaires, règlement et statut du compte.'}
+ ];
+ const tabs=document.createElement('div');tabs.className='client-tabs';tabs.setAttribute('role','tablist');
+ groups.forEach((group,index)=>{
+  const button=document.createElement('button');button.type='button';button.className='client-tab-button'+(index===0?' active':'');button.textContent=group.name;button.dataset.tab=String(index);button.onclick=()=>switchClientTab(index);tabs.appendChild(button);
+ });
+ area.appendChild(tabs);
+ const content=document.createElement('div');content.className='client-tab-content';area.appendChild(content);
+ groups.forEach((group,index)=>{
+  const panel=document.createElement('section');panel.className='client-tab-panel'+(index===0?' active':'');panel.dataset.panel=String(index);
+  const note=document.createElement('p');note.className='client-section-note';note.textContent=group.note;panel.appendChild(note);
+  const grid=document.createElement('div');grid.className='client-fields-grid';panel.appendChild(grid);
+  for(let i=group.start;i<group.end;i++){
+   const field=definitions.Fournisseurs[i],wrap=document.createElement('div');wrap.className='client-field';
+   const label=document.createElement('label');label.htmlFor='field_'+i;label.textContent=field[0];wrap.appendChild(label);
+   let input;
+   if(field[1]==='select'){
+    input=document.createElement('select');
+    (field[2]||[]).forEach(choice=>{const option=document.createElement('option');option.value=choice;option.textContent=choice;input.appendChild(option)});
+   }else if(field[0]==='Observations'){
+    input=document.createElement('textarea');
+   }else{input=document.createElement('input');input.type=field[1]}
+   input.id='field_'+i;
+   let value=record[field[0]];
+   if(value===undefined||value===null||value===''){
+    if(field[0]==='Pays')value='Maroc';
+    if(field[0]==='Actif')value='Oui';
+    if(field[0]==='Bloqué')value='Non';
+    if(field[0]==='Type fournisseur')value='Société';
    }
    input.value=value??'';
    wrap.appendChild(input);grid.appendChild(wrap);
