@@ -1,9 +1,9 @@
 {
   "name": "gestion-pro",
   "version": "1.0.0",
-  "description": "GESTION PRO - Gestion commerciale hors ligne",
+  "description": "INFOGEST - Gestion commerciale hors ligne",
   "main": "main.js",
-  "author": "GESTION PRO",
+  "author": "INFOGEST",
   "license": "UNLICENSED",
   "scripts": {
     "start": "electron .",
@@ -15,7 +15,7 @@
   },
   "build": {
     "appId": "ma.gestionpro.desktop",
-    "productName": "GESTION PRO",
+    "productName": "INFOGEST",
     "files": [
       "index.html",
       "main.js",
