@@ -86,9 +86,9 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
    <label for="login">Nom :</label>
    <select id="login" aria-hidden="true" tabindex="-1"><option value="ADMIN" selected>Administrateur (ADMIN)</option></select><div class="loginSelectWrap" id="loginSelectWrap"><button type="button" class="loginSelectButton" id="loginSelectButton" aria-haspopup="listbox" aria-expanded="false">Administrateur (ADMIN) ▾</button><div class="loginSelectMenu" id="loginSelectMenu" role="listbox"></div></div>
    <label for="password">Mot de passe :</label>
-   <input id="password" type="password" autocomplete="current-password">
+   <input id="password" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')safeConnectFromLogin()">
    <div class="loginActions">
-    <button class="loginBtn" id="loginOkButton" type="button">✔ &nbsp; OK</button>
+    <button class="loginBtn" id="loginOkButton" type="button" onclick="safeConnectFromLogin()">✔ &nbsp; OK</button>
     <button class="loginBtn" id="loginCancelButton" type="button">↩ &nbsp; Annuler</button>
     <button class="loginBtn" id="loginHelloButton" type="button" title="Connexion avec Windows Hello">🔐 Hello</button>
     <button class="loginBtn" id="loginLinkHelloButton" type="button" title="Associer ce compte à Windows Hello">Lier Hello</button>
@@ -1846,12 +1846,28 @@ function exportCSV(name){
 
 /* Initialisation */
 document.getElementById("loginSelectButton")?.addEventListener("click",toggleLoginDropdown);
-document.getElementById("loginOkButton")?.addEventListener("click",connect);
+
 document.getElementById("loginHelloButton")?.addEventListener("click",loginWithWindowsHello);
 document.getElementById("loginLinkHelloButton")?.addEventListener("click",linkWindowsHello);
 document.getElementById("loginCancelButton")?.addEventListener("click",cancelLogin);
 document.getElementById("loginCloseButton")?.addEventListener("click",cancelLogin);
 refreshLoginUsers();window.addEventListener("load",refreshLoginUsers);updateDossierLabel();refreshDossierCompanies();refreshLicenseState();
+</script>
+<script>
+/* Repli autonome du bouton Connexion : affiche toute erreur au lieu d'un clic silencieux. */
+function safeConnectFromLogin(){
+ const box=document.getElementById('loginError');
+ try{
+  if(typeof connect!=='function'){
+   if(box)box.textContent='Le module de connexion ne s’est pas initialisé. Actualisez la page avec Ctrl + F5.';
+   return;
+  }
+  connect();
+ }catch(err){
+  if(box)box.textContent='Erreur connexion : '+String(err&&err.message||err);
+  console.error('INFOGEST login fallback:',err);
+ }
+}
 </script>
 </body>
 </html>
