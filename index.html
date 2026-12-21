@@ -834,8 +834,6 @@ function bonCommandeClientChanged(){const x=database.Clients.find(c=>String(c['C
 function bonCommandeStockQty(a){for(const k of ['Stock actuel','Quantité en stock','Quantite en stock','Quantité','Quantite','Stock','stock']){if(a&&a[k]!==undefined&&a[k]!=='' )return Number(a[k])||0}return 0}
 function renderBonCommandeLines(){
  const b=document.getElementById('bonCommandeLinesBody');if(!b)return;b.innerHTML='';
- // Toujours afficher une ligne vide prête à saisir, même lors de la création d'un nouveau bonCommande.
- if(!bonCommandeLines.length)bonCommandeLines.push(emptyBonCommandeLine());
  bonCommandeLines.forEach((l,i)=>{
   const tr=document.createElement('tr');
   const cell=(value)=>{const td=document.createElement('td');td.textContent=value??'';tr.appendChild(td);return td};
@@ -957,8 +955,6 @@ function bonLivraisonClientChanged(){const x=database.Clients.find(c=>String(c['
 function bonLivraisonStockQty(a){for(const k of ['Stock actuel','Quantité en stock','Quantite en stock','Quantité','Quantite','Stock','stock']){if(a&&a[k]!==undefined&&a[k]!=='' )return Number(a[k])||0}return 0}
 function renderBonLivraisonLines(){
  const b=document.getElementById('bonLivraisonLinesBody');if(!b)return;b.innerHTML='';
- // Toujours afficher une ligne vide prête à saisir, même lors de la création d'un nouveau bonLivraison.
- if(!bonLivraisonLines.length)bonLivraisonLines.push(emptyBonLivraisonLine());
  bonLivraisonLines.forEach((l,i)=>{
   const tr=document.createElement('tr');
   const cell=(value)=>{const td=document.createElement('td');td.textContent=value??'';tr.appendChild(td);return td};
@@ -1080,8 +1076,6 @@ function bonRetourClientChanged(){const x=database.Clients.find(c=>String(c['Cod
 function bonRetourStockQty(a){for(const k of ['Stock actuel','Quantité en stock','Quantite en stock','Quantité','Quantite','Stock','stock']){if(a&&a[k]!==undefined&&a[k]!=='' )return Number(a[k])||0}return 0}
 function renderBonRetourLines(){
  const b=document.getElementById('bonRetourLinesBody');if(!b)return;b.innerHTML='';
- // Toujours afficher une ligne vide prête à saisir, même lors de la création d'un nouveau bonRetour.
- if(!bonRetourLines.length)bonRetourLines.push(emptyBonRetourLine());
  bonRetourLines.forEach((l,i)=>{
   const tr=document.createElement('tr');
   const cell=(value)=>{const td=document.createElement('td');td.textContent=value??'';tr.appendChild(td);return td};
@@ -1203,8 +1197,6 @@ function factureClientChanged(){const x=database.Clients.find(c=>String(c['Code 
 function factureStockQty(a){for(const k of ['Stock actuel','Quantité en stock','Quantite en stock','Quantité','Quantite','Stock','stock']){if(a&&a[k]!==undefined&&a[k]!=='' )return Number(a[k])||0}return 0}
 function renderFactureLines(){
  const b=document.getElementById('factureLinesBody');if(!b)return;b.innerHTML='';
- // Toujours afficher une ligne vide prête à saisir, même lors de la création d'un nouveau facture.
- if(!factureLines.length)factureLines.push(emptyFactureLine());
  factureLines.forEach((l,i)=>{
   const tr=document.createElement('tr');
   const cell=(value)=>{const td=document.createElement('td');td.textContent=value??'';tr.appendChild(td);return td};
