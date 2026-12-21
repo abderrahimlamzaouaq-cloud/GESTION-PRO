@@ -122,6 +122,28 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
  .modal>.dialog:not(.client-dialog)>.formbody{padding:14px}
 }
 
+
+/* Redimensionnement direct réservé aux fenêtres BC, BL, BR et FT */
+.bonCommande-list-window,
+.bonLivraison-list-window,
+.bonRetour-list-window,
+.facture-list-window{
+ resize:none !important;
+}
+.bonCommande-list-window::after,
+.bonLivraison-list-window::after,
+.bonRetour-list-window::after,
+.facture-list-window::after{
+ content:"";
+ position:absolute;
+ right:1px;
+ bottom:1px;
+ width:16px;
+ height:16px;
+ background:linear-gradient(135deg,transparent 0 42%,#55728d 43% 52%,transparent 53% 62%,#55728d 63% 72%,transparent 73%);
+ pointer-events:none;
+}
+
 </style>
 </head>
 <body>
@@ -1807,6 +1829,38 @@ document.getElementById("loginLinkHelloButton")?.addEventListener("click",linkWi
 document.getElementById("loginCancelButton")?.addEventListener("click",cancelLogin);
 document.getElementById("loginCloseButton")?.addEventListener("click",cancelLogin);
 refreshLoginUsers();window.addEventListener("load",refreshLoginUsers);updateDossierLabel();refreshDossierCompanies();refreshLicenseState();
+
+/* Poignées de redimensionnement fiables pour BC, BL, BR et FT uniquement. */
+(function enableDocumentWindowResize(){
+ const selector='.bonCommande-list-window,.bonLivraison-list-window,.bonRetour-list-window,.facture-list-window';
+ let active=null;
+ document.addEventListener('pointerdown',e=>{
+  const win=e.target.closest(selector);
+  if(!win || e.button!==0) return;
+  const rect=win.getBoundingClientRect();
+  const onRight=rect.right-e.clientX<=14;
+  const onBottom=rect.bottom-e.clientY<=14;
+  if(!onRight && !onBottom) return;
+  e.preventDefault();
+  e.stopPropagation();
+  active={win,startX:e.clientX,startY:e.clientY,startW:rect.width,startH:rect.height,resizeX:onRight,resizeY:onBottom};
+  win.setPointerCapture?.(e.pointerId);
+ });
+ document.addEventListener('pointermove',e=>{
+  if(!active) return;
+  const {win,startX,startY,startW,startH,resizeX,resizeY}=active;
+  const left=win.getBoundingClientRect().left;
+  const top=win.getBoundingClientRect().top;
+  const maxW=Math.max(520,window.innerWidth-left-8);
+  const maxH=Math.max(300,window.innerHeight-top-8);
+  if(resizeX) win.style.width=Math.min(maxW,Math.max(520,startW+e.clientX-startX))+'px';
+  if(resizeY) win.style.height=Math.min(maxH,Math.max(300,startH+e.clientY-startY))+'px';
+ });
+ const stop=()=>{active=null};
+ document.addEventListener('pointerup',stop);
+ document.addEventListener('pointercancel',stop);
+})();
+
 </script>
 </body>
 </html>
