@@ -95,6 +95,48 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
 .devis-editor .window-controls .window-control,.bonCommande-editor .window-controls .window-control,.bonLivraison-editor .window-controls .window-control,.bonRetour-editor .window-controls .window-control,.facture-editor .window-controls .window-control{width:30px;height:25px;padding:0;border:0;border-radius:2px;background:transparent;color:inherit;font-size:18px;line-height:1;cursor:pointer;}
 .devis-editor .window-controls .window-control:hover,.bonCommande-editor .window-controls .window-control:hover,.bonLivraison-editor .window-controls .window-control:hover,.bonRetour-editor .window-controls .window-control:hover,.facture-editor .window-controls .window-control:hover{background:#ffffff33;}
 .devis-editor .toolbar,.bonCommande-editor .toolbar,.bonLivraison-editor .toolbar,.bonRetour-editor .toolbar,.facture-editor .toolbar,.devis-editor .status,.bonCommande-editor .status,.bonLivraison-editor .status,.bonRetour-editor .status,.facture-editor .status{background:#dce5ed;}
+
+/* DOCUMENT EDITORS FULL PAGE OVERRIDE */
+#devisEditor.devis-editor,
+#bonCommandeEditor.bonCommande-editor,
+#bonLivraisonEditor.bonLivraison-editor,
+#bonRetourEditor.bonRetour-editor,
+#factureEditor.facture-editor{
+  position:fixed !important;
+  inset:0 !important;
+  width:100vw !important;
+  height:100vh !important;
+  min-width:0 !important;
+  min-height:0 !important;
+  max-width:none !important;
+  max-height:none !important;
+  margin:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+  resize:none !important;
+  overflow:hidden !important;
+  background:#8996A3 !important;
+  z-index:9999 !important;
+  box-sizing:border-box !important;
+}
+#devisEditor .devis-scroll,
+#bonCommandeEditor .bonCommande-scroll,
+#bonLivraisonEditor .bonLivraison-scroll,
+#bonRetourEditor .bonRetour-scroll,
+#factureEditor .facture-scroll{
+  flex:1 1 auto !important;
+  min-height:0 !important;
+  overflow:auto !important;
+}
+#devisEditor .devis-actions,
+#bonCommandeEditor .bonCommande-actions,
+#bonLivraisonEditor .bonLivraison-actions,
+#bonRetourEditor .bonRetour-actions,
+#factureEditor .facture-actions{
+  flex:0 0 auto !important;
+}
+
 </style>
 </head>
 <body>
