@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GESTION PRO</title>
+<title>INFOGEST</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#c6d0da;color:#172536;font:13px Arial}
-body:before{content:"GESTION PRO";position:fixed;top:48%;left:50%;transform:translate(-50%,-50%) rotate(-25deg);font-size:clamp(55px,12vw,150px);font-weight:bold;color:rgba(35,75,110,.075);white-space:nowrap;pointer-events:none;z-index:0}
+body:before{content:"INFOGEST";position:fixed;top:48%;left:50%;transform:translate(-50%,-50%) rotate(-25deg);font-size:clamp(55px,12vw,150px);font-weight:bold;color:rgba(35,75,110,.075);white-space:nowrap;pointer-events:none;z-index:0}
 header{background:linear-gradient(#3975a8,#183d65);color:white;padding:13px 18px;font-size:25px;font-weight:bold;letter-spacing:2px}
 .subhead{background:#dce6ef;padding:7px 15px;border-bottom:1px solid #8499ad}
 nav{display:flex;background:#e7edf3;border-bottom:2px solid #7892aa;padding:4px;gap:3px;flex-wrap:wrap;position:relative;z-index:20}
@@ -92,11 +92,11 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
 </div>
 
 
-<div id="appConfirm" class="appConfirm" role="dialog" aria-modal="true" aria-label="Confirmation"><div class="appConfirmCard"><div class="appConfirmHead">GESTION PRO</div><div id="appConfirmMessage" class="appConfirmBody"></div><div class="appConfirmFoot"><button type="button" onclick="resolveAppConfirm(false)">Annuler</button><button type="button" class="logoutYes" onclick="resolveAppConfirm(true)">Confirmer</button></div></div></div>
-<div id="logoutConfirm" class="logoutConfirm" role="dialog" aria-modal="true" aria-label="Confirmation de déconnexion"><div class="logoutCard"><div class="logoutCardHead">GESTION PRO</div><div class="logoutCardBody">Voulez-vous vraiment vous déconnecter ?</div><div class="logoutCardFoot"><button id="logoutCancel" class="logoutNo" type="button" onclick="cancelLogout()">Annuler</button><button class="logoutYes" type="button" onclick="confirmLogout()">Déconnexion</button></div></div></div>
+<div id="appConfirm" class="appConfirm" role="dialog" aria-modal="true" aria-label="Confirmation"><div class="appConfirmCard"><div class="appConfirmHead">INFOGEST</div><div id="appConfirmMessage" class="appConfirmBody"></div><div class="appConfirmFoot"><button type="button" onclick="resolveAppConfirm(false)">Annuler</button><button type="button" class="logoutYes" onclick="resolveAppConfirm(true)">Confirmer</button></div></div></div>
+<div id="logoutConfirm" class="logoutConfirm" role="dialog" aria-modal="true" aria-label="Confirmation de déconnexion"><div class="logoutCard"><div class="logoutCardHead">INFOGEST</div><div class="logoutCardBody">Voulez-vous vraiment vous déconnecter ?</div><div class="logoutCardFoot"><button id="logoutCancel" class="logoutNo" type="button" onclick="cancelLogout()">Annuler</button><button class="logoutYes" type="button" onclick="confirmLogout()">Déconnexion</button></div></div></div>
 
 <div id="application" class="hidden">
- <header>GESTION PRO <span id="demoVersionBadge" style="float:right;font-size:13px;letter-spacing:0;background:#fff2;border:1px solid #ffffff66;border-radius:4px;padding:6px 10px">DEMO — 5 ARTICLES / 5 CLIENTS / 5 FOURNISSEURS</span></header>
+ <header>INFOGEST <span id="demoVersionBadge" style="float:right;font-size:13px;letter-spacing:0;background:#fff2;border:1px solid #ffffff66;border-radius:4px;padding:6px 10px">DEMO — 5 ARTICLES / 5 CLIENTS / 5 FOURNISSEURS</span></header>
  <div class="subhead">Logiciel de Gestion Commerciale | <strong id="currentDossierLabel">DOSSIER PRINCIPAL</strong></div>
  <nav>
   <button onclick="toggleMenu('dossierMenu')">📁 Dossier ▾</button>
@@ -114,7 +114,7 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
   <button onclick="closeDossier()">Fermer dossier</button>
   <button onclick="deleteDossier()">Supprimer dossier</button>
   <button onclick="showDossierList()">Liste des dossiers</button>
-  <button onclick="alert('GESTION PRO - Version de développement')">À propos</button>
+  <button onclick="alert('INFOGEST - Version de développement')">À propos</button>
   <button onclick="logout()">Déconnexion</button>
  </div>
  <div class="menu" id="paramMenu" style="left:90px;top:105px">
@@ -134,22 +134,22 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
  <div class="menu" id="optionMenu" style="left:530px;top:105px">
   <button onclick="alert('Configuration en préparation')">Configuration</button>
   <button onclick="openLicense()">Licence / Activation</button>
-  <button onclick="alert('Aide GESTION PRO')">Aide</button>
+  <button onclick="alert('Aide INFOGEST')">Aide</button>
   <button onclick="logout()">Déconnexion</button>
  </div>
  <div id="workspace">
-  <h2>Bienvenue dans GESTION PRO</h2>
+  <h2>Bienvenue dans INFOGEST</h2>
   <p>Choisissez un module dans les menus pour commencer.</p>
  </div>
  <div id="windows"></div>
- <footer>GESTION PRO | Gestion commerciale</footer>
+ <footer>INFOGEST | Gestion commerciale</footer>
 </div>
 
 <div class="modal" id="dossierModal">
  <div class="dialog">
   <div class="dialoghead">CRÉATION D'UN NOUVEAU DOSSIER</div>
   <div class="formbody">
-   <label>Nom du dossier *</label><input id="dossierFolderName" placeholder="Exemple : GESTION PRO">
+   <label>Nom du dossier *</label><input id="dossierFolderName" placeholder="Exemple : INFOGEST">
    <label>Société *</label><select id="dossierName" onchange="fillDossierCompany()"><option value="">-- Choisir une société --</option></select>
    <label>Année *</label><input id="dossierYear" type="number" value="2026" min="2000" max="2100">
    <label>Activité</label><input id="dossierActivity" placeholder="Activité de la société">
@@ -173,7 +173,7 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
 
 <div class="modal" id="licenseModal">
  <div class="dialog">
-  <div class="dialoghead">LICENCE GESTION PRO</div>
+  <div class="dialoghead">LICENCE INFOGEST</div>
   <div class="formbody">
    <p id="licenseStatus">Version DEMO : création limitée à 5 articles par dossier.</p>
    <label>Nom de la société</label>
@@ -529,7 +529,7 @@ function cancelLogin(){
  window.alert('Connexion annulée. Vous pouvez choisir un utilisateur.');
 }
 function getActiveCompanyName(){
- return String(currentLicenseInfo?.company_name||'GESTION PRO').trim();
+ return String(currentLicenseInfo?.company_name||'INFOGEST').trim();
 }
 function refreshWorkspaceCompanyTitle(){
  const title=document.getElementById('workspaceCompanyTitle');
@@ -554,7 +554,7 @@ function connect(){
   if(!found){error.textContent='Login, mot de passe incorrect ou utilisateur inactif.';return}
   completeLogin(found);
  }catch(err){
-  console.error('Erreur connexion GESTION PRO:',err);
+  console.error('Erreur connexion INFOGEST:',err);
   error.textContent='Erreur de connexion : '+String(err?.message||err);
  }
 }
@@ -695,7 +695,7 @@ function printDevis(){
  const company=(database.Société||[])[0]||{};
  const esc=v=>escapeHTML(v==null?'':String(v));
  const rows=d.lines.map((l,i)=>{const base=(Number(l.qty)||0)*(Number(l.coeff)||0)*(Number(l.price)||0)*(1-(Number(l.discount)||0)/100);const vat=base*(Number(l.tvaRate)||0)/100;return '<tr><td>'+(i+1)+'</td><td>'+esc(l.code)+'</td><td>'+esc(l.label)+'</td><td>'+esc(l.qty)+'</td><td>'+esc(l.unit)+'</td><td>'+devisFmt(l.price)+'</td><td>'+esc(l.tvaRate)+'%</td><td>'+devisFmt(base)+'</td><td>'+devisFmt(vat)+'</td><td>'+devisFmt(base+vat)+'</td></tr>'}).join('');
- const html='<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Devis '+esc(d.number)+'</title><style>body{font:12px Arial;color:#172536;margin:28px}h1{font-size:22px;margin:0 0 5px;color:#244e70}.top{display:flex;justify-content:space-between;border-bottom:2px solid #345c7c;padding-bottom:14px}.panel{margin:16px 0;padding:10px;border:1px solid #c5ced6}.cols{display:flex;gap:24px}.cols>div{flex:1}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #b8c3cc;padding:7px;text-align:right}th{background:#e7edf2}th:nth-child(2),th:nth-child(3),td:nth-child(2),td:nth-child(3){text-align:left}.totals{width:300px;margin-left:auto}.totals td:first-child{text-align:left}.grand{font-weight:bold;font-size:15px}.foot{margin-top:28px;border-top:1px solid #c5ced6;padding-top:10px;white-space:pre-wrap}@media print{body{margin:12mm}.no-print{display:none}}</style></head><body><div class="top"><div><h1>'+esc(company['Raison sociale']||'GESTION PRO')+'</h1><div>'+esc(company.Adresse||'')+' '+esc(company.Ville||'')+'</div><div>'+esc(company.Téléphone||'')+' | '+esc(company.Email||'')+'</div><div>ICE : '+esc(company.ICE||'')+' | IF : '+esc(company['Identifiant fiscal']||'')+'</div></div><div style="text-align:right"><h1>DEVIS N° '+esc(d.number)+'</h1><div>Date : '+esc(d.date)+'</div><div>Valable jusqu’au : '+esc(d.expiryDate||'—')+'</div><div>État : '+esc(d.status)+'</div></div></div><div class="cols"><div class="panel"><b>CLIENT</b><br>'+esc(d.clientName)+'<br>'+esc(d.clientAddress)+'<br>'+esc(d.clientCity)+'<br>'+esc(d.contact)+'<br>'+esc(d.clientEmail)+'<br>ICE : '+esc(d.clientICE)+'</div><div class="panel"><b>Informations</b><br>Commercial : '+esc(d.commercial)+'<br>À l’attention : '+esc(d.attention)+'<br>N° Affaire : '+esc(d.affaire)+'</div></div><table><thead><tr><th>#</th><th>Code</th><th>Désignation</th><th>Qté</th><th>Unité</th><th>PU HT</th><th>TVA</th><th>Total HT</th><th>Montant TVA</th><th>Total TTC</th></tr></thead><tbody>'+rows+'</tbody></table><table class="totals"><tr><td>Total HT brut</td><td>'+devisFmt(d.totalHT+d.discountAmount)+'</td></tr><tr><td>Remise</td><td>- '+devisFmt(d.discountAmount)+'</td></tr><tr><td>Total HT net</td><td>'+devisFmt(d.totalHT)+'</td></tr><tr><td>Total TVA</td><td>'+devisFmt(d.vat)+'</td></tr><tr class="grand"><td>Total TTC</td><td>'+devisFmt(d.totalTTC)+'</td></tr></table><div class="foot"><b>Observation / Conditions</b><br>'+esc(d.observation)+'</div><p>Merci pour votre confiance.</p><button class="no-print" onclick="window.print()">Imprimer / Enregistrer en PDF</button><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>';
+ const html='<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Devis '+esc(d.number)+'</title><style>body{font:12px Arial;color:#172536;margin:28px}h1{font-size:22px;margin:0 0 5px;color:#244e70}.top{display:flex;justify-content:space-between;border-bottom:2px solid #345c7c;padding-bottom:14px}.panel{margin:16px 0;padding:10px;border:1px solid #c5ced6}.cols{display:flex;gap:24px}.cols>div{flex:1}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #b8c3cc;padding:7px;text-align:right}th{background:#e7edf2}th:nth-child(2),th:nth-child(3),td:nth-child(2),td:nth-child(3){text-align:left}.totals{width:300px;margin-left:auto}.totals td:first-child{text-align:left}.grand{font-weight:bold;font-size:15px}.foot{margin-top:28px;border-top:1px solid #c5ced6;padding-top:10px;white-space:pre-wrap}@media print{body{margin:12mm}.no-print{display:none}}</style></head><body><div class="top"><div><h1>'+esc(company['Raison sociale']||'INFOGEST')+'</h1><div>'+esc(company.Adresse||'')+' '+esc(company.Ville||'')+'</div><div>'+esc(company.Téléphone||'')+' | '+esc(company.Email||'')+'</div><div>ICE : '+esc(company.ICE||'')+' | IF : '+esc(company['Identifiant fiscal']||'')+'</div></div><div style="text-align:right"><h1>DEVIS N° '+esc(d.number)+'</h1><div>Date : '+esc(d.date)+'</div><div>Valable jusqu’au : '+esc(d.expiryDate||'—')+'</div><div>État : '+esc(d.status)+'</div></div></div><div class="cols"><div class="panel"><b>CLIENT</b><br>'+esc(d.clientName)+'<br>'+esc(d.clientAddress)+'<br>'+esc(d.clientCity)+'<br>'+esc(d.contact)+'<br>'+esc(d.clientEmail)+'<br>ICE : '+esc(d.clientICE)+'</div><div class="panel"><b>Informations</b><br>Commercial : '+esc(d.commercial)+'<br>À l’attention : '+esc(d.attention)+'<br>N° Affaire : '+esc(d.affaire)+'</div></div><table><thead><tr><th>#</th><th>Code</th><th>Désignation</th><th>Qté</th><th>Unité</th><th>PU HT</th><th>TVA</th><th>Total HT</th><th>Montant TVA</th><th>Total TTC</th></tr></thead><tbody>'+rows+'</tbody></table><table class="totals"><tr><td>Total HT brut</td><td>'+devisFmt(d.totalHT+d.discountAmount)+'</td></tr><tr><td>Remise</td><td>- '+devisFmt(d.discountAmount)+'</td></tr><tr><td>Total HT net</td><td>'+devisFmt(d.totalHT)+'</td></tr><tr><td>Total TVA</td><td>'+devisFmt(d.vat)+'</td></tr><tr class="grand"><td>Total TTC</td><td>'+devisFmt(d.totalTTC)+'</td></tr></table><div class="foot"><b>Observation / Conditions</b><br>'+esc(d.observation)+'</div><p>Merci pour votre confiance.</p><button class="no-print" onclick="window.print()">Imprimer / Enregistrer en PDF</button><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>';
  const win=window.open('','_blank');if(!win){alert('Autorisez les fenêtres pop-up pour imprimer le devis.');return}win.document.open();win.document.write(html);win.document.close();
 }
 function devisClientChanged(){const x=database.Clients.find(c=>String(c['Code client'])===document.getElementById('dvClient').value);if(x){document.getElementById('dvClientName').value=x['Nom client']||'';document.getElementById('dvContact').value=x['Téléphone']||'';document.getElementById('dvClientAddress').value=x.Adresse||'';document.getElementById('dvClientCity').value=x.Ville||'';document.getElementById('dvClientEmail').value=x.Email||'';document.getElementById('dvClientICE').value=x.ICE||''}}
