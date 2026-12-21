@@ -146,6 +146,18 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
 
 
 /* Redimensionnement des fenêtres de saisie BC, BL, BR et FT uniquement */
+/* Position du formulaire Bon de commande identique au formulaire Devis */
+.bonCommande-editor{
+ position:absolute;
+ left:300px;
+ top:25px;
+ width:min(1020px,calc(100% - 315px));
+ height:calc(100% - 40px);
+ min-width:650px;
+ min-height:530px;
+ max-width:calc(100% - 16px);
+ max-height:calc(100% - 16px);
+}
 .bonCommande-editor,.bonLivraison-editor,.bonRetour-editor,.facture-editor{
  display:flex;
  flex-direction:column;
