@@ -237,7 +237,7 @@ const definitions={
 'Famille':[['Code famille','text'],['Désignation','text'],['Description','text']],
 'Sous-famille':[['Code sous-famille','text'],['Désignation','text'],['Famille','text'],['Description','text']],
 'Dépôt':[['Code dépôt','text'],['Désignation','text'],['Adresse','text'],['Ville','text'],['Responsable','text']],
-'Articles':[['Code article','text'],['Désignation','text'],['Famille','text'],['Sous-famille','text'],['Unité','text'],['Prix achat','number'],['Prix vente','number'],['Stock minimum','number'],['Code-barres','text']],
+'Articles':[['Code article','text'],['Désignation','text'],['Famille','text'],['Sous-famille','text'],['Unité','text'],['Prix achat','number'],['Prix vente','number'],['Stock minimum','number'],['Code-barres','text'],['Type article','select',['Marchandise','Produit fini','Matière première','Service','Consommable']],['TVA','select',['TVA20']],['Stock initial','number'],['Stock actuel','number'],['Dépôt','text'],['Référence fournisseur','text'],['Description','text'],['Observations','text'],['Actif','select',['Oui','Non']]],
 'TVA':[['Code TVA','text'],['Désignation','text'],['Taux (%)','number'],['Actif','select',['Oui','Non']]]
 };
 
@@ -1406,8 +1406,8 @@ function showForm(name,record){
  const saveButton=document.querySelector('#modal .dialogfoot button:last-child');saveButton.textContent='Enregistrer';saveButton.onclick=saveRecord;
  document.getElementById('modalTitle').textContent=(editIndex<0?'Ajouter : ':'Modifier : ')+name;
  const area=document.getElementById('formFields');area.innerHTML='';
- if(name==='Clients'||name==='Fournisseurs'){
-  if(name==='Clients')renderClientForm(record);else renderSupplierForm(record);
+ if(name==='Clients'||name==='Fournisseurs'||name==='Articles'){
+  if(name==='Clients')renderClientForm(record);else if(name==='Fournisseurs')renderSupplierForm(record);else renderArticleForm(record);
   document.getElementById('modal').style.display='flex';
   setTimeout(()=>{const first=document.querySelector('#formFields input:not([readonly]),#formFields select');if(first){first.focus();if(first.select)first.select()}},120);
   return;
@@ -1521,6 +1521,59 @@ function renderSupplierForm(record){
    input.value=value??'';
    wrap.appendChild(input);grid.appendChild(wrap);
   }
+  content.appendChild(panel);
+ });
+}
+function renderArticleForm(record){
+ const dialog=document.querySelector('#modal .dialog');
+ dialog.classList.add('client-dialog');
+ const area=document.getElementById('formFields');area.classList.add('client-form-body');
+ const groups=[
+  {name:'Général',fields:[0,1,8,9,14],note:'Identification de l’article et références.'},
+  {name:'Classification',fields:[2,3],note:'Classement de l’article par famille et sous-famille.'},
+  {name:'Tarification',fields:[5,6,10],note:'Prix d’achat, prix de vente et taxe applicable.'},
+  {name:'Stock',fields:[4,11,12,7,13],note:'Unité de gestion, quantités et dépôt de stockage.'},
+  {name:'Informations complémentaires',fields:[15,16,17],note:'Description, observations et état de l’article.'}
+ ];
+ const tabs=document.createElement('div');tabs.className='client-tabs';tabs.setAttribute('role','tablist');
+ groups.forEach((group,index)=>{
+  const button=document.createElement('button');button.type='button';button.className='client-tab-button'+(index===0?' active':'');button.textContent=group.name;button.dataset.tab=String(index);button.onclick=()=>switchClientTab(index);tabs.appendChild(button);
+ });
+ area.appendChild(tabs);
+ const content=document.createElement('div');content.className='client-tab-content';area.appendChild(content);
+ groups.forEach((group,index)=>{
+  const panel=document.createElement('section');panel.className='client-tab-panel'+(index===0?' active':'');panel.dataset.panel=String(index);
+  const note=document.createElement('p');note.className='client-section-note';note.textContent=group.note;panel.appendChild(note);
+  const grid=document.createElement('div');grid.className='client-fields-grid';panel.appendChild(grid);
+  group.fields.forEach(i=>{
+   const field=definitions.Articles[i],wrap=document.createElement('div');wrap.className='client-field';
+   const label=document.createElement('label');label.htmlFor='field_'+i;label.textContent=field[0];wrap.appendChild(label);
+   let input;
+   if(field[1]==='select'){
+    input=document.createElement('select');
+    let choices=field[2]||[];
+    if(field[0]==='TVA'){
+     choices=database.TVA.map(t=>String(t['Code TVA']||'')).filter(Boolean);
+     if(!choices.length)choices=['TVA20'];
+    }else if(field[0]==='Dépôt'){
+     choices=database.Dépôt.map(d=>String(d['Désignation']||d['Code dépôt']||'')).filter(Boolean);
+    }
+    choices.forEach(choice=>{const option=document.createElement('option');option.value=choice;option.textContent=choice;input.appendChild(option)});
+   }else if(field[0]==='Description'||field[0]==='Observations'){
+    input=document.createElement('textarea');
+   }else{input=document.createElement('input');input.type=field[1]}
+   input.id='field_'+i;
+   let value=record[field[0]];
+   if(value===undefined||value===null||value===''){
+    if(field[0]==='Unité')value='Unité';
+    if(['Stock initial','Stock actuel','Stock minimum','Prix achat','Prix vente'].includes(field[0]))value='0';
+    if(field[0]==='TVA')value=database.TVA[0]?.['Code TVA']||'TVA20';
+    if(field[0]==='Actif')value='Oui';
+   }
+   if(field[0]==='Stock actuel'&&(value===undefined||value===null||value===''))value=record['Stock initial']||'0';
+   input.value=value??'';
+   wrap.appendChild(input);grid.appendChild(wrap);
+  });
   content.appendChild(panel);
  });
 }
