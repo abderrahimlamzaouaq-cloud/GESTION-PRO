@@ -1796,14 +1796,14 @@ function renderArticleForm(record){
  dialog.classList.add('client-dialog');
  const area=document.getElementById('formFields');area.classList.add('client-form-body');
  const groups=[
-  {name:'Général',fields:[0,1,2,3,4,9,10,13,14,15,16,17],note:'Identification, famille, sous-famille et informations générales de l’article.'},
+  {name:'Général',fields:[0,1,2,3,28,29,30,31],note:'Identification de l’article, famille, sous-famille et références.'},
   {name:'Stock & Tarification',tables:[
    {name:'Achat',fields:[18,19,20]},
    {name:'Prix de vente',fields:[21,22,23]},
    {name:'Stock',fields:[12,7,24]},
    {name:'Marge',fields:[25,26,27]}
   ],note:'Gestion des prix d’achat, prix de vente, du stock et des marges.'},
-  {name:'Complémentaire',fields:[28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51],note:'Unités, dates, fournisseur, garanties, mesures et paramètres complémentaires de l’article.'}
+  {name:'Information',fields:[4,9,10,13,14,15,16,17,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51],note:'Unités, TVA, fournisseur, garanties, mesures et paramètres de l’article.'}
  ];
  const tabs=document.createElement('div');tabs.className='client-tabs';tabs.setAttribute('role','tablist');
  groups.forEach((group,index)=>{
