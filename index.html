@@ -504,7 +504,7 @@ const definitions={
 'Famille':[['Code famille','text'],['Désignation','text'],['Description','text']],
 'Sous-famille':[['Code sous-famille','text'],['Désignation','text'],['Famille','text'],['Description','text']],
 'Dépôt':[['Code dépôt','text'],['Désignation','text'],['Adresse','text'],['Ville','text'],['Responsable','text']],
-'Articles':[['Code article','text'],['Désignation','text'],['Famille','text'],['Sous-famille','text'],['Unité','text'],['Prix achat','number'],['Prix vente','number'],['Stock minimum','number'],['Code-barres','text'],['Type article','select',['Marchandise','Produit fini','Matière première','Service','Consommable']],['TVA','select',['TVA20']],['Stock initial','number'],['Stock actuel','number'],['Dépôt','text'],['Référence fournisseur','text'],['Description','text'],['Observations','text'],['Actif','select',['Oui','Non']],['Dernier prix achat','number'],['PMP','number'],['Prix','number'],['Prix 1','number'],['Prix 2','number'],['Prix 3','number'],['Stock maximum','number'],['Marge 1','number'],['Marge 2','number'],['Marge 3','number']],
+'Articles':[['Code article','text'],['Désignation','text'],['Famille','text'],['Sous-famille','text'],['Unité','text'],['Prix achat','number'],['Prix vente','number'],['Stock minimum','number'],['Code-barres','text'],['Type article','select',['Marchandise','Produit fini','Matière première','Service','Consommable']],['TVA','select',['TVA20']],['Stock initial','number'],['Stock actuel','number'],['Dépôt','text'],['Référence fournisseur','text'],['Description','text'],['Observations','text'],['Actif','select',['Oui','Non']],['Dernier prix achat','number'],['PMP','number'],['Prix','number'],['Prix 1','number'],['Prix 2','number'],['Prix 3','number'],['Stock maximum','number'],['Marge 1','number'],['Marge 2','number'],['Marge 3','number'],['Référence','text'],['Date dernier achat','date'],['Date dernière vente','date'],['Marque','text'],['Unité de vente','text'],['Unité d\'achat','text'],['Interdit à l\'achat','select',['Non','Oui']],['Interdit à la vente','select',['Non','Oui']],['Date création','date'],['Fournisseur','text'],['Service','select',['Non','Oui']],['Caché','select',['Non','Oui']],['Garantie Fournisseur','number'],['Garantie Client','number'],['Poids (Kg)','number'],['Carton','number'],['Type de produit','select',['Matière première','Produit fini']],['Commission taux','number'],['Montage','select',['Non','Oui']],['Accepter le stock négatif','select',['Non','Oui']],['Prix barré','number'],['Plafond remise','number'],['Largeur','number'],['Hauteur','number']],
 'TVA':[['Code TVA','text'],['Désignation','text'],['Taux (%)','number'],['Actif','select',['Oui','Non']]]
 };
 
@@ -1796,13 +1796,14 @@ function renderArticleForm(record){
  dialog.classList.add('client-dialog');
  const area=document.getElementById('formFields');area.classList.add('client-form-body');
  const groups=[
-  {name:'Général',fields:[0,1,2,3,4,8,9,10,13,14,15,16,17],note:'Identification, famille, sous-famille et informations générales de l’article.'},
+  {name:'Général',fields:[0,1,2,3,4,9,10,13,14,15,16,17],note:'Identification, famille, sous-famille et informations générales de l’article.'},
   {name:'Stock & Tarification',tables:[
    {name:'Achat',fields:[18,19,20]},
    {name:'Prix de vente',fields:[21,22,23]},
    {name:'Stock',fields:[12,7,24]},
    {name:'Marge',fields:[25,26,27]}
-  ],note:'Gestion des prix d’achat, prix de vente, du stock et des marges.'}
+  ],note:'Gestion des prix d’achat, prix de vente, du stock et des marges.'},
+  {name:'Complémentaire',fields:[28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51],note:'Unités, dates, fournisseur, garanties, mesures et paramètres complémentaires de l’article.'}
  ];
  const tabs=document.createElement('div');tabs.className='client-tabs';tabs.setAttribute('role','tablist');
  groups.forEach((group,index)=>{
