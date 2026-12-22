@@ -536,6 +536,7 @@ function loadDatabase(){
  let parsed;try{const saved=localStorage.getItem(dossierStorageKey(activeDossierId));parsed=saved?JSON.parse(saved):defaultDatabase()}catch(e){parsed=defaultDatabase()}
  if(!parsed||typeof parsed!=='object')parsed=defaultDatabase();
  Object.keys(definitions).forEach(m=>{if(!Array.isArray(parsed[m]))parsed[m]=[]});
+ if(!Array.isArray(parsed.ReceptionsAchat))parsed.ReceptionsAchat=[];
  if(!parsed.TVA.length)parsed.TVA.push({'Code TVA':'TVA20','Désignation':'TVA 20%','Taux (%)':'20','Actif':'Oui'});
  let admin=parsed.Utilisateurs.find(u=>String(u.Login||'').toUpperCase()==='ADMIN');
  if(!admin)parsed.Utilisateurs.push({'Code utilisateur':'U001','Nom complet':'Administrateur','Login':'ADMIN','Mot de passe':'1234','Fonction':'Administrateur','Actif':'Oui'});
@@ -919,6 +920,7 @@ function key(s){return s.replace(/[^a-zA-Z0-9]/g,'_')}
 
 /* Fenêtres des modules */
 function openModule(name){
+ if(name==='Achat'){openAchatList();return}
  document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
  if(!dossierIsOpen){alert('Veuillez ouvrir un dossier avant d’utiliser les modules.');showDossierList();return}
  if(!canAccess(name)){alert('Accès refusé : vous ne possédez pas la permission Consulter pour '+name+'.');return}
@@ -1054,7 +1056,48 @@ async function setSelectedDevisStatus(status){
 }
 async function deleteSelectedDevis(){if(!canAction('Vente','Supprimer')){alert('Action Supprimer non autorisée.');return}if(devisSelected<0){alert('Sélectionnez un devis.');return}if(!await askConfirm('Supprimer le devis N° '+devisRows()[devisSelected].number+' ?'))return;devisRows().splice(devisSelected,1);devisSelected=-1;persist();renderDevisList()}
 
-function applyCommercialDocumentStock(kind,doc,reverse){if(kind!=='BonLivraison'&&kind!=='BonRetour')return true;const sign=(kind==='BonLivraison'?-1:1)*(reverse?-1:1),moves=[];for(const line of(doc.lines||[])){const a=(database.Articles||[]).find(x=>String(x['Code article']||'')===String(line.code||''));if(!a)continue;const current=Number(a['Stock actuel']??a['Stock']??0)||0,qty=(Number(line.qty)||0)*(Number(line.coeff)||0);if(sign<0&&current<qty){alert('Stock insuffisant pour '+(line.label||line.code)+'. Stock disponible : '+current);return false}moves.push({a,next:current+sign*qty})}moves.forEach(x=>x.a['Stock actuel']=x.next);return true}
+function updateArticleMargins(a){
+ const pmp=Number(a.PMP)||0;
+ ['1','2','3'].forEach(n=>{a['Marge '+n]=Number((Number(a['Prix '+n]||0)-pmp).toFixed(2))});
+}
+function applyCommercialDocumentStock(kind,doc,reverse){if(kind!=='BonLivraison'&&kind!=='BonRetour')return true;const sign=(kind==='BonLivraison'?-1:1)*(reverse?-1:1),moves=[];for(const line of(doc.lines||[])){const a=(database.Articles||[]).find(x=>String(x['Code article']||'')===String(line.code||''));if(!a)continue;const current=Number(a['Stock actuel']??a['Stock']??0)||0,qty=(Number(line.qty)||0)*(Number(line.coeff)||0);if(sign<0&&current<qty){alert('Stock insuffisant pour '+(line.label||line.code)+'. Stock disponible : '+current);return false}moves.push({a,next:current+sign*qty})}moves.forEach(x=>{x.a['Stock actuel']=x.next;updateArticleMargins(x.a)});return true}
+
+/* Module Achat - Réception des marchandises */
+function achatRows(){if(!Array.isArray(database.ReceptionsAchat))database.ReceptionsAchat=[];return database.ReceptionsAchat}
+function openAchatList(){
+ if(!dossierIsOpen){alert('Veuillez ouvrir un dossier avant d’utiliser les modules.');showDossierList();return}
+ if(!canAccess('Achat')){alert('Accès refusé : vous ne possédez pas la permission Consulter pour Achat.');return}
+ let w=document.getElementById('win_Achat');
+ if(!w){w=document.createElement('div');w.className='window';w.id='win_Achat';w.style.left='45px';w.style.top='140px';w.style.width='900px';w.style.height='520px';
+ w.innerHTML='<div class="titlebar"><span>ACHAT - RÉCEPTIONS DE MARCHANDISES</span><button onclick="closeWindow(\'win_Achat\')">✕</button></div><div class="toolbar"><button class="action" onclick="newAchatReceipt()">＋ Nouvelle réception</button><button class="action" onclick="renderAchatList()">Actualiser</button><button class="action" onclick="closeWindow(\'win_Achat\')">Quitter</button></div><div class="searchbar">Les réceptions validées mettent à jour automatiquement le stock, le dernier prix d’achat et le PMP.</div><div class="tablearea"><table><thead><tr><th>N° Réception</th><th>Date</th><th>Fournisseur</th><th>Article</th><th>Quantité</th><th>Prix achat</th><th>Total</th></tr></thead><tbody id="achatListBody"></tbody></table></div><div class="status" id="achatListStatus"></div>';
+ document.getElementById('windows').appendChild(w);makeDraggable(w);w.addEventListener('mousedown',()=>w.style.zIndex=++zCounter);
+ }else{w.style.display='flex';w.style.zIndex=++zCounter}
+ renderAchatList();
+}
+function renderAchatList(){
+ const body=document.getElementById('achatListBody');if(!body)return;body.innerHTML='';
+ achatRows().slice().reverse().forEach(d=>{const tr=document.createElement('tr');[d.number,d.date,d.supplier,d.articleName,d.qty,(Number(d.price)||0).toFixed(2),(Number(d.qty)*Number(d.price)||0).toFixed(2)].forEach(v=>{const td=document.createElement('td');td.textContent=v??'';tr.appendChild(td)});body.appendChild(tr)});
+ const status=document.getElementById('achatListStatus');if(status)status.textContent=achatRows().length+' réception(s) enregistrée(s).';
+}
+async function newAchatReceipt(){
+ if(!canAction('Achat','Ajouter')){alert('Action Ajouter non autorisée pour Achat.');return}
+ const suppliers=database.Fournisseurs||[],articles=database.Articles||[];
+ if(!suppliers.length){alert('Ajoutez d’abord un fournisseur dans Paramètre > Fournisseurs.');return}
+ if(!articles.length){alert('Ajoutez d’abord un article dans Paramètre > Articles.');return}
+ const supplierOptions=suppliers.map((x,i)=>(i+1)+'. '+(x['Raison sociale']||x['Code fournisseur']||'Fournisseur')).join('\n');
+ const supplierChoice=prompt('Choisissez le fournisseur (numéro) :\n'+supplierOptions,'1');if(supplierChoice===null)return;
+ const supplier=suppliers[Number(supplierChoice)-1];if(!supplier){alert('Fournisseur invalide.');return}
+ const articleOptions=articles.map((x,i)=>(i+1)+'. '+(x['Code article']||'')+' - '+(x.Désignation||'')).join('\n');
+ const articleChoice=prompt('Choisissez l’article (numéro) :\n'+articleOptions,'1');if(articleChoice===null)return;
+ const article=articles[Number(articleChoice)-1];if(!article){alert('Article invalide.');return}
+ const qty=Number(prompt('Quantité réceptionnée :','1'));if(!Number.isFinite(qty)||qty<=0){alert('Quantité invalide.');return}
+ const price=Number(prompt('Prix d’achat unitaire HT :',String(article['Dernier prix achat']||article['Prix achat']||0)));if(!Number.isFinite(price)||price<0){alert('Prix d’achat invalide.');return}
+ const oldStock=Number(article['Stock actuel']||0),oldPmp=Number(article.PMP||article['Dernier prix achat']||0),newStock=oldStock+qty;
+ const newPmp=newStock>0?((oldStock*oldPmp)+(qty*price))/newStock:price;
+ const d={number:achatRows().reduce((m,x)=>Math.max(m,Number(x.number)||0),0)+1,date:new Date().toLocaleDateString('fr-FR'),supplier:supplier['Raison sociale']||supplier['Code fournisseur'],supplierCode:supplier['Code fournisseur']||'',articleCode:article['Code article'],articleName:article.Désignation,qty,price,total:qty*price,user:currentUser?.Login||''};
+ article['Stock actuel']=Number(newStock.toFixed(3));article['Dernier prix achat']=Number(price.toFixed(4));article.PMP=Number(newPmp.toFixed(4));article['Date dernier achat']=d.date;article['Prix achat']=Number(price.toFixed(4));updateArticleMargins(article);
+ achatRows().push(d);persist();renderAchatList();alert('Réception enregistrée. Le stock, le dernier prix d’achat, le PMP et les marges ont été recalculés automatiquement.');
+}
 
 
 /* Module Bon de commande */
@@ -1841,6 +1884,8 @@ function renderArticleForm(record){
    if(field[0]==='Actif')value='Oui';
   }
   input.value=value??'';
+  if(['Dernier prix achat','PMP','Stock actuel','Marge 1','Marge 2','Marge 3'].includes(field[0])){input.readOnly=true;input.title='Calcul automatique par les mouvements de stock et les prix de vente';input.style.background='#e7e7e7';input.style.color='#555'}
+  if(['Prix 1','Prix 2','Prix 3'].includes(field[0]))input.addEventListener('input',()=>{const pmp=Number(document.getElementById('field_19')?.value)||0;const n=field[0].slice(-1);const margin=document.getElementById('field_'+(24+Number(n)));if(margin)margin.value=(Number(input.value||0)-pmp).toFixed(2)});
   wrap.appendChild(input);grid.appendChild(wrap);
  }
  groups.forEach((group,index)=>{
@@ -1993,6 +2038,7 @@ function saveRecord(){
   closeModal();alert(demoLimitMessage(name));openLicense();return;
  }
  const record={};definitions[name].forEach((f,i)=>{record[f[0]]=document.getElementById('field_'+i).value.trim()});
+ if(name==='Articles'){const old=editIndex>=0?database.Articles[editIndex]:{};['Dernier prix achat','PMP','Stock actuel','Marge 1','Marge 2','Marge 3'].forEach(k=>{if(old&&old[k]!==undefined)record[k]=old[k];else if(k==='Stock actuel')record[k]=record['Stock initial']||'0';else record[k]='0'});updateArticleMargins(record)}
  const required=definitions[name].filter(f=>f[0].toLowerCase().includes('code')||f[0].toLowerCase().includes('nom')||f[0].toLowerCase().includes('désignation')||f[0]==='Login');
  const missing=required.find(f=>!record[f[0]]);if(missing){const fieldIndex=definitions[name].findIndex(f=>f[0]===missing[0]);alert('Veuillez remplir le champ : '+missing[0]);refocusFormField('field_'+fieldIndex);return}
  if(name==='Utilisateurs'){
