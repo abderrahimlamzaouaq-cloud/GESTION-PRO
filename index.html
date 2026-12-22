@@ -335,7 +335,8 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
  padding:7px 12px;
 }
 
-</style>
+
+:root{--app-bg:#c6d0da;--surface:#e7edf3;--surface2:#dce5ed;--surface3:#edf2f7;--accent:#3975a8;--accent-dark:#183d65;--border:#8c9eae;--text:#172536}body{background:var(--app-bg);color:var(--text)}header,.titlebar{background:linear-gradient(var(--accent),var(--accent-dark))!important}.subhead,nav,.toolbar,.status,.dialogfoot,.client-tabs,.bonCommande-actions,.bonLivraison-actions,.bonRetour-actions,.facture-actions{background:var(--surface2)!important}.menu,.window,.dialog{background:var(--surface3)!important;border-color:var(--accent-dark)!important}nav button,.menu button,.action,.client-tab-button{border-color:var(--border)!important}nav button,.menu button,.action{background:linear-gradient(#fff,var(--surface2))!important;color:var(--text)!important}.client-tab-button.active,.dialoghead{background:var(--accent-dark)!important;color:#fff!important}.client-tab-content,.client-form-body{background:var(--surface3)!important}th{background:var(--surface2)!important}tr.selected{background:color-mix(in srgb,var(--accent) 22%,white)!important}footer,#loginScreen{background:var(--surface2)!important}</style>
 </head>
 <body>
 <div id="loginScreen">
@@ -399,7 +400,7 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
  </div>
  <div class="menu" id="venteMenu" style="left:190px;top:105px"><button onclick="openDevisList()">📝 Devis</button><button onclick="openBonCommandeList()">📋 Bon de commande</button><button onclick="openBonLivraisonList()">🚚 Bon de livraison</button><button onclick="openBonRetourList()">↩ Bon de retour</button><button onclick="openFactureList()">🧾 Facture</button></div>
  <div class="menu" id="optionMenu" style="left:530px;top:105px">
-  <button onclick="alert('Configuration en préparation')">Configuration</button>
+  <button onclick="openColorSettings()">🎨 Couleurs du système</button>
   <button onclick="openLicense()">Licence / Activation</button>
   <button onclick="alert('Aide INFOGEST')">Aide</button>
   <button onclick="logout()">Déconnexion</button>
@@ -919,6 +920,12 @@ document.addEventListener('click',e=>{if(!e.target.closest('nav')&&!e.target.clo
 function key(s){return s.replace(/[^a-zA-Z0-9]/g,'_')}
 
 /* Fenêtres des modules */
+
+const SYSTEM_THEMES={bleu:{label:'Bleu classique',bg:'#c6d0da',surface:'#e7edf3',surface2:'#dce5ed',surface3:'#edf2f7',accent:'#3975a8',dark:'#183d65',border:'#8c9eae'},vert:{label:'Vert',bg:'#d0d9d1',surface:'#e7efe8',surface2:'#d9e6da',surface3:'#edf4ee',accent:'#4b8b62',dark:'#24543a',border:'#91aa97'},gris:{label:'Gris',bg:'#c9c9cc',surface:'#e7e7e9',surface2:'#dcdcdf',surface3:'#eeeeef',accent:'#747480',dark:'#45454d',border:'#a1a1a8'},bordeaux:{label:'Bordeaux',bg:'#d8cfd1',surface:'#f0e6e8',surface2:'#e7d9dc',surface3:'#f5edef',accent:'#9b5261',dark:'#5d2935',border:'#b99aa1'},sombre:{label:'Sombre',bg:'#252b33',surface:'#343d48',surface2:'#3d4855',surface3:'#303944',accent:'#527da7',dark:'#172535',border:'#657587'}};
+function applySystemTheme(name){const t=SYSTEM_THEMES[name]||SYSTEM_THEMES.bleu,root=document.documentElement;[['--app-bg',t.bg],['--surface',t.surface],['--surface2',t.surface2],['--surface3',t.surface3],['--accent',t.accent],['--accent-dark',t.dark],['--border',t.border],['--text',name==='sombre'?'#edf2f7':'#172536']].forEach(([k,v])=>root.style.setProperty(k,v));document.body.style.color=name==='sombre'?'#edf2f7':'#172536';document.querySelectorAll('.window,.dialog,.menu').forEach(el=>el.style.color=name==='sombre'?'#edf2f7':'');try{localStorage.setItem('GESTION_PRO_SYSTEM_THEME',name)}catch(e){}}
+function openColorSettings(){let w=document.getElementById('win_SystemColors');if(w){w.style.display='flex';w.style.zIndex=++zCounter;return}w=document.createElement('div');w.className='window';w.id='win_SystemColors';w.style.cssText='left:220px;top:150px;width:540px;height:390px;min-width:420px;min-height:300px';w.innerHTML='<div class="titlebar"><span>COULEURS DU SYSTÈME</span><button onclick="closeWindow(\'win_SystemColors\')">✕</button></div><div class="toolbar"><strong>Choisissez le thème général du logiciel</strong></div><div class="tablearea" style="padding:18px;display:grid;grid-template-columns:1fr 1fr;gap:12px" id="systemThemeChoices"></div><div class="status">Le thème choisi est appliqué à toutes les fenêtres et conservé après fermeture du logiciel.</div>';document.getElementById('windows').appendChild(w);makeDraggable(w);w.addEventListener('mousedown',()=>w.style.zIndex=++zCounter);const area=w.querySelector('#systemThemeChoices');let current='bleu';try{current=localStorage.getItem('GESTION_PRO_SYSTEM_THEME')||'bleu'}catch(e){}Object.entries(SYSTEM_THEMES).forEach(([key,t])=>{const b=document.createElement('button');b.type='button';b.style.cssText='padding:14px;text-align:left;border:2px solid '+(key===current?'var(--accent)':'var(--border)')+';border-radius:5px;background:'+t.surface+';color:'+(key==='sombre'?'#fff':'#172536')+';cursor:pointer;font-weight:bold';b.innerHTML='<div style="display:flex;gap:5px;margin-bottom:9px"><span style="height:24px;flex:1;background:'+t.bg+'"></span><span style="height:24px;flex:1;background:'+t.accent+'"></span><span style="height:24px;flex:1;background:'+t.dark+'"></span></div>'+t.label+(key===current?' ✓':'');b.onclick=()=>{applySystemTheme(key);area.querySelectorAll('button').forEach(x=>x.style.borderColor='var(--border)');b.style.borderColor='var(--accent)'};area.appendChild(b)})}
+try{applySystemTheme(localStorage.getItem('GESTION_PRO_SYSTEM_THEME')||'bleu')}catch(e){applySystemTheme('bleu')}
+
 function openModule(name){
  if(name==='Achat'){openAchatList();return}
  document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
