@@ -197,6 +197,14 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#dce5ed;border-top:1px 
  .bonLivraison-bottom,.bonRetour-bottom,.facture-bottom{grid-template-columns:1fr}
 }
 
+
+/* Organisation de la fiche article : Général et Stock & Tarification */
+.article-tables-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.article-data-table{min-width:0;margin:0;padding:12px;border:1px solid #a4b0bb;background:#f3f5f7}
+.article-data-table legend{padding:0 6px;font-weight:bold;color:#344b60}
+.article-table-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+.article-table-fields .client-field{min-width:0}
+@media(max-width:760px){.article-tables-grid{grid-template-columns:1fr}.article-table-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Harmonisation visuelle des formulaires — sans toucher aux champs ni aux tableaux */
 .modal>.dialog:not(.client-dialog){
  width:min(620px,96vw);
@@ -496,7 +504,7 @@ const definitions={
 'Famille':[['Code famille','text'],['Désignation','text'],['Description','text']],
 'Sous-famille':[['Code sous-famille','text'],['Désignation','text'],['Famille','text'],['Description','text']],
 'Dépôt':[['Code dépôt','text'],['Désignation','text'],['Adresse','text'],['Ville','text'],['Responsable','text']],
-'Articles':[['Code article','text'],['Désignation','text'],['Famille','text'],['Sous-famille','text'],['Unité','text'],['Prix achat','number'],['Prix vente','number'],['Stock minimum','number'],['Code-barres','text'],['Type article','select',['Marchandise','Produit fini','Matière première','Service','Consommable']],['TVA','select',['TVA20']],['Stock initial','number'],['Stock actuel','number'],['Dépôt','text'],['Référence fournisseur','text'],['Description','text'],['Observations','text'],['Actif','select',['Oui','Non']]],
+'Articles':[['Code article','text'],['Désignation','text'],['Famille','text'],['Sous-famille','text'],['Unité','text'],['Prix achat','number'],['Prix vente','number'],['Stock minimum','number'],['Code-barres','text'],['Type article','select',['Marchandise','Produit fini','Matière première','Service','Consommable']],['TVA','select',['TVA20']],['Stock initial','number'],['Stock actuel','number'],['Dépôt','text'],['Référence fournisseur','text'],['Description','text'],['Observations','text'],['Actif','select',['Oui','Non']],['Dernier prix achat','number'],['PMP','number'],['Prix','number'],['Prix 1','number'],['Prix 2','number'],['Prix 3','number'],['Stock maximum','number'],['Marge 1','number'],['Marge 2','number'],['Marge 3','number']],
 'TVA':[['Code TVA','text'],['Désignation','text'],['Taux (%)','number'],['Actif','select',['Oui','Non']]]
 };
 
@@ -1788,11 +1796,13 @@ function renderArticleForm(record){
  dialog.classList.add('client-dialog');
  const area=document.getElementById('formFields');area.classList.add('client-form-body');
  const groups=[
-  {name:'Général',fields:[0,1,8,9,14],note:'Identification de l’article et références.'},
-  {name:'Classification',fields:[2,3],note:'Classement de l’article par famille et sous-famille.'},
-  {name:'Tarification',fields:[5,6,10],note:'Prix d’achat, prix de vente et taxe applicable.'},
-  {name:'Stock',fields:[4,11,12,7,13],note:'Unité de gestion, quantités et dépôt de stockage.'},
-  {name:'Informations complémentaires',fields:[15,16,17],note:'Description, observations et état de l’article.'}
+  {name:'Général',fields:[0,1,2,3,4,8,9,10,13,14,15,16,17],note:'Identification, famille, sous-famille et informations générales de l’article.'},
+  {name:'Stock & Tarification',tables:[
+   {name:'Achat',fields:[18,19,20]},
+   {name:'Prix de vente',fields:[21,22,23]},
+   {name:'Stock',fields:[12,7,24]},
+   {name:'Marge',fields:[25,26,27]}
+  ],note:'Gestion des prix d’achat, prix de vente, du stock et des marges.'}
  ];
  const tabs=document.createElement('div');tabs.className='client-tabs';tabs.setAttribute('role','tablist');
  groups.forEach((group,index)=>{
@@ -1800,39 +1810,43 @@ function renderArticleForm(record){
  });
  area.appendChild(tabs);
  const content=document.createElement('div');content.className='client-tab-content';area.appendChild(content);
+ function makeField(grid,i){
+  const field=definitions.Articles[i],wrap=document.createElement('div');wrap.className='client-field';
+  const label=document.createElement('label');label.htmlFor='field_'+i;label.textContent=field[0];wrap.appendChild(label);
+  let input;
+  if(field[1]==='select'){
+   input=document.createElement('select');
+   let choices=field[2]||[];
+   if(field[0]==='TVA'){choices=database.TVA.map(t=>String(t['Code TVA']||'')).filter(Boolean);if(!choices.length)choices=['TVA20']}
+   else if(field[0]==='Dépôt'){choices=database.Dépôt.map(d=>String(d['Désignation']||d['Code dépôt']||'')).filter(Boolean)}
+   choices.forEach(choice=>{const option=document.createElement('option');option.value=choice;option.textContent=choice;input.appendChild(option)});
+  }else if(field[0]==='Description'||field[0]==='Observations'){input=document.createElement('textarea')}
+  else{input=document.createElement('input');input.type=field[1]}
+  input.id='field_'+i;
+  let value=record[field[0]];
+  if(value===undefined||value===null||value===''){
+   if(field[0]==='Unité')value='Unité';
+   if(['Stock initial','Stock actuel','Stock minimum','Stock maximum','Prix achat','Prix vente','Dernier prix achat','PMP','Prix','Prix 1','Prix 2','Prix 3','Marge 1','Marge 2','Marge 3'].includes(field[0]))value='0';
+   if(field[0]==='TVA')value=database.TVA[0]?.['Code TVA']||'TVA20';
+   if(field[0]==='Actif')value='Oui';
+  }
+  input.value=value??'';
+  wrap.appendChild(input);grid.appendChild(wrap);
+ }
  groups.forEach((group,index)=>{
   const panel=document.createElement('section');panel.className='client-tab-panel'+(index===0?' active':'');panel.dataset.panel=String(index);
   const note=document.createElement('p');note.className='client-section-note';note.textContent=group.note;panel.appendChild(note);
-  const grid=document.createElement('div');grid.className='client-fields-grid';panel.appendChild(grid);
-  group.fields.forEach(i=>{
-   const field=definitions.Articles[i],wrap=document.createElement('div');wrap.className='client-field';
-   const label=document.createElement('label');label.htmlFor='field_'+i;label.textContent=field[0];wrap.appendChild(label);
-   let input;
-   if(field[1]==='select'){
-    input=document.createElement('select');
-    let choices=field[2]||[];
-    if(field[0]==='TVA'){
-     choices=database.TVA.map(t=>String(t['Code TVA']||'')).filter(Boolean);
-     if(!choices.length)choices=['TVA20'];
-    }else if(field[0]==='Dépôt'){
-     choices=database.Dépôt.map(d=>String(d['Désignation']||d['Code dépôt']||'')).filter(Boolean);
-    }
-    choices.forEach(choice=>{const option=document.createElement('option');option.value=choice;option.textContent=choice;input.appendChild(option)});
-   }else if(field[0]==='Description'||field[0]==='Observations'){
-    input=document.createElement('textarea');
-   }else{input=document.createElement('input');input.type=field[1]}
-   input.id='field_'+i;
-   let value=record[field[0]];
-   if(value===undefined||value===null||value===''){
-    if(field[0]==='Unité')value='Unité';
-    if(['Stock initial','Stock actuel','Stock minimum','Prix achat','Prix vente'].includes(field[0]))value='0';
-    if(field[0]==='TVA')value=database.TVA[0]?.['Code TVA']||'TVA20';
-    if(field[0]==='Actif')value='Oui';
-   }
-   if(field[0]==='Stock actuel'&&(value===undefined||value===null||value===''))value=record['Stock initial']||'0';
-   input.value=value??'';
-   wrap.appendChild(input);grid.appendChild(wrap);
-  });
+  if(group.fields){
+   const grid=document.createElement('div');grid.className='client-fields-grid';panel.appendChild(grid);
+   group.fields.forEach(i=>makeField(grid,i));
+  }else{
+   const tables=document.createElement('div');tables.className='article-tables-grid';panel.appendChild(tables);
+   group.tables.forEach(table=>{
+    const box=document.createElement('fieldset');box.className='article-data-table';const legend=document.createElement('legend');legend.textContent=table.name;box.appendChild(legend);
+    const grid=document.createElement('div');grid.className='article-table-fields';box.appendChild(grid);
+    table.fields.forEach(i=>makeField(grid,i));tables.appendChild(box);
+   });
+  }
   content.appendChild(panel);
  });
 }
